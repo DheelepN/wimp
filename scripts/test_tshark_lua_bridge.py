@@ -42,8 +42,12 @@ def main() -> int:
         if proc.returncode != 0:
             print("tshark failed:", proc.stderr, file=sys.stderr)
             return 1
-        assert "WIMP" in proc.stdout or "wimp_dns" in proc.stdout or "Hostname RFC1123" in proc.stdout, proc.stdout[:500]
-        print("TSHARK_LUA_BRIDGE=PASS")
+        out_low = proc.stdout.lower()
+        assert "wimp safety summary" in out_low or "wimp_dns" in out_low or "hostname rfc1123" in out_low, (
+            f"STDERR={proc.stderr}\nSTDOUT={proc.stdout[-800:]}"
+        )
+        matched = [ln.strip() for ln in proc.stdout.splitlines() if "wimp" in ln.lower() or "hostname" in ln.lower() or "ad flag" in ln.lower()]
+        print("TSHARK_LUA_BRIDGE=PASS", matched[:6])
     return 0
 
 

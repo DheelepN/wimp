@@ -2,6 +2,7 @@
 //! External competitor benchmarks & differential parity harness (separate from zero-dep wimp-rs).
 //! Compares wimp-runtime against pinned hickory-proto, httparse, nom, and deku.
 
+use std::hint::black_box;
 use std::time::Instant;
 
 use deku::prelude::*;
@@ -50,51 +51,54 @@ fn main() {
     let clte = b"POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 4\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n";
     let wimp_reject_clte = http1_parse_stream(clte, 4096, 32, 4096).is_err();
 
-    // Benchmarks
+    // Benchmarks (black_box prevents LLVM constant-folding on literal slices)
+    let dns_b = black_box(dns.as_slice());
+    let http_b = black_box(http.as_slice());
+
     let t = Instant::now();
     for _ in 0..n {
-        if let Ok((q, _)) = dns_validate_message_zeroalloc(dns, CanonicalMode::CanonicalBuild, 4096, true, 16) {
-            sink += q as usize;
+        if let Ok((q, _)) = dns_validate_message_zeroalloc(black_box(dns_b), CanonicalMode::CanonicalBuild, 4096, true, 16) {
+            sink = sink.wrapping_add(black_box(q as usize));
         }
     }
     let wimp_dns_za_pps = n as f64 / t.elapsed().as_secs_f64();
 
     let t = Instant::now();
     for _ in 0..n {
-        if let Ok(m) = DnsMessage::parse(dns, CanonicalMode::CanonicalBuild, 4096, true, 16) {
-            sink += m.questions.len();
+        if let Ok(m) = DnsMessage::parse(black_box(dns_b), CanonicalMode::CanonicalBuild, 4096, true, 16) {
+            sink = sink.wrapping_add(black_box(m.questions.len()));
         }
     }
     let wimp_dns_msg_pps = n as f64 / t.elapsed().as_secs_f64();
 
     let t = Instant::now();
     for _ in 0..n {
-        if let Ok(m) = HickoryMessage::from_bytes(dns) {
-            sink += m.query_count() as usize;
+        if let Ok(m) = HickoryMessage::from_bytes(black_box(dns_b)) {
+            sink = sink.wrapping_add(black_box(m.query_count() as usize));
         }
     }
     let hickory_dns_pps = n as f64 / t.elapsed().as_secs_f64();
 
     let t = Instant::now();
     for _ in 0..n {
-        if let Ok((rest, _)) = nom_dns_header(dns) {
-            sink += rest.len();
+        if let Ok((rest, _)) = nom_dns_header(black_box(dns_b)) {
+            sink = sink.wrapping_add(black_box(rest.len()));
         }
     }
     let nom_hdr_pps = n as f64 / t.elapsed().as_secs_f64();
 
     let t = Instant::now();
     for _ in 0..n {
-        if let Ok(((rest, _), _)) = DekuDnsHeader::from_bytes((dns, 0)) {
-            sink += rest.len();
+        if let Ok(((rest, _), _)) = DekuDnsHeader::from_bytes((black_box(dns_b), 0)) {
+            sink = sink.wrapping_add(black_box(rest.len()));
         }
     }
     let deku_hdr_pps = n as f64 / t.elapsed().as_secs_f64();
 
     let t = Instant::now();
     for _ in 0..n {
-        if let Ok(StreamStatus::Complete(req, _)) = http1_parse_stream(http, 4096, 32, 4096) {
-            sink += req.body.len();
+        if let Ok(StreamStatus::Complete(req, _)) = http1_parse_stream(black_box(http_b), 4096, 32, 4096) {
+            sink = sink.wrapping_add(black_box(req.body.len()));
         }
     }
     let wimp_http1_pps = n as f64 / t.elapsed().as_secs_f64();
@@ -103,8 +107,8 @@ fn main() {
     for _ in 0..n {
         let mut hdrs = [httparse::EMPTY_HEADER; 32];
         let mut req = httparse::Request::new(&mut hdrs);
-        if let Ok(httparse::Status::Complete(sz)) = req.parse(http) {
-            sink += sz;
+        if let Ok(httparse::Status::Complete(sz)) = req.parse(black_box(http_b)) {
+            sink = sink.wrapping_add(black_box(sz));
         }
     }
     let httparse_pps = n as f64 / t.elapsed().as_secs_f64();
