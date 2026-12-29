@@ -32,7 +32,7 @@ jobs:
             lib: libseclang_runtime.dylib
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build locked offline release binary and shared library
         run: cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --workspace
       - name: Package target bundle
@@ -57,7 +57,7 @@ jobs:
   build-wasm32:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Add wasm32-unknown-unknown target
         run: rustup target add wasm32-unknown-unknown
       - name: Build zero-dep Wasm runtime & playground modules
@@ -83,7 +83,7 @@ jobs:
   reproducibility-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Verify double-build determinism (same source & locked toolchain)
         run: |
           cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --target-dir /tmp/repro_a --bin seclang
