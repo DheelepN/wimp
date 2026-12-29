@@ -4,430 +4,421 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WIMP — Wire Integrity &amp; Memory-safe Programming</title>
-  <meta name="description" content="WIMP (Wire Integrity &amp; Memory-safe Programming): budgeted binary layouts, untrusted-by-default taint tracking, non-leaking secrets, linear-time regex, Z3 proofs, and zero-dependency Rust/C/Python codegen." />
-  <meta property="og:title" content="WIMP — Wire Integrity &amp; Memory-safe Programming" />
-  <meta property="og:description" content="Safe defaults at the parser and process boundary without rewriting your host application. 1.1B+ fuzz execs, 0 panics, 14/14 Z3 UNSAT." />
-  <meta property="og:type" content="website" />
-  <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="fonts/label.woff2" as="font" type="font/woff2" crossorigin />
+  <meta name="description" content="WIMP is a security-first protocol and boundary programming language: budgeted binary layouts, untrusted-by-default taint tracking, non-leaking secrets, and zero-dependency Rust/C/Python codegen." />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-
-  <header class="bar" role="banner">
-    <a class="home" href="#top">WIMP</a>
-    <nav aria-label="Primary">
-      <ul>
-        <li><a href="#boundary">Boundary</a></li>
-        <li><a href="#benchmarks">Benchmarks</a></li>
-        <li><a href="#specs">Specs</a></li>
-        <li><a href="#proofs">Proofs</a></li>
-        <li><a href="#roadmap">Roadmap</a></li>
-        <li><a href="https://github.com/DheelepN/wimp">GitHub</a></li>
-      </ul>
-    </nav>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="WIMP home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#2c3947" stroke="#0b6359" stroke-width="2"/>
+          <path d="M9.5,11.5 L12.8,21.5 L16,14.2 L19.2,21.5 L22.5,11.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>WIMP</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#why">Why WIMP</a>
+        <a href="#code">Learn</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#specs">Specs</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="https://github.com/DheelepN/wimp">Source</a>
+      </nav>
+      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.2.0-alpha.1</a>
+    </div>
   </header>
 
-  <main id="main">
-    <!-- ========================================================== OPENING -->
-    <div id="top" class="open">
-      <div>
-        <p class="eyebrow">v0.2.0-alpha.1 Rust · v0.1.0a1 Python · MIT OR Apache-2.0</p>
-        <h1>WIMP<span class="dot">.</span><span class="sub">Wire Integrity &amp; Memory-safe Programming</span></h1>
-      </div>
-      <div class="say">
-        <p>Safe defaults at the parser and process boundary: budgeted binary layouts, <code>untrusted</code>-by-default inputs, non-leaking <code>secret</code> types, and zero-dependency Rust/C/Python codegen.</p>
-        <p class="note">Honest alpha (~Level 4.2–4.3, not Level 5). No constant-time or memory-erasure claim, and no independent external security audit yet.</p>
-        <div class="cta-row">
-          <a class="go" href="#boundary">See the boundary gate ↓</a>
-          <a class="go alt" href="https://github.com/DheelepN/wimp">Source on GitHub ↗</a>
-        </div>
-      </div>
-    </div>
-
-    <figure class="frame" aria-label="Blender render of the 27-byte RFC 1035 DNS query for wimp.test.">
-      <div class="art">
-        <picture>
-          <source media="(max-width: 749px)" type="image/avif" srcset="img/hero_p-720.avif 720w, img/hero_p-1080.avif 1080w" sizes="100vw" />
-          <source media="(max-width: 749px)" type="image/webp" srcset="img/hero_p-720.webp 720w, img/hero_p-1080.webp 1080w" sizes="100vw" />
-          <source type="image/avif" srcset="img/hero_d-1200.avif 1200w, img/hero_d-1920.avif 1920w" sizes="100vw" />
-          <source type="image/webp" srcset="img/hero_d-1200.webp 1200w, img/hero_d-1920.webp 1920w" sizes="100vw" />
-          <img src="img/hero_d-1920.webp" width="1920" height="820" alt="27 standing hardware octet plates representing a real RFC 1035 DNS query for wimp.test. Gold pins mark set bits; the 11 fused-silica glass plates encode the query name." fetchpriority="high" />
-        </picture>
-        <ol class="fields" aria-hidden="true">
-          <li style="--x:8.067%;--y:70.878%"><b>ID · 2 B</b><span>0x5749 (“WI”)</span></li>
-          <li class="low" style="--x:14.816%;--y:70.417%"><b>Flags · 2 B</b><span>0x0100 · RD=1</span></li>
-          <li style="--x:31.089%;--y:69.305%"><b>Counts · 8 B</b><span>QD=1, AN/NS/AR=0</span></li>
-          <li class="hl" style="--x:59.837%;--y:67.341%"><b>QNAME · 11 B · wimp.test.</b><span>04 wimp 04 test 00</span></li>
-          <li style="--x:80.73%;--y:65.913%"><b>QTYPE A · IN · 4 B</b><span>00 01 00 01</span></li>
-        </ol>
-      </div>
-      <figcaption>
-        <span>A real 27-byte RFC 1035 DNS query, one plate per octet. Every gold pin is a 1 bit (MSB at top).</span>
-        <span>Verified against <code>DnsMessage.parse(pkt, expand_budget=4096)</code></span>
-      </figcaption>
-    </figure>
-
-    <dl class="metrics" aria-label="Verified engineering results">
-      <div>
-        <dt>1.10<span class="unit">B+</span></dt>
-        <dd>Cumulative fuzz execs (1B AWS x86_64+ARM64 · 100M WSL2 · 600k Kaggle) · 0 crashes/panics</dd>
-      </div>
-      <div>
-        <dt>52.5<span class="unit">M pps</span></dt>
-        <dd>Zero-alloc Rust DNS validator on c6i.xlarge (50.1M on Graviton3 ARM64, overflow-checks on)</dd>
-      </div>
-      <div>
-        <dt>14<span class="unit"> / 14</span></dt>
-        <dd>Z3 QF_BV SMT bounded safety proofs UNSAT on both x86_64 and ARM64</dd>
-      </div>
-      <div>
-        <dt>1,549<span class="unit"> / 1,549</span></dt>
-        <dd>Python matrix tests · 25/25 .sec specs · 0 clippy warnings (-D warnings)</dd>
-      </div>
-    </dl>
-
-    <!-- ========================================================= BOUNDARY -->
-    <section id="boundary">
-      <div class="head">
-        <h2>Avoiding a shell is not enough.</h2>
+  <main id="top">
+    <!-- =========================================================== HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
         <div>
-          <p>Verified live on Kaggle (<code>DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu</code>): passing an unvalidated argument starting with <code>-f</code> — even concatenated with no space — directly to <code>dig</code> made it read a local file and emit its lines as DNS queries (<code>flags=0x120</code>, <code>Z=0</code>, <code>AD=1</code>, <code>CD=0</code>).</p>
-          <p>Passing <code>-q</code> treated the exact same string as a literal query name. WIMP forces every external byte slice to start <code>untrusted</code> and pass typed validation before reaching <code>exec()</code>, logs, or CSV exports.</p>
+          <h1>WIMP</h1>
+          <p class="hero-sub">Wire Integrity &amp; Memory-safe Programming</p>
+          <p class="hero-lead">
+            A security-first protocol and process-boundary language built for reliable parsing without rewriting your host application. Dual-licensed <code>MIT OR Apache-2.0</code> with a zero-dependency Rust runtime.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#code">Get Started</a>
+            <a class="btn btn-secondary" href="https://github.com/DheelepN/wimp">View on GitHub</a>
+          </div>
+          <p class="hero-meta">
+            <code>seclang-rs v0.2.0-alpha.1</code> (Rust) · <code>v0.1.0a1</code> (Python reference) · Honest alpha (~Level 4.2–4.3, unaudited).
+            Renamed from provisional <code>seclang</code> to avoid ModSecurity <code>SecLang</code>.
+          </p>
+        </div>
+        <figure class="hero-fig">
+          <picture>
+            <source type="image/avif" srcset="img/wimp_emblem-800.avif 800w, img/wimp_emblem-1200.avif 1200w" sizes="(max-width: 960px) 440px, 440px" />
+            <source type="image/webp" srcset="img/wimp_emblem-800.webp 800w, img/wimp_emblem-1200.webp 1200w" sizes="(max-width: 960px) 440px, 440px" />
+            <img src="img/wimp_emblem-1200.webp" width="1200" height="960" alt="Machined dark-slate titanium and brushed-steel hexagonal WIMP emblem with an ocean-teal W monogram, rendered in Blender Cycles on a white studio floor." />
+          </picture>
+          <figcaption>Machined WIMP emblem · rendered in Blender Cycles</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================================================ WHY WIMP (TEAL) -->
+    <section id="why" class="band band-teal">
+      <div class="wrap">
+        <h2>Why WIMP?</h2>
+        <p class="sec-lead">Most boundary bugs happen after the shell is removed: option injection, compression bombs, smuggling, log spoofing, and accidental secret leaks. WIMP makes those classes reject at the type boundary.</p>
+        <div class="cols-3">
+          <div>
+            <h3>Boundary-Safe</h3>
+            <p>Every external slice starts <code>untrusted</code>. Budgeted binary layouts (<code>expand_budget</code>, explicit endianness, <code>strict</code> / <code>canonical_build</code>) and sink-specific validators block unvalidated data from reaching <code>exec()</code>, logs, or CSV exports.</p>
+          </div>
+          <div>
+            <h3>Auditable</h3>
+            <p><code>secret</code> types cannot be printed or logged directly. Every <code>reveal()</code> requires an explicit reason recorded in deterministic JSON and SARIF 2.1.0 audit manifests, paired with <code>14/14</code> Z3 <code>QF_BV</code> bounded safety proofs.</p>
+          </div>
+          <div>
+            <h3>Zero Lock-In</h3>
+            <p>Replace one hostile parser at a time via panic-safe C11/C++17 headers or immutable-<code>bytes</code> Python <code>ctypes</code>. Codegen emits readable standalone Rust, C, and Python owned by you.</p>
+          </div>
         </div>
       </div>
+    </section>
 
-      <figure class="gate">
-        <picture>
-          <source type="image/avif" srcset="img/gate_d-1200.avif 1200w, img/gate_d-1920.avif 1920w" sizes="100vw" />
-          <source type="image/webp" srcset="img/gate_d-1200.webp 1200w, img/gate_d-1920.webp 1920w" sizes="100vw" />
-          <img src="img/gate_d-1920.webp" width="1920" height="760" loading="lazy" alt="Five black anodised octet plates representing raw -f/et bytes stopped against a solid gold vertical bulkhead, while four clear fused-silica glass plates representing validated wimp bytes proceed along a steel rail." />
-        </picture>
-        <ol class="gate-marks" aria-hidden="true">
-          <li style="--x:37.71%;--y:21.58%"><b>-f/et · blocked</b><span>0x2D 66 2F 65 74</span></li>
-          <li class="hl gate-bot" style="--x:49.966%;--y:82%"><b>Hostname gate</b><span>untrusted → typed</span></li>
-          <li class="hl" style="--x:63.91%;--y:22.093%"><b>wimp · verified</b><span>0x77 69 6D 70 · glass</span></li>
-        </ol>
-      </figure>
-
-      <div class="code-pair">
-        <div>
-          <p><strong>specs/dns.sec (lines 74–81):</strong> raw bytes enter as <code>untrusted</code>, pass the budgeted RFC 1035/6895 parser (<code>expand_budget = 4096</code>) and strict RFC 1123 <code>Hostname</code> validator, while scalar integers auto-lift safely to logs.</p>
-          <p style="margin-top:1rem"><strong>specs/demo.sec:</strong> <code>LogSafeText</code> strips ANSI/CRLF/Trojan Source bidi overrides, <code>CsvSafeCell</code> blocks spreadsheet formulas (including leading-space + <code>\t</code> bypasses), and every <code>reveal()</code> logs a mandatory <code>reason</code> in SARIF 2.1.0.</p>
-        </div>
-        <pre><code><span class="cm">// specs/dns.sec — WIMP .sec syntax</span>
-<span class="kw">fn</span> lookup(msg: <span class="kw">untrusted</span> bytes) -&gt; Result&lt;Output, Error&gt; {
-    <span class="kw">let</span> query = DnsMessage.parse(msg)?
-    <span class="kw">let</span> host  = Hostname.parse(query.name)?
+    <!-- ============================================= CODE + TERMINAL -->
+    <section id="code" class="band">
+      <div class="wrap">
+        <h2>Try it on real boundary bugs</h2>
+        <p class="sec-lead">Live-verified on Kaggle (<code>DiG 9.18.39</code>): passing an unvalidated argument starting with <code>-f</code> directly to <code>dig</code> — even concatenated with no space — made it read a local file and emit its lines as DNS queries. Passing <code>-q</code> treated the same string as a literal query name.</p>
+        <div class="code-grid">
+          <div>
+            <div class="code-box">
+              <div class="code-top">
+                <div class="tabs" role="tablist" aria-label="Code examples">
+                  <button class="tab-btn active" role="tab" aria-selected="true" data-tab="dns">dns.sec</button>
+                  <button class="tab-btn" role="tab" aria-selected="false" data-tab="demo">demo.sec</button>
+                  <button class="tab-btn" role="tab" aria-selected="false" data-tab="dropin">drop_in.py</button>
+                </div>
+                <button class="copy-btn" id="code-copy" type="button" data-copy="#code-dns">Copy</button>
+              </div>
+              <pre id="code-dns" data-code-panel="dns"><span class="cm">// specs/dns.sec (lines 74–81)</span>
+<span class="kw">fn</span> <span class="fn">lookup</span>(msg: <span class="kw">untrusted</span> bytes) -&gt; Result&lt;Output, Error&gt; {
+    <span class="kw">let</span> query   = DnsMessage.parse(msg)?
+    <span class="kw">let</span> host    = Hostname.parse(query.name)?
     <span class="kw">let</span> safe_id = LogSafeText.from(query.header.id)?
     log.info(query.header.id)
     log.info(safe_id)
-    <span class="kw">return</span> exec(<span class="gold">"/usr/bin/dig"</span>, [<span class="gold">"-q"</span>, host, <span class="gold">"-t"</span>, <span class="gold">"A"</span>])
-}</code></pre>
+    <span class="kw">return</span> exec(<span class="str">"/usr/bin/dig"</span>, [<span class="str">"-q"</span>, host, <span class="str">"-t"</span>, <span class="str">"A"</span>])
+}</pre>
+              <pre id="code-demo" data-code-panel="demo" hidden><span class="cm">// specs/demo.sec — secrets, logs &amp; CSV formula safety</span>
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> host = Hostname.parse(<span class="str">"example.com"</span>)?
+    <span class="kw">let</span> note = LogSafeText.from(<span class="str">"safe-banner\x1b[31m\r\ninjected"</span>)?
+    <span class="kw">let</span> cell = CsvSafeCell.from(<span class="str">"=CMD|' /C calc'!A0"</span>)?
+    <span class="kw">let</span> key  = env.secret(<span class="str">"DEMO_API_KEY"</span>)
+    <span class="kw">let</span> _revealed = reveal(key, reason: <span class="str">"demo outbound auth header"</span>)
+    log.info(note)
+    print(host)
+    print(cell)
+}</pre>
+              <pre id="code-dropin" data-code-panel="dropin" hidden><span class="cm"># docs/COOKBOOK_REPLACE_ONE_PARSER.md — zero rewrite</span>
+<span class="kw">from</span> seclang_native <span class="kw">import</span> SeclangNative, SeclangNativeError
+
+sec = SeclangNative(<span class="str">"target/release/libseclang_runtime.so"</span>)
+<span class="kw">try</span>:
+    host = sec.validate_dns_query(raw_udp_bytes, expand_budget=4096)
+<span class="kw">except</span> SeclangNativeError <span class="kw">as</span> exc:
+    log_dropped_packet(<span class="fn">str</span>(exc))</pre>
+            </div>
+            <div class="term" aria-label="Verified CLI output">
+              <div><span class="prompt">$</span> seclang triage capture.pcap</div>
+              <div>{"idx":0,"ts":1,"len":71,"proto":"dns","detail":"example.com"}</div>
+              <div>{"idx":1,"ts":2,"len":73,"proto":"dns","detail":"REJECTED_HOST:label cannot start or end with '-'"}</div>
+              <div>{"idx":2,"ts":3,"len":92,"proto":"http1","detail":"REJECTED_HTTP:invalid HTTP/1.1 target"}</div>
+            </div>
+          </div>
+
+          <div class="side-note">
+            <h3>Run it locally</h3>
+            <p>Both the Python reference compiler (<code>v0.1.0a1</code>) and the zero-dependency Rust workspace (<code>seclang-rs v0.2.0-alpha.1</code>) build and test offline.</p>
+            <div class="install-box">
+git clone https://github.com/DheelepN/wimp.git<br/>
+cd wimp<br/>
+python -m unittest discover -s tests -q<br/>
+python -m seclang.cli check specs/dns.sec<br/>
+python -m seclang.cli audit specs/dns.sec --format sarif
+            </div>
+            <div class="install-box">
+cd seclang-rs<br/>
+cargo test --locked --offline --release<br/>
+cargo clippy --locked --offline --all-targets -- -D warnings
+            </div>
+            <p style="margin-top:14px">
+              <a href="https://github.com/DheelepN/wimp/blob/main/docs/COOKBOOK_REPLACE_ONE_PARSER.md">Read the 5-minute drop-in cookbook →</a>
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ======================================================= BENCHMARKS -->
-    <section id="benchmarks">
-      <div class="head">
-        <h2>Measured on two architectures.</h2>
-        <div>
-          <p>Verified AWS dual-architecture burst on 29 December 2026: <code>c6i.xlarge</code> (Xeon Platinum 8375C @ 2.90GHz) and <code>c7g.xlarge</code> (AWS Graviton3 @ 2.6GHz), Ubuntu 24.04 (<code>Linux 7.0.0-1021-aws</code>), <code>rustc 1.101.0</code> with <code>overflow-checks = true</code>, <code>gcc 13.3.0</code>, <code>Z3 4.8.12</code>.</p>
-          <p class="meta">All temporary EC2 instances, security group, and S3 bucket were terminated and verified gone (<code>404</code> / <code>InvalidGroup.NotFound</code>). Raw JSON lives in <code>benchmarks/aws_burst/</code>.</p>
+    <!-- ========================================== BENCHMARKS (SOFT GRAY) -->
+    <section id="benchmarks" class="band band-soft">
+      <div class="wrap">
+        <h2>Honest Benchmarks</h2>
+        <p class="sec-lead">Verified AWS dual-architecture burst on 29 Dec 2026 (<code>c6i.xlarge</code> Xeon Platinum 8375C &amp; <code>c7g.xlarge</code> Graviton3, <code>rustc 1.101.0</code>, <code>overflow-checks = true</code>) plus Kaggle v5 Python results. All temporary AWS instances, security group, and S3 bucket were deleted and verified gone (<code>404</code> / <code>InvalidGroup.NotFound</code>).</p>
+
+        <div class="kpis">
+          <div class="kpi"><strong>1.10B+</strong><span>Cumulative fuzz execs (1B AWS x86_64+ARM64 · 100M WSL2 · 600k Kaggle) · 0 panics</span></div>
+          <div class="kpi"><strong>52.5M pps</strong><span>Zero-alloc Rust DNS on x86_64 (50.1M on Graviton3 ARM64)</span></div>
+          <div class="kpi"><strong>14 / 14</strong><span>Z3 QF_BV SMT proofs verified UNSAT on both arches</span></div>
+          <div class="kpi"><strong>1,549 / 1,549</strong><span>Python matrix tests · 25/25 .sec specs · 0 clippy warnings</span></div>
         </div>
-      </div>
 
-      <div class="bench">
-        <table>
-          <thead>
-            <tr>
-              <th>Workload</th>
-              <th>x86_64 (c6i.xlarge)</th>
-              <th>ARM64 (c7g.xlarge)</th>
-              <th aria-hidden="true">Throughput scale (M pps)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Minimal full-validation <code>C11 -O3</code> DNS (10M)</th>
-              <td>250.26M pps (4.00 ns)</td>
-              <td>227.51M pps (4.40 ns)</td>
-              <td class="bar-cell"><div class="bars">
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="100" height="6" fill="#ddb273"/></svg><span>250.3M</span></div>
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="90.9" height="6" fill="#f0ede6"/></svg><span>227.5M</span></div>
-              </div></td>
-            </tr>
-            <tr>
-              <th><code>dns_validate_message_zeroalloc</code> (5M)</th>
-              <td class="num">52.52M pps (19.04 ns)</td>
-              <td class="num">50.10M pps (19.96 ns)</td>
-              <td class="bar-cell"><div class="bars">
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="21.0" height="6" fill="#ddb273"/></svg><span>52.5M</span></div>
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="20.0" height="6" fill="#f0ede6"/></svg><span>50.1M</span></div>
-              </div></td>
-            </tr>
-            <tr>
-              <th><code>DnsMessage::parse</code> (stack-512B bitmap)</th>
-              <td>13.02M pps (76.8 ns)</td>
-              <td>11.49M pps (87.0 ns)</td>
-              <td class="bar-cell"><div class="bars">
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="5.2" height="6" fill="#ddb273"/></svg><span>13.0M</span></div>
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="4.6" height="6" fill="#f0ede6"/></svg><span>11.5M</span></div>
-              </div></td>
-            </tr>
-            <tr>
-              <th><code>tls_parse_stream</code> + SNI extraction</th>
-              <td>5.93M pps (168.6 ns)</td>
-              <td>5.31M pps (188.2 ns)</td>
-              <td class="bar-cell"><div class="bars">
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="2.4" height="6" fill="#ddb273"/></svg><span>5.9M</span></div>
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="2.1" height="6" fill="#f0ede6"/></svg><span>5.3M</span></div>
-              </div></td>
-            </tr>
-            <tr>
-              <th><code>http1_parse_stream</code> (RFC 9112 §6.3)</th>
-              <td>3.79M pps (263.6 ns)</td>
-              <td>3.89M pps (257.3 ns)</td>
-              <td class="bar-cell"><div class="bars">
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="1.5" height="6" fill="#ddb273"/></svg><span>3.8M</span></div>
-                <div class="track"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect width="1.6" height="6" fill="#f0ede6"/></svg><span>3.9M</span></div>
-              </div></td>
-            </tr>
-            <tr>
-              <th><code>LinearRegex</code> <code>(a+)+</code> at <code>n=500</code></th>
-              <td class="gold">18.7 µs (no match)</td>
-              <td class="gold">24.9 µs (no match)</td>
-              <td class="bar-cell"><span class="quiet">Linear NFA · zero backtracking</span></td>
-            </tr>
-            <tr>
-              <th>Compression bomb (2,143 B → &gt;4,096 B cap)</th>
-              <td class="gold">Rejected (63.3 µs)</td>
-              <td class="gold">Rejected (61.7 µs)</td>
-              <td class="bar-cell"><span class="quiet">Clean expand_budget stop</span></td>
-            </tr>
-            <tr>
-              <th>24-target native fuzz (500M each)</th>
-              <td>52.548 s · 9.52M/s · <span class="gold">0 panics</span></td>
-              <td>36.527 s · 13.69M/s · <span class="gold">0 panics</span></td>
-              <td class="bar-cell"><span class="quiet">115,880,050 valid inputs accepted</span></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="legend" aria-hidden="true">
-          <span><i style="background:#ddb273"></i>x86_64 (Xeon Platinum 8375C)</span>
-          <span><i style="background:#f0ede6"></i>ARM64 (AWS Graviton3)</span>
+        <div class="sw-row" role="group" aria-label="Benchmark dataset">
+          <button class="sw-btn active" type="button" aria-pressed="true" data-bench="aws">AWS Rust Native</button>
+          <button class="sw-btn" type="button" aria-pressed="false" data-bench="kaggle">Kaggle v5 Python</button>
+          <button class="sw-btn" type="button" aria-pressed="false" data-bench="redos">ReDoS (a+)+</button>
         </div>
-      </div>
 
-      <p class="caveat">
-        <strong>Honest caveats:</strong> Zero-alloc Rust DNS is ~4.5–4.8× behind the minimal full-validation <code>C11 -O3</code> loop (which omits staged label-boundary rollback, multi-record looping, trailing-byte rejection, and <code>overflow-checks = true</code>). On both AWS runners, <code>rustc --crate-type=cdylib</code> passed (<code>rc=0</code>), but <code>clang -fsanitize=address,undefined</code> failed to link (<code>rc=1</code>) because <code>--no-install-recommends</code> omitted <code>libclang-rt-18-dev</code>. ASan/UBSan passed earlier in WSL2, and CI installs <code>libclang-rt-dev</code> on <code>rust-workspace</code>.
-      </p>
-
-      <details class="proof">
-        <summary>Kaggle v5 Python benchmarks, ReDoS table &amp; 3 real bugs caught</summary>
-        <div class="proof-body proof-grid">
-          <div>
-            <p>Environment: <code>Linux-6.18.67+-x86_64-with-glibc2.39</code>, Xeon @ 2.20GHz (4 vCPU), Python <code>3.13.18</code>, <code>gcc 13.3.0</code>, <code>DiG 9.18.39</code>. Raw JSON: <code>benchmarks/kaggle_v5_report.json</code>.</p>
-            <p><strong>Fuzzing:</strong> 500,000 parser mutations across 11 targets (14.717 s, 33,975.2/s, 0 crashes) + 100,000 compiler random token programs (7.271 s, 0 crashes). Linux symlink escapes blocked; C11 and C++17 headers passed <code>-Wall -Wextra -Werror</code>.</p>
-            <p><strong>Honest Python gap:</strong> validated DNS objects (<code>111,058.7 pps</code>, 9.004 µs/op) are ~16.2× slower than unvalidated Python <code>struct</code> (<code>1,803,340.7 pps</code>, 0.555 µs/op); HTTP/1.1 <code>76,441.9 pps</code>; TLS+SNI <code>117,324.4 pps</code>. Kaggle v5 C11 baseline returned <code>available: false</code> and is left unmeasured.</p>
-            <p><strong>3 bugs caught by our own suite:</strong> HTTP/1.1 non-ASCII <code>0xba</code> <code>UnicodeDecodeError</code>; Latin-1 superscript <code>0xb3</code> passing <code>str.isdigit()</code> in <code>Content-Length</code>; <code>CsvSafeCell</code> leading-space + <code>\t</code> bypass.</p>
-          </div>
+        <div class="panel" data-bench-panel="aws">
           <table>
-            <caption>ReDoS <code>(a+)+</code> vs <code>"a"*n + "!"</code></caption>
-            <thead><tr><th>Length <code>n</code></th><th>Python <code>re</code></th><th>WIMP <code>LinearRegex</code></th></tr></thead>
+            <thead>
+              <tr><th>Workload</th><th>x86_64 (c6i.xlarge)</th><th>ARM64 (c7g.xlarge)</th><th>Scale (M pps)</th></tr>
+            </thead>
             <tbody>
-              <tr><th>n = 12</th><td>0.311 ms</td><td>0.040 ms</td></tr>
-              <tr><th>n = 16</th><td>5.664 ms</td><td>0.080 ms</td></tr>
-              <tr><th>n = 20</th><td>65.888 ms</td><td>0.076 ms</td></tr>
-              <tr><th>n = 24</th><td>1,043.029 ms</td><td>0.072 ms (~14,487× faster)</td></tr>
-              <tr><th>n = 500</th><td>not run (exp.)</td><td>0.843 ms (Rust: 18.7 µs)</td></tr>
+              <tr>
+                <th>Minimal full-validation <code>C11 -O3</code> DNS (10M)</th>
+                <td class="mono">250.26M pps (4.00 ns)</td>
+                <td class="mono">227.51M pps (4.40 ns)</td>
+                <td><div class="bars">
+                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:100%"></div></div><span class="b-num">250.3</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:90.9%"></div></div><span class="b-num">227.5</span></div>
+                </div></td>
+              </tr>
+              <tr>
+                <th><code>dns_validate_message_zeroalloc</code> (5M)</th>
+                <td class="mono">52.52M pps (19.04 ns)</td>
+                <td class="mono">50.10M pps (19.96 ns)</td>
+                <td><div class="bars">
+                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:21%"></div></div><span class="b-num">52.5</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:20%"></div></div><span class="b-num">50.1</span></div>
+                </div></td>
+              </tr>
+              <tr>
+                <th><code>DnsMessage::parse</code> (stack-512B bitmap)</th>
+                <td class="mono">13.02M pps (76.8 ns)</td>
+                <td class="mono">11.49M pps (87.0 ns)</td>
+                <td><div class="bars">
+                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:5.2%"></div></div><span class="b-num">13.0</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:4.6%"></div></div><span class="b-num">11.5</span></div>
+                </div></td>
+              </tr>
+              <tr>
+                <th><code>tls_parse_stream</code> + SNI</th>
+                <td class="mono">5.93M pps (168.6 ns)</td>
+                <td class="mono">5.31M pps (188.2 ns)</td>
+                <td><div class="bars">
+                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:2.4%"></div></div><span class="b-num">5.9</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:2.1%"></div></div><span class="b-num">5.3</span></div>
+                </div></td>
+              </tr>
+              <tr>
+                <th><code>http1_parse_stream</code> (RFC 9112 §6.3)</th>
+                <td class="mono">3.79M pps (263.6 ns)</td>
+                <td class="mono">3.89M pps (257.3 ns)</td>
+                <td><div class="bars">
+                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:1.5%"></div></div><span class="b-num">3.8</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:1.6%"></div></div><span class="b-num">3.9</span></div>
+                </div></td>
+              </tr>
+              <tr>
+                <th>24-target native fuzz (500M each)</th>
+                <td class="mono">52.548 s · 9.52M/s · 0 panics</td>
+                <td class="mono">36.527 s · 13.69M/s · 0 panics</td>
+                <td class="mono">115,880,050 accepted</td>
+              </tr>
+              <tr>
+                <th>Compression bomb (2,143 B → &gt;4,096 B cap)</th>
+                <td class="mono">Rejected (63.3 µs)</td>
+                <td class="mono">Rejected (61.7 µs)</td>
+                <td class="mono">Clean budget stop</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="legend">
+            <span><i style="background:#0b6359"></i>x86_64 (c6i.xlarge)</span>
+            <span><i style="background:#1d5bd6"></i>ARM64 (c7g.xlarge)</span>
+          </div>
+        </div>
+
+        <div class="panel" data-bench-panel="kaggle" hidden>
+          <table>
+            <thead>
+              <tr><th>Benchmark (Python 3.13.18 · Xeon 2.20GHz)</th><th>Median Throughput</th><th>Median Latency</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>WIMP DNS (validated objects)</th><td class="mono">111,058.7 pps</td><td class="mono">9.004 µs/op</td><td>IQR 0.0155 s / 30k</td></tr>
+              <tr><th>Minimal unvalidated Python <code>struct</code></th><td class="mono">1,803,340.7 pps</td><td class="mono">0.555 µs/op</td><td>~16.2× faster, no checks</td></tr>
+              <tr><th>WIMP HTTP/1.1 (RFC 9112 §6.3)</th><td class="mono">76,441.9 pps</td><td class="mono">13.082 µs/op</td><td>IQR 0.0062 s / 20k</td></tr>
+              <tr><th>WIMP TLS ClientHello + SNI</th><td class="mono">117,324.4 pps</td><td class="mono">8.523 µs/op</td><td>IQR 0.0062 s / 20k</td></tr>
+              <tr><th>Compression bomb (2,143 B → 4,096 cap)</th><td class="mono">Rejected</td><td class="mono">31.145 ms</td><td>Peak tracemalloc 38,956 B</td></tr>
+            </tbody>
+          </table>
+          <p style="margin:12px 0 0;font-size:0.86rem;color:#4b5563">Kaggle v5 C11 baseline returned <code>available: false</code> and was left unmeasured. Fuzzing: 500k parser + 100k compiler iterations, 0 crashes. 3 real bugs caught: HTTP non-ASCII <code>0xba</code>, Latin-1 superscript <code>0xb3</code> in <code>Content-Length</code>, and <code>CsvSafeCell</code> leading-space + <code>\t</code> bypass.</p>
+        </div>
+
+        <div class="panel" data-bench-panel="redos" hidden>
+          <table>
+            <thead>
+              <tr><th>Input length <code>n</code> (<code>"a"*n + "!"</code>)</th><th>Python backtracking <code>re</code></th><th>WIMP <code>LinearRegex</code></th></tr>
+            </thead>
+            <tbody>
+              <tr><th class="mono">n = 12</th><td class="mono">0.311 ms</td><td class="mono">0.040 ms</td></tr>
+              <tr><th class="mono">n = 16</th><td class="mono">5.664 ms</td><td class="mono">0.080 ms</td></tr>
+              <tr><th class="mono">n = 20</th><td class="mono">65.888 ms</td><td class="mono">0.076 ms</td></tr>
+              <tr><th class="mono">n = 24</th><td class="mono">1,043.029 ms</td><td class="mono">0.072 ms (~14,487× faster)</td></tr>
+              <tr><th class="mono">n = 500</th><td class="mono">not run (exponential)</td><td class="mono">0.843 ms (Rust: 18.7 µs x86_64, 24.9 µs ARM64)</td></tr>
             </tbody>
           </table>
         </div>
-      </details>
 
-      <details class="proof tight">
-        <summary>Differential parity, triage output &amp; Linux symlink check</summary>
-        <div class="proof-body">
-          <p>Python <code>ctypes</code> ↔ native Rust exact parity: <code>10/10</code> (mutable <code>bytearray</code> rejected). Against <code>dnspython</code>, 3 expected strictness diffs: WIMP rejects <code>-f/etc/passwd</code>, <code>a_b.com</code>, and empty root <code>""</code>, while <code>dnspython</code> accepts them. Linux <code>ConfinedPath.open_beneath</code> blocked both direct file and directory symlink escapes to <code>/etc/passwd</code>.</p>
-          <pre><code>{"idx":0,"ts":1,"len":71,"proto":"dns","detail":"example.com"}
-{"idx":1,"ts":2,"len":73,"proto":"dns","detail":"REJECTED_HOST:label cannot start or end with '-'"}
-{"idx":2,"ts":3,"len":92,"proto":"http1","detail":"REJECTED_HTTP:invalid HTTP/1.1 target"}</code></pre>
-        </div>
-      </details>
-    </section>
-
-    <!-- ============================================================ SPECS -->
-    <section id="specs">
-      <p class="eyebrow-lbl">Zero-dependency Rust workspace · renamed from provisional seclang</p>
-      <div class="huge"><a href="https://github.com/DheelepN/wimp/tree/main/seclang-rs" style="text-decoration:none">seclang-rs</a></div>
-      <div class="cols">
-        <p class="quiet">Zero external crates (<code>seclang-core</code>, <code>seclang-runtime</code>, <code>seclang-cli</code>), panic-safe C ABI (<code>catch_unwind</code> + <code>seclang_free_buf</code>), immutable-<code>bytes</code> Python <code>ctypes</code> drop-in, and readable standalone Rust/C/Python codegen. Internal paths (<code>seclang/</code>, <code>seclang-rs/</code>) are scheduled to rename before the <code>v0.2.0</code> tag.</p>
-        <pre><code>python -m seclang.cli check specs/dns.sec
-python -m seclang.cli audit specs/dns.sec --format sarif
-cargo test --locked --offline --release
-./target/release/seclang triage capture.pcap</code></pre>
-        <ul class="links label">
-          <li><a href="https://github.com/DheelepN/wimp/blob/main/docs/COOKBOOK_REPLACE_ONE_PARSER.md">Replace one parser cookbook →</a></li>
-          <li><a href="https://github.com/DheelepN/wimp/releases">Releases (v0.2.0-alpha.1) →</a></li>
-          <li><a href="https://github.com/DheelepN/wimp/blob/main/GOVERNANCE.md">Governance &amp; DCO →</a></li>
-          <li><a href="https://github.com/DheelepN/wimp/blob/main/SECURITY.md">Security policy →</a></li>
-        </ul>
-      </div>
-
-      <ul class="shelf" aria-label="All 25 checked .sec protocol specs">
-        <li>
-          <strong>Network &amp; Capture (8)</strong>
-          <span>arp · eth_ipv4_udp_tcp · icmp · ipv6 · pcap · pcapng_epb · syslog_soc · demo</span>
-        </li>
-        <li>
-          <strong>Core Internet &amp; Transport (10)</strong>
-          <span>bgp · dhcp · dns · http1 · http2 · ntp · quic · smb2 · ssh · tls_client_hello</span>
-        </li>
-        <li>
-          <strong>Files, Binary &amp; OT / IoT (7)</strong>
-          <span>asn1_der · elf64 · pe_coff · zip_local · dnp3 · modbus_tcp · mqtt</span>
-        </li>
-      </ul>
-
-      <ol class="index">
-        <li>
-          <div class="when"><b>01</b>Layouts</div>
-          <h3>Bidirectional budgeted specs</h3>
-          <p>Every <code>packet</code> declares <code>strict</code>, <code>canonical_build</code>, or <code>raw_preserving</code>, explicit endianness, and expansion caps such as <code>expand_budget = 4096</code>.</p>
-        </li>
-        <li>
-          <div class="when"><b>02</b>Taint &amp; Secrets</div>
-          <h3>Untrusted by default</h3>
-          <p>External bytes cannot flow into <code>exec()</code>, logs, or CSV sinks without typed validators. Every <code>reveal()</code> writes a mandatory <code>reason</code> into deterministic JSON and SARIF 2.1.0.</p>
-        </li>
-        <li>
-          <div class="when"><b>03</b>Streaming</div>
-          <h3>NeedMore continuations</h3>
-          <p>Explicit continuation state machine verified against HTTP/1.1 and TLS <code>ClientHello</code> streams fragmented at every 1-byte boundary.</p>
-        </li>
-        <li>
-          <div class="when"><b>04</b>No Lock-In</div>
-          <h3>Readable eject hatch</h3>
-          <p>Emits standalone Rust, strict C11/C++17 headers (<code>-Wall -Wextra -Werror</code>), and immutable-<code>bytes</code> Python wrappers. <strong>Users own compiled outputs.</strong></p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- =========================================================== PROOFS -->
-    <section id="proofs">
-      <div class="head">
-        <h2>Bounded proofs and honest non-goals.</h2>
-        <div>
-          <p>Machine-checked <code>QF_BV</code> SMT proofs in <code>proofs/all_kernels_z3.py</code> verify <strong>14/14 <code>UNSAT</code></strong> safety invariants across the critical parser kernels on both <code>x86_64</code> and <code>ARM64</code>.</p>
-          <p class="meta">Registry check (29 Dec 2026): <code>PyPI: wimp</code> (404), <code>crates.io: wimp-lang</code> &amp; <code>wimp-runtime</code> (404; bare <code>wimp</code> is a dormant 2022 crate). Renamed from <code>seclang</code> to avoid ModSecurity <code>SecLang</code>.</p>
+        <div class="caveat">
+          <strong>Honest caveats:</strong> Zero-alloc Rust DNS is ~4.5–4.8× behind the minimal full-validation <code>C11 -O3</code> loop (which omits staged label-boundary rollback, multi-record looping, trailing-byte rejection, and <code>overflow-checks = true</code>). On both AWS runners, <code>rustc --crate-type=cdylib</code> passed, while <code>clang -fsanitize=address,undefined</code> failed to link (<code>rc=1</code>) because <code>--no-install-recommends</code> omitted <code>libclang-rt-18-dev</code>; ASan/UBSan passed in WSL2 and CI installs <code>libclang-rt-dev</code>.
+          Raw JSON: <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/aws_burst/summary.json">aws_burst/summary.json</a> · <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/kaggle_v5_report.json">kaggle_v5_report.json</a>.
         </div>
       </div>
-
-      <ol class="index">
-        <li>
-          <div class="when"><b>6 proofs</b>Z3 UNSAT</div>
-          <h3>DNS compression &amp; bounds</h3>
-          <p>Pointer target bounds and header isolation, wire accumulation overflow freedom, exact <code>max_wire = 255</code>, label slice bounds, expansion budget, and strict cycle freedom.</p>
-        </li>
-        <li>
-          <div class="when"><b>8 proofs</b>Z3 UNSAT</div>
-          <h3>HTTP/1.1, PCAP, L3/L4, TLS &amp; ASN.1</h3>
-          <p>Chunked body budget conservation and no <code>u64</code> wrap (2), PCAP record bounds and snaplen cap (2), IPv4/TCP header lengths (2), TLS 1.3 fragment limit ≤ 16,384 (1), ASN.1 DER canonical length (1).</p>
-        </li>
-        <li>
-          <div class="when"><b>Non-goals</b>Alpha scope</div>
-          <h3>What WIMP does not claim</h3>
-          <p><strong>No constant-time execution guarantee.</strong> <strong>No RAM/swap erasure claim.</strong> <strong>No independent external audit yet.</strong> Dual Python + Rust frontends remain in transition until AST/codegen parity lands.</p>
-        </li>
-      </ol>
     </section>
 
-    <!-- ========================================================== ROADMAP -->
-    <section id="roadmap">
-      <div class="head">
-        <h2>Path to Level 5.</h2>
-        <div>
-          <p>Level 5 is binary across all 8 dimensions — reaching 7 of 8 stays Level 4. Current baseline is <strong>~Level 4.2–4.3</strong>.</p>
-          <p class="meta"><a href="https://github.com/DheelepN/wimp/blob/main/LEVEL5_ROADMAP.md">Read full LEVEL5_ROADMAP.md →</a></p>
+    <!-- ============================================ 25 SPECS (SLATE) -->
+    <section id="specs" class="band band-slate">
+      <div class="wrap">
+        <h2>25 checked protocol specs</h2>
+        <p class="sec-lead">Every file in <code>specs/</code> passes static checks in the native Rust frontend (<code>seclang-rs</code>). Filter by category or click any spec to view source on GitHub.</p>
+
+        <div class="filter-row" role="group" aria-label="Filter protocol specs">
+          <button class="flt-btn active" type="button" aria-pressed="true" data-filter="all">All (25)</button>
+          <button class="flt-btn" type="button" aria-pressed="false" data-filter="net">Network &amp; Capture (8)</button>
+          <button class="flt-btn" type="button" aria-pressed="false" data-filter="core">Core Internet (10)</button>
+          <button class="flt-btn" type="button" aria-pressed="false" data-filter="bin">Files &amp; Binary (4)</button>
+          <button class="flt-btn" type="button" aria-pressed="false" data-filter="ot">OT / IoT (3)</button>
+        </div>
+
+        <div class="spec-grid">
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/arp.sec"><strong>arp</strong><span>network</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/demo.sec"><strong>demo</strong><span>example</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/eth_ipv4_udp_tcp.sec"><strong>eth_ipv4_udp_tcp</strong><span>network</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/icmp.sec"><strong>icmp</strong><span>network</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/ipv6.sec"><strong>ipv6</strong><span>network</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/pcap.sec"><strong>pcap</strong><span>capture</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/pcapng_epb.sec"><strong>pcapng_epb</strong><span>capture</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/syslog_soc.sec"><strong>syslog_soc</strong><span>logging</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/bgp.sec"><strong>bgp</strong><span>routing</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/dhcp.sec"><strong>dhcp</strong><span>internet</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/dns.sec"><strong>dns</strong><span>RFC 1035/6895</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/http1.sec"><strong>http1</strong><span>RFC 9112 §6.3</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/http2.sec"><strong>http2</strong><span>framing</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/ntp.sec"><strong>ntp</strong><span>time</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/quic.sec"><strong>quic</strong><span>transport</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/smb2.sec"><strong>smb2</strong><span>files</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/ssh.sec"><strong>ssh</strong><span>transport</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/tls_client_hello.sec"><strong>tls_client_hello</strong><span>RFC 8446</span></a>
+          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/asn1_der.sec"><strong>asn1_der</strong><span>binary</span></a>
+          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/elf64.sec"><strong>elf64</strong><span>binary</span></a>
+          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/pe_coff.sec"><strong>pe_coff</strong><span>binary</span></a>
+          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/zip_local.sec"><strong>zip_local</strong><span>archive</span></a>
+          <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/dnp3.sec"><strong>dnp3</strong><span>OT/ICS</span></a>
+          <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/modbus_tcp.sec"><strong>modbus_tcp</strong><span>OT/ICS</span></a>
+          <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/mqtt.sec"><strong>mqtt</strong><span>IoT</span></a>
         </div>
       </div>
+    </section>
 
-      <div class="road">
-        <table>
-          <thead><tr><th>ID</th><th>Dimension</th><th>Current state</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr><th>D1</th><td class="dim">Native compiler &amp; core</td><td class="cur">seclang-rs v0.2.0-alpha.1, 25/25 specs, NeedMore streaming; full AST/codegen port pending</td><td class="st open-st">IN PROGRESS</td></tr>
-            <tr><th>D2</th><td class="dim">Performance &amp; targets</td><td class="cur">AWS x86_64 + Graviton3 verified; maturin wheels, wasm32 &amp; nom/deku/Spicy suite pending</td><td class="st open-st">IN PROGRESS</td></tr>
-            <tr><th>D3</th><td class="dim">Protocol ecosystem</td><td class="cur">25 .sec specs + Wireshark Lua stub + triage CLI; runtime parity ongoing</td><td class="st open-st">IN PROGRESS</td></tr>
-            <tr><th>D4</th><td class="dim">Verification &amp; fuzzing</td><td class="cur">1.10B+ batch fuzz execs (0 panics), 14/14 Z3 UNSAT; 24/7 OSS-Fuzz, MSan/TSan pending</td><td class="st open-st">IN PROGRESS</td></tr>
-            <tr><th>D5</th><td class="dim">Supply chain &amp; legal</td><td class="cur">MIT OR Apache-2.0, DCO, Scorecard CI, locked offline builds; SLSA L2–L3 &amp; repro pending</td><td class="st open-st">IN PROGRESS</td></tr>
-            <tr><th>D6</th><td class="dim">Developer experience</td><td class="cur">CLI, fmt, cookbook, this site; LSP MVP &amp; live Wasm playground pending</td><td class="st open-st">IN PROGRESS</td></tr>
-            <tr><th>D7</th><td class="dim">Independent audit</td><td class="cur">Self-tested only; needs ≥1 third-party audit &amp; ≥10 external beta reviewers</td><td class="st">NOT STARTED</td></tr>
-            <tr><th>D8</th><td class="dim">Adoption &amp; governance</td><td class="cur">1 author, WIMP name selected; Zenodo DOI, ≥2 maintainers &amp; 500+ wave outreach pending</td><td class="st">NOT STARTED</td></tr>
-          </tbody>
-        </table>
+    <!-- ===================================== PROOFS, NON-GOALS & ROADMAP -->
+    <section id="roadmap" class="band">
+      <div class="wrap">
+        <div class="two-col">
+          <div>
+            <h2>Bounded formal proofs</h2>
+            <p class="sec-lead" style="margin-bottom:16px">Machine-checked in <code>proofs/all_kernels_z3.py</code> — <strong>14 / 14 <code>UNSAT</code></strong> on both <code>x86_64</code> and <code>ARM64</code>.</p>
+            <ul class="list-clean">
+              <li><strong>DNS (6 proofs):</strong> pointer bounds, header isolation, wire overflow freedom, <code>max_wire = 255</code>, label slice bounds, expansion budget &amp; cycle freedom.</li>
+              <li><strong>HTTP/1.1 &amp; PCAP (4 proofs):</strong> chunked body budget &amp; no <code>u64</code> wrap (2), PCAP record bounds &amp; snaplen cap (2).</li>
+              <li><strong>IPv4/TCP, TLS 1.3 &amp; ASN.1 (4 proofs):</strong> header lengths (2), TLS record limit ≤ 16,384 (1), ASN.1 DER canonical length (1).</li>
+            </ul>
+          </div>
+          <div>
+            <h2>Honest non-goals</h2>
+            <p class="sec-lead" style="margin-bottom:16px">What this alpha release explicitly does <strong>not</strong> claim.</p>
+            <ul class="list-clean">
+              <li><strong>No constant-time execution</strong> guarantee across architectures.</li>
+              <li><strong>No memory erasure / zeroization</strong> guarantee for RAM or swap.</li>
+              <li><strong>No independent external security audit yet</strong> (self-tested, fuzzed, and Z3-checked only).</li>
+              <li><strong>Dual frontends in transition:</strong> Python reference compiler runs alongside <code>seclang-rs v0.2.0-alpha.1</code> until full AST/codegen parity lands. Internal paths rename before <code>v0.2.0</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2 style="margin-top:52px">Level 5 Exit Scorecard (~Level 4.2–4.3 today)</h2>
+        <p class="sec-lead" style="margin-bottom:12px">Level 5 is binary across all 8 dimensions. <a href="https://github.com/DheelepN/wimp/blob/main/LEVEL5_ROADMAP.md">Read full LEVEL5_ROADMAP.md →</a></p>
+        <div style="overflow-x:auto">
+          <table class="road-table">
+            <thead><tr><th>ID</th><th>Dimension</th><th>Current state</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><th>D1</th><td>Native compiler &amp; core</td><td><code>seclang-rs v0.2.0-alpha.1</code>, 25/25 specs, <code>NeedMore</code> streaming; full AST/codegen port pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D2</th><td>Performance &amp; targets</td><td>AWS x86_64 + Graviton3 verified; <code>maturin</code> wheels, <code>wasm32</code> &amp; competitor suite pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D3</th><td>Protocol ecosystem</td><td>25 <code>.sec</code> specs + Wireshark Lua stub + <code>triage</code> CLI</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D4</th><td>Verification &amp; fuzzing</td><td>1.10B+ batch fuzz execs (0 panics), 14/14 Z3 UNSAT; 24/7 OSS-Fuzz &amp; MSan/TSan pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D5</th><td>Supply chain &amp; legal</td><td><code>MIT OR Apache-2.0</code>, DCO, Scorecard CI, locked offline builds; SLSA L2–L3 pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D6</th><td>Developer experience</td><td>CLI, <code>fmt</code>, cookbook, docs site; LSP MVP &amp; live Wasm playground pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D7</th><td>Independent audit</td><td>Self-tested only; needs ≥1 third-party audit &amp; ≥10 external beta reviewers</td><td><span class="tag tag-todo">NOT STARTED</span></td></tr>
+              <tr><th>D8</th><td>Adoption &amp; governance</td><td>1 author, WIMP name chosen; Zenodo DOI, ≥2 maintainers &amp; 500+ wave outreach pending</td><td><span class="tag tag-todo">NOT STARTED</span></td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- ============================================================== FOOTER -->
-  <footer id="contact">
-    <div class="head">
-      <h2>Inspect, break, or adopt it.</h2>
-      <p class="quiet">Dual-licensed under <code>MIT OR Apache-2.0</code> with DCO (<code>Signed-off-by:</code>) — no CLA. Private vulnerability reporting is enabled on GitHub.</p>
-    </div>
-
-    <div class="reach">
-      <a href="https://github.com/DheelepN/wimp">GitHub</a>
-      <a href="https://github.com/DheelepN/wimp/releases">Releases</a>
-      <a href="https://github.com/DheelepN/wimp/blob/main/docs/COOKBOOK_REPLACE_ONE_PARSER.md">Cookbook</a>
-      <a href="https://github.com/DheelepN/wimp/security/advisories/new">Security</a>
-      <a href="https://github.com/DheelepN/wimp/blob/main/LICENSE-APACHE">License</a>
-    </div>
-
-    <figure class="sign" aria-label="Four fused-silica glass octet plates spelling WIMP in ASCII with gold bit pins.">
-      <picture>
-        <source type="image/avif" srcset="img/wimp_d-1200.avif 1200w, img/wimp_d-1920.avif 1920w" sizes="100vw" />
-        <source type="image/webp" srcset="img/wimp_d-1200.webp 1200w, img/wimp_d-1920.webp 1920w" sizes="100vw" />
-        <img src="img/wimp_d-1920.webp" width="1920" height="760" loading="lazy" alt="Four spaced fused-silica glass slabs containing internal gold pins encoding ASCII W (0x57), I (0x49), M (0x4D), and P (0x50)." />
-      </picture>
-      <ol>
-        <li style="--x:38.057%;--y:70.526%">W<span>0x57</span></li>
-        <li style="--x:46.019%;--y:70.526%">I<span>0x49</span></li>
-        <li style="--x:53.981%;--y:70.526%">M<span>0x4D</span></li>
-        <li style="--x:61.943%;--y:70.526%">P<span>0x50</span></li>
-      </ol>
-    </figure>
-
-    <details class="proof">
-      <summary>Check the 27-byte frame yourself</summary>
-      <div class="proof-body proof-grid">
+  <!-- =========================================================== FOOTER -->
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
         <div>
-          <p>The opening sculpture encodes a real 27-byte RFC 1035 DNS query for <code>wimp.test.</code> (class <code>IN</code>, type <code>A</code>), with ID <code>0x5749</code> (ASCII <code>“WI”</code>). The four footer glass slabs encode ASCII <code>W</code> (<code>01010111</code>), <code>I</code> (<code>01001001</code>), <code>M</code> (<code>01001101</code>), and <code>P</code> (<code>01010000</code>), MSB at the top.</p>
-          <p>The Blender generator script lives in <a href="https://github.com/DheelepN/wimp/blob/main/docs/blender/render_wimp.py"><code>docs/blender/render_wimp.py</code></a>. Recompute and verify the packet locally:</p>
-          <pre><code>python -c "from seclang.runtime import DnsMessage; \
-pkt = bytes.fromhex('5749010000010000000000000477696d7004746573740000010001'); \
-print(DnsMessage.parse(pkt, expand_budget=4096))"</code></pre>
+          <h4>WIMP</h4>
+          <p style="margin:0 0 8px;color:#cbd5e1">Wire Integrity &amp; Memory-safe Programming.</p>
+          <p style="margin:0;color:#94a3b8;font-size:0.84rem">Dual-licensed <code>MIT OR Apache-2.0</code> · Contributions under DCO (<code>Signed-off-by:</code>).</p>
         </div>
-        <table>
-          <caption>RFC 1035 query octets (27 bytes total)</caption>
-          <tbody>
-            <tr><th>Header ID (2 B)</th><td>57 49</td></tr>
-            <tr><th>Flags, RD=1 (2 B)</th><td>01 00</td></tr>
-            <tr><th>Counts (8 B)</th><td>00 01 00 00 00 00 00 00</td></tr>
-            <tr><th>QNAME: wimp.test. (11 B)</th><td>04 77 69 6d 70 04 74 65 73 74 00</td></tr>
-            <tr><th>QTYPE A · QCLASS IN (4 B)</th><td>00 01 00 01</td></tr>
-          </tbody>
-        </table>
+        <div>
+          <h4>Learn &amp; Docs</h4>
+          <ul>
+            <li><a href="https://github.com/DheelepN/wimp#readme">README</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/docs/COOKBOOK_REPLACE_ONE_PARSER.md">Drop-in Cookbook</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/LEVEL5_ROADMAP.md">Level 5 Roadmap</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/CHANGELOG.md">Changelog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Verification</h4>
+          <ul>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/aws_burst/summary.json">AWS Dual-Arch Summary</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/kaggle_v5_report.json">Kaggle v5 Report</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/proofs/all_kernels_z3.py">Z3 SMT Proofs</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/actions">GitHub Actions CI</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Project &amp; Security</h4>
+          <ul>
+            <li><a href="https://github.com/DheelepN/wimp/security/advisories/new">Report a Vulnerability</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/SECURITY.md">SECURITY.md</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/GOVERNANCE.md">GOVERNANCE.md</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/CITATION.cff">CITATION.cff</a></li>
+          </ul>
+        </div>
       </div>
-    </details>
-
-    <div class="end">
-      <span>The sculptures were rendered in Blender Cycles for this site. Dual-licensed MIT OR Apache-2.0.</span>
-      <span>No trackers and no cookies.</span>
+      <div class="foot-bot">
+        <span>3D emblem rendered in Blender Cycles for WIMP · MIT OR Apache-2.0</span>
+        <span>Zero trackers · Zero cookies</span>
+      </div>
     </div>
   </footer>
+
+  <script src="site.js" defer></script>
 </body>
 </html>
