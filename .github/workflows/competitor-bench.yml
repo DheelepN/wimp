@@ -94,7 +94,8 @@ jobs:
           echo "deb http://download.opensuse.org/repositories/security:/zeek/xUbuntu_${UBUNTU_VER}/ /" | sudo tee /etc/apt/sources.list.d/security:zeek.list
           curl -fsSL "https://download.opensuse.org/repositories/security:/zeek/xUbuntu_${UBUNTU_VER}/Release.key" | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/security_zeek.gpg > /dev/null
           sudo DEBIAN_FRONTEND=noninteractive apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y zeek-core || sudo DEBIAN_FRONTEND=noninteractive apt-get install -y zeek
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y zeek
+          ls -la /opt/zeek/bin/spicy* || find /usr /opt -name 'spicyc' 2>/dev/null || true
       - name: Install EverParse v2026.08.21 (SHA-256 verified)
         run: |
           curl -fsSL "https://github.com/project-everest/everparse/releases/download/v2026.08.21/everparse_v2026.08.21_Linux_x86_64.tar.gz" -o /tmp/everparse.tar.gz

@@ -188,8 +188,8 @@ def bench_everparse(work: Path) -> dict:
 #include <time.h>
 #include "DnsHdrWrapper.h"
 
-static void err_cb(const char *t, const char *f, const char *r, uint64_t c, uint8_t *ctx, uint64_t pos) {
-    (void)t; (void)f; (void)r; (void)c; (void)ctx; (void)pos;
+void DnsHdrEverParseError(const char *s, const char *f, const char *r) {
+    (void)s; (void)f; (void)r;
 }
 
 int main(void) {
@@ -197,7 +197,7 @@ int main(void) {
     const uint64_t iters = 5000000ULL;
     volatile uint64_t sink = 0;
     for (uint64_t i = 0; i < 10000; i++) {
-        sink += DnsHdrCheckDnsHdr(pkt, 12, err_cb);
+        sink += DnsHdrCheckDnsHdr(pkt, 12);
     }
     struct timespec t0, t1;
     clock_gettime(CLOCK_MONOTONIC, &t0);
@@ -205,8 +205,7 @@ int main(void) {
     for (uint64_t i = 0; i < iters; i++) {
         uint8_t *p = pkt;
         __asm__ volatile("" : "+r"(p));
-        BOOLEAN ok = DnsHdrCheckDnsHdr(p, 12, err_cb);
-        acc += ok;
+        acc += (uint64_t)DnsHdrCheckDnsHdr(p, 12);
     }
     clock_gettime(CLOCK_MONOTONIC, &t1);
     sink += acc;
