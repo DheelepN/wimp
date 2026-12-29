@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/DheelepN/wimp/security/advisories/new
+    about: Do not disclose vulnerabilities publicly — use Private Vulnerability Reporting per SECURITY.md.
+  - name: Questions & RFC Discussions
+    url: https://github.com/DheelepN/wimp/discussions
+    about: Ask usage questions, share benchmarks, or propose design changes in Discussions.
