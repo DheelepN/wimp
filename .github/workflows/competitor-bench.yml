@@ -79,7 +79,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Install hash-pinned Python runtime (kaitaistruct)
-        run: python3 -m pip install --require-hashes --only-binary=:all: --no-cache-dir -r requirements-bench.txt
+        run: |
+          python3 -m pip install --require-hashes --only-binary=:all: --no-cache-dir -r requirements-bench.txt
       - name: Install Kaitai Struct Compiler 0.11 (SHA-256 verified)
         run: |
           curl -fsSL "https://github.com/kaitai-io/kaitai_struct_compiler/releases/download/0.11/kaitai-struct-compiler_0.11_all.deb" -o /tmp/ksc.deb
