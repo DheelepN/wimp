@@ -1,0 +1,42 @@
+{
+  "run_id": 52539203133,
+  "kaitai_struct": {
+    "available": true,
+    "scope": "12B_dns_header_only_python",
+    "iters": 50000,
+    "elapsed_sec": 0.0998,
+    "pps": 501062.0,
+    "ns_per_op": 1995.8,
+    "sink": 0
+  },
+  "zeek_spicy": {
+    "available": true,
+    "version": "spicyc v1.17.1",
+    "scope": "12B_dns_header_stream_spicy_driver_cli",
+    "iters": 20000,
+    "elapsed_sec": 0.0269,
+    "pps": 744230.7,
+    "ns_per_op": 1343.7,
+    "note": "includes spicy-driver startup amortized over 20,000 concatenated 12B headers"
+  },
+  "everparse_3d": {
+    "available": true,
+    "scope": "12B_dns_header_only_everparse_c_o3",
+    "iters": 5000000,
+    "elapsed_sec": 0.0166,
+    "pps": 301146585.5,
+    "ns_per_op": 3.32,
+    "sink": 5010000
+  },
+  "rust_competitors_run_id": 52538198298,
+  "rust_competitors_pps": {
+    "wimp_dns_zeroalloc": 68921436.0,
+    "wimp_dns_message": 19543036.1,
+    "hickory_proto_dns": 7359757.2,
+    "nom_dns_hdr_only": 1350508196.2,
+    "deku_dns_hdr_only": 223727660.8,
+    "wimp_http1": 4651717.1,
+    "httparse_http1_hdr_only": 19319276.0
+  },
+  "note": "Kaitai/Spicy/EverParse/nom/deku validate the 12-byte RFC 1035 DNS header only. wimp_dns_zeroalloc and wimp_dns_message validate full QNAME + compression-pointer + label-boundary + expansion-budget + trailing-byte rules."
+}
