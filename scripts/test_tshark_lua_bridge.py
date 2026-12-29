@@ -34,9 +34,12 @@ def main() -> int:
     rec1 = struct.pack("<IIII", 1700000000, 0, len(pkt1), len(pkt1)) + pkt1
     with tempfile.TemporaryDirectory() as td:
         pcap = pathlib.Path(td) / "wimp_dns.pcap"
+        lua_tmp = pathlib.Path(td) / "wireshark_wimp.lua"
         pcap.write_bytes(hdr + rec1)
+        shutil.copyfile(lua, lua_tmp)
+        lua_tmp.chmod(0o644)
         proc = subprocess.run(
-            [tshark, "-X", f"lua_script:{lua}", "-r", str(pcap), "-V"],
+            [tshark, "-X", f"lua_script:{lua_tmp}", "-r", str(pcap), "-V"],
             capture_output=True, text=True, timeout=30,
         )
         if proc.returncode != 0:
