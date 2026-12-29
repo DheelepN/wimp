@@ -1,0 +1,139 @@
+[{"stream_name":"stderr","time":1.318734775,"data":"test_all_core_sec_specs_check_clean (test_edge_cases.TestExpandedEdgeCases.test_all_core_sec_specs_check_clean) ... ok\n"}
+,{"stream_name":"stderr","time":1.319965181,"data":"test_compiler_transitive_and_scoping_edge_cases (test_edge_cases.TestExpandedEdgeCases.test_compiler_transitive_and_scoping_edge_cases) ... ok\n"}
+,{"stream_name":"stderr","time":1.320254726,"data":"test_dns_rdata_pointer_isolation_and_modes (test_edge_cases.TestExpandedEdgeCases.test_dns_rdata_pointer_isolation_and_modes) ... ok\n"}
+,{"stream_name":"stderr","time":1.320551169,"data":"test_ethernet_vlan_tcp_and_udp_pseudo_checksum (test_edge_cases.TestExpandedEdgeCases.test_ethernet_vlan_tcp_and_udp_pseudo_checksum) ... ok\n"}
+,{"stream_name":"stderr","time":1.321103705,"data":"test_http1_strict_rfc9112_edge_cases (test_edge_cases.TestExpandedEdgeCases.test_http1_strict_rfc9112_edge_cases) ... ok\n"}
+,{"stream_name":"stderr","time":1.321295213,"data":"test_pcap_nanosecond_and_version_edge_cases (test_edge_cases.TestExpandedEdgeCases.test_pcap_nanosecond_and_version_edge_cases) ... ok\n"}
+,{"stream_name":"stderr","time":1.322427999,"data":"test_sinks_trojan_source_windows_reserved_and_regex (test_edge_cases.TestExpandedEdgeCases.test_sinks_trojan_source_windows_reserved_and_regex) ... ok\n"}
+,{"stream_name":"stderr","time":1.322758074,"data":"test_tls_sni_and_rfc8446_bounds (test_edge_cases.TestExpandedEdgeCases.test_tls_sni_and_rfc8446_bounds) ... ok\n"}
+,{"stream_name":"stderr","time":1.323132377,"data":"test_sec001_no_general_trust_cast (test_seclang.TestCompilerNegativeRules.test_sec001_no_general_trust_cast) ... ok\n"}
+,{"stream_name":"stderr","time":1.323450539,"data":"test_sec002_untrusted_assign_to_typed (test_seclang.TestCompilerNegativeRules.test_sec002_untrusted_assign_to_typed) ... ok\n"}
+,{"stream_name":"stderr","time":1.323993699,"data":"test_sec003_exec_shell_and_nonliteral (test_seclang.TestCompilerNegativeRules.test_sec003_exec_shell_and_nonliteral) ... ok\n"}
+,{"stream_name":"stderr","time":1.324231296,"data":"test_sec004_exec_untrusted_arg (test_seclang.TestCompilerNegativeRules.test_sec004_exec_untrusted_arg) ... ok\n"}
+,{"stream_name":"stderr","time":1.325048422,"data":"test_sec005_log_print_csv_injection (test_seclang.TestCompilerNegativeRules.test_sec005_log_print_csv_injection) ... ok\n"}
+,{"stream_name":"stderr","time":1.325537271,"data":"test_sec007_fs_open_requires_confined_path (test_seclang.TestCompilerNegativeRules.test_sec007_fs_open_requires_confined_path) ... ok\n"}
+,{"stream_name":"stderr","time":1.325950912,"data":"test_sec008_endianness_mismatch (test_seclang.TestCompilerNegativeRules.test_sec008_endianness_mismatch) ... ok\n"}
+,{"stream_name":"stderr","time":1.326878034,"data":"test_sec010_secret_output_and_validators (test_seclang.TestCompilerNegativeRules.test_sec010_secret_output_and_validators) ... ok\n"}
+,{"stream_name":"stderr","time":1.327102705,"data":"test_sec011_secret_concat (test_seclang.TestCompilerNegativeRules.test_sec011_secret_concat) ... ok\n"}
+,{"stream_name":"stderr","time":1.327474448,"data":"test_sec012_secret_comparison (test_seclang.TestCompilerNegativeRules.test_sec012_secret_comparison) ... ok\n"}
+,{"stream_name":"stderr","time":1.32828745,"data":"test_sec013_secret_branch_and_match (test_seclang.TestCompilerNegativeRules.test_sec013_secret_branch_and_match) ... ok\n"}
+,{"stream_name":"stderr","time":1.328597056,"data":"test_sec014_secret_index (test_seclang.TestCompilerNegativeRules.test_sec014_secret_index) ... ok\n"}
+,{"stream_name":"stderr","time":1.329580966,"data":"test_sec015_secret_div_mod_shift_len (test_seclang.TestCompilerNegativeRules.test_sec015_secret_div_mod_shift_len) ... ok\n"}
+,{"stream_name":"stderr","time":1.329985483,"data":"test_sec016_secret_strip_and_clone (test_seclang.TestCompilerNegativeRules.test_sec016_secret_strip_and_clone) ... ok\n"}
+,{"stream_name":"stderr","time":1.330384258,"data":"test_sec018_secret_derive_banned (test_seclang.TestCompilerNegativeRules.test_sec018_secret_derive_banned) ... ok\n"}
+,{"stream_name":"stderr","time":1.330785893,"data":"test_sec019_reveal_requires_reason (test_seclang.TestCompilerNegativeRules.test_sec019_reveal_requires_reason) ... ok\n"}
+,{"stream_name":"stderr","time":1.331110215,"data":"test_sec020_reveal_allowlist (test_seclang.TestCompilerNegativeRules.test_sec020_reveal_allowlist) ... ok\n"}
+,{"stream_name":"stderr","time":1.331299015,"data":"test_sec021_ffi_outside_unsafe (test_seclang.TestCompilerNegativeRules.test_sec021_ffi_outside_unsafe) ... ok\n"}
+,{"stream_name":"stderr","time":1.331488171,"data":"test_sec024_packet_repeat_without_budget (test_seclang.TestCompilerNegativeRules.test_sec024_packet_repeat_without_budget) ... ok\n"}
+,{"stream_name":"stderr","time":1.331745333,"data":"test_sec025_duplicate_packet_field (test_seclang.TestCompilerNegativeRules.test_sec025_duplicate_packet_field) ... ok\n"}
+,{"stream_name":"stderr","time":1.334628097,"data":"test_sec900_compiler_size_limit (test_seclang.TestCompilerNegativeRules.test_sec900_compiler_size_limit) ... ok\n"}
+,{"stream_name":"stderr","time":1.337022978,"data":"test_sec906_compiler_depth_limit (test_seclang.TestCompilerNegativeRules.test_sec906_compiler_depth_limit) ... ok\n"}
+,{"stream_name":"stdout","time":1.34001189,"data":"{\n"}
+,{"stream_name":"stdout","time":1.34004125,"data":"  \"dns\": {\n"}
+,{"stream_name":"stdout","time":1.340047385,"data":"    \"mode\": \"canonical_build\",\n"}
+,{"stream_name":"stdout","time":1.340052795,"data":"    \"rfc\": \"RFC 6895 / RFC 1035 \\u00a7\\u00a72.3.4, 4.1.4\",\n"}
+,{"stream_name":"stdout","time":1.3400585440000001,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.340063873,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.3400687279999999,"data":"  \"eth_ipv4_udp\": {\n"}
+,{"stream_name":"stdout","time":1.340073799,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.340079057,"data":"    \"rfc\": \"RFC 791 / RFC 768 + checksum\",\n"}
+,{"stream_name":"stdout","time":1.340084085,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.340088759,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.340093594,"data":"  \"http1\": {\n"}
+,{"stream_name":"stdout","time":1.340098432,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.340103325,"data":"    \"rfc\": \"RFC 9112 \\u00a76.3 smuggling-hardened\",\n"}
+,{"stream_name":"stdout","time":1.340108589,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.34011367,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.340117963,"data":"  \"pcap\": {\n"}
+,{"stream_name":"stdout","time":1.340122683,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.340127779,"data":"    \"rfc\": \"libpcap format (pure reader)\",\n"}
+,{"stream_name":"stdout","time":1.340132703,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.340137233,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.340141782,"data":"  \"pcapng\": {\n"}
+,{"stream_name":"stdout","time":1.340146619,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.3401513440000001,"data":"    \"rfc\": \"pcapng block format (pure reader)\",\n"}
+,{"stream_name":"stdout","time":1.340156022,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.3401605619999999,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.34016481,"data":"  \"tls_client_hello\": {\n"}
+,{"stream_name":"stdout","time":1.340187142,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.340192537,"data":"    \"rfc\": \"RFC 8446 ClientHello framing\",\n"}
+,{"stream_name":"stdout","time":1.340197413,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.3402019969999999,"data":"  }\n"}
+,{"stream_name":"stdout","time":1.340206492,"data":"}\n"}
+,{"stream_name":"stdout","time":1.344681253,"data":"OK: /tmp/seclang_kaggle_test_v3/specs/dns.sec (3 packets, 0 structs, 1 functions)\n"}
+,{"stream_name":"stderr","time":1.350289612,"data":"test_cli_smoke (test_seclang.TestCompilerPositiveAndCli.test_cli_smoke) ... ok\n"}
+,{"stream_name":"stdout","time":1.350349408,"data":"{\n"}
+,{"stream_name":"stdout","time":1.350380717,"data":"  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n"}
+,{"stream_name":"stdout","time":1.350386649,"data":"  \"runs\": [\n"}
+,{"stream_name":"stdout","time":1.350391393,"data":"    {\n"}
+,{"stream_name":"stdout","time":1.350395703,"data":"      \"results\": [\n"}
+,{"stream_name":"stdout","time":1.350400393,"data":"        {\n"}
+,{"stream_name":"stdout","time":1.350405095,"data":"          \"level\": \"note\",\n"}
+,{"stream_name":"stdout","time":1.350409538,"data":"          \"locations\": [\n"}
+,{"stream_name":"stdout","time":1.350414188,"data":"            {\n"}
+,{"stream_name":"stdout","time":1.35041851,"data":"              \"physicalLocation\": {\n"}
+,{"stream_name":"stdout","time":1.35042327,"data":"                \"artifactLocation\": {\n"}
+,{"stream_name":"stdout","time":1.350427882,"data":"                  \"uri\": \"/tmp/seclang_kaggle_test_v3/specs/dns.sec\"\n"}
+,{"stream_name":"stdout","time":1.350433205,"data":"                },\n"}
+,{"stream_name":"stdout","time":1.350437591,"data":"                \"region\": {\n"}
+,{"stream_name":"stdout","time":1.350442215,"data":"                  \"startColumn\": 12,\n"}
+,{"stream_name":"stdout","time":1.350446898,"data":"                  \"startLine\": 80\n"}
+,{"stream_name":"stdout","time":1.3504521760000001,"data":"                }\n"}
+,{"stream_name":"stdout","time":1.350456888,"data":"              }\n"}
+,{"stream_name":"stdout","time":1.350461448,"data":"            }\n"}
+,{"stream_name":"stdout","time":1.350466028,"data":"          ],\n"}
+,{"stream_name":"stdout","time":1.350470608,"data":"          \"message\": {\n"}
+,{"stream_name":"stdout","time":1.350475445,"data":"            \"text\": \"audit[exec] in `lookup`\"\n"}
+,{"stream_name":"stdout","time":1.350480414,"data":"          },\n"}
+,{"stream_name":"stdout","time":1.3504849270000001,"data":"          \"ruleId\": \"seclang.audit.exec\"\n"}
+,{"stream_name":"stdout","time":1.350489746,"data":"        }\n"}
+,{"stream_name":"stdout","time":1.350494261,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1.350498973,"data":"      \"tool\": {\n"}
+,{"stream_name":"stdout","time":1.350502887,"data":"        \"driver\": {\n"}
+,{"stream_name":"stdout","time":1.350506281,"data":"          \"name\": \"seclang-audit\",\n"}
+,{"stream_name":"stdout","time":1.350509331,"data":"          \"version\": \"0.1.0a1\"\n"}
+,{"stream_name":"stdout","time":1.350512787,"data":"        }\n"}
+,{"stream_name":"stdout","time":1.350516386,"data":"      }\n"}
+,{"stream_name":"stdout","time":1.350519578,"data":"    }\n"}
+,{"stream_name":"stdout","time":1.350522508,"data":"  ],\n"}
+,{"stream_name":"stdout","time":1.3505256509999999,"data":"  \"version\": \"2.1.0\"\n"}
+,{"stream_name":"stdout","time":1.35054695,"data":"}\n"}
+,{"stream_name":"stderr","time":1.356785734,"data":"test_codegen_reproducible_and_sarif (test_seclang.TestCompilerPositiveAndCli.test_codegen_reproducible_and_sarif) ... ok\n"}
+,{"stream_name":"stderr","time":1.357660335,"data":"test_demo_script_runs_and_sanitizes (test_seclang.TestCompilerPositiveAndCli.test_demo_script_runs_and_sanitizes) ... ok\n"}
+,{"stream_name":"stderr","time":1.3608154749999999,"data":"test_dns_spec_checks_clean_with_scalar_lattice (test_seclang.TestCompilerPositiveAndCli.test_dns_spec_checks_clean_with_scalar_lattice) ... ok\n"}
+,{"stream_name":"stderr","time":1.3611502309999999,"data":"test_explicit_eq_emits_non_ct_warning (test_seclang.TestCompilerPositiveAndCli.test_explicit_eq_emits_non_ct_warning) ... ok\n"}
+,{"stream_name":"stderr","time":1.361380952,"data":"test_redacted_secret_derive_debug_allowed (test_seclang.TestCompilerPositiveAndCli.test_redacted_secret_derive_debug_allowed) ... ok\n"}
+,{"stream_name":"stderr","time":1.361768669,"data":"test_unsafe_ffi_allowed_and_audited (test_seclang.TestCompilerPositiveAndCli.test_unsafe_ffi_allowed_and_audited) ... ok\n"}
+,{"stream_name":"stderr","time":1.4344402920000001,"data":"test_compiler_fuzz_1000 (test_seclang.TestFuzzing.test_compiler_fuzz_1000) ... ok\n"}
+,{"stream_name":"stderr","time":1.5551367200000001,"data":"test_parser_mutation_fuzz_5000 (test_seclang.TestFuzzing.test_parser_mutation_fuzz_5000) ... ok\n"}
+,{"stream_name":"stderr","time":1.55565854,"data":"test_dns_full_matrix (test_seclang.TestRuntimeProtocolsAndSinks.test_dns_full_matrix) ... ok\n"}
+,{"stream_name":"stderr","time":1.556105131,"data":"test_http1_smuggling_hardening (test_seclang.TestRuntimeProtocolsAndSinks.test_http1_smuggling_hardening) ... ok\n"}
+,{"stream_name":"stderr","time":1.556169398,"data":"test_ipv4_and_udp (test_seclang.TestRuntimeProtocolsAndSinks.test_ipv4_and_udp) ... ok\n"}
+,{"stream_name":"stderr","time":1.556831394,"data":"test_linear_regex_no_redos (test_seclang.TestRuntimeProtocolsAndSinks.test_linear_regex_no_redos) ... ok\n"}
+,{"stream_name":"stderr","time":1.556886022,"data":"test_pcap_and_pcapng (test_seclang.TestRuntimeProtocolsAndSinks.test_pcap_and_pcapng) ... ok\n"}
+,{"stream_name":"stderr","time":1.558166116,"data":"test_sinks_secret_and_confined_path (test_seclang.TestRuntimeProtocolsAndSinks.test_sinks_secret_and_confined_path) ... ok\n"}
+,{"stream_name":"stderr","time":1.558224322,"data":"test_tls_client_hello (test_seclang.TestRuntimeProtocolsAndSinks.test_tls_client_hello) ... ok\n"}
+,{"stream_name":"stderr","time":1.558307235,"data":"\n"}
+,{"stream_name":"stderr","time":1.558314588,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":1.558319298,"data":"Ran 46 tests in 0.249s\n"}
+,{"stream_name":"stderr","time":1.558323633,"data":"\n"}
+,{"stream_name":"stderr","time":1.558327889,"data":"OK\n"}
+,{"stream_name":"stderr","time":29.477306589,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":29.478485394,"data":"  File \"/kaggle/src/script.py\", line 185, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":29.478508542,"data":"    seclang_tls_b = bench_py(lambda: tls_extract_sni(TlsClientHello.parse(base_tls)), iters=20_000)\n"}
+,{"stream_name":"stderr","time":29.478514335,"data":"  File \"/kaggle/src/script.py\", line 163, in bench_py\n"}
+,{"stream_name":"stderr","time":29.47851926,"data":"    for _ in range(iters // 10): fn()\n"}
+,{"stream_name":"stderr","time":29.478523554,"data":"                                 ~~^^\n"}
+,{"stream_name":"stderr","time":29.478528098,"data":"  File \"/kaggle/src/script.py\", line 185, in \u003clambda\u003e\n"}
+,{"stream_name":"stderr","time":29.478552469,"data":"    seclang_tls_b = bench_py(lambda: tls_extract_sni(TlsClientHello.parse(base_tls)), iters=20_000)\n"}
+,{"stream_name":"stderr","time":29.47855817,"data":"                                                     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":29.478561465,"data":"  File \"/tmp/seclang_kaggle_test_v3/seclang/runtime.py\", line 964, in parse\n"}
+,{"stream_name":"stderr","time":29.47856479,"data":"    raise SecError(\"TLS record trailing bytes rejected\")\n"}
+,{"stream_name":"stderr","time":29.478567965,"data":"seclang.runtime.SecError: TLS record trailing bytes rejected\n"}
+,{"stream_name":"stderr","time":32.770007268,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":32.770040242,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":33.197878962,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":33.197912851,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":35.326791674,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":36.841120363,"data":"[NbConvertApp] Writing 420295 bytes to __results__.html\n"}
+]

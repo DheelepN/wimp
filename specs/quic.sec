@@ -1,0 +1,13 @@
+// QUIC v1 long header prefix (RFC 9000 §17.2)
+
+packet QuicLongHeader (big_endian, strict, reject_trailing = true, expand_budget = 2048) {
+    header_form: u1
+    fixed_bit: u1
+    long_packet_type: u2
+    type_specific_bits: u4
+    version: be32
+    dcid_len: u8
+    dcid: bytes[dcid_len]
+    scid_len: u8
+    scid: bytes[scid_len]
+}

@@ -1,0 +1,12 @@
+// Minimal runnable script demonstrating untrusted validation & secret hygiene
+
+fn main() {
+    let host = Hostname.parse("example.com")?
+    let note = LogSafeText.from("safe-banner\x1b[31m\r\ninjected")?
+    let cell = CsvSafeCell.from("=CMD|' /C calc'!A0")?
+    let key = env.secret("DEMO_API_KEY")
+    let _revealed = reveal(key, reason: "demo outbound auth header")
+    log.info(note)
+    print(host)
+    print(cell)
+}

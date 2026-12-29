@@ -1,0 +1,111 @@
+{
+  "env": {
+    "platform": "linux",
+    "python": "3.13.18",
+    "cpu_count": 4,
+    "rustc_initial": null,
+    "cargo_initial": null,
+    "gcc_initial": "/usr/bin/gcc",
+    "dig_initial": "/usr/bin/dig"
+  },
+  "unittest": {
+    "run": 38,
+    "failures": 0,
+    "errors": 0,
+    "ok": true
+  },
+  "linux_symlink_tests": {
+    "legit_ok": true,
+    "blocked_file": true,
+    "blocked_dir": true
+  },
+  "parser_fuzz_100k": {
+    "iterations": 100000,
+    "elapsed_sec": 3.425,
+    "throughput_per_sec": 29198.3,
+    "accepted": {
+      "dns": 65,
+      "pcap": 0,
+      "pcapng": 59,
+      "ipv4": 0,
+      "udp": 1,
+      "http1": 46,
+      "tls": 0
+    },
+    "rejected": {
+      "dns": 14221,
+      "pcap": 14286,
+      "pcapng": 14227,
+      "ipv4": 14286,
+      "udp": 14285,
+      "http1": 14238,
+      "tls": 14285
+    },
+    "crash_count": 1,
+    "sample_crashes": [
+      {
+        "parser": "http1",
+        "exc": "ValueError: invalid literal for int() with base 10: '\u00b3'",
+        "hex": "504f5354202f7820485454502f312e310d0a486f73653a20610d0a436f6e74656e742d4c656e6774683a20b30d0a0d0a68656c6c6f"
+      }
+    ]
+  },
+  "compiler_fuzz_25k": {
+    "iterations": 25000,
+    "elapsed_sec": 1.804,
+    "compiled_ok": 0,
+    "rejected_cleanly": 25000,
+    "crash_count": 0,
+    "sample_crashes": []
+  },
+  "benchmarks": {
+    "dns_parse_50k_sec": 0.466,
+    "dns_parse_pps": 107251.1,
+    "linear_regex_500_redos_ms": 0.87,
+    "linear_regex_500_matched": false,
+    "compression_bomb_rejected": false,
+    "compression_bomb_ms": 0.438
+  },
+  "rust_c_abi": {
+    "attempted": false,
+    "note": "rustc or gcc not preinstalled in kernel"
+  },
+  "dig_live": {
+    "available": true,
+    "version": "DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu",
+    "plain": [
+      {
+        "name": "example.com",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      }
+    ],
+    "concat_f": [
+      {
+        "name": "line-one-private.test",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      },
+      {
+        "name": "line-two-private.test",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      }
+    ],
+    "with_q": [
+      {
+        "name": "-f/tmp/seclang_kaggle_test/priv.txt",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      }
+    ]
+  }
+}

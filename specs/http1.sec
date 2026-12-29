@@ -1,0 +1,17 @@
+// Core HTTP/1.1 request framing spec (RFC 9112 §6.3 smuggling-hardened, complete-frame v0.1)
+
+packet Http1Header (strict, reject_trailing = true, expand_budget = 16384) {
+    repeat {
+        name: bytes[1]
+        if name == 0 {
+            end
+        }
+    }
+}
+
+fn inspect_http(raw: untrusted bytes) -> Result<LogSafeText, Error> {
+    let req = Http1Request.parse(raw)?
+    let safe_target = LogSafeText.from(req.target)?
+    log.info(safe_target)
+    return safe_target
+}

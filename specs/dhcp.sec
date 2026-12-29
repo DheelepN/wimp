@@ -1,0 +1,19 @@
+// DHCP fixed header (RFC 2131, BOOTP 236 bytes + magic cookie + bounded options)
+
+packet DhcpHeader (big_endian, strict, reject_trailing = true, expand_budget = 1500) {
+    op: u8
+    htype: u8
+    hlen: u8
+    hops: u8
+    xid: be32
+    secs: be16
+    flags: be16
+    ciaddr: bytes[4]
+    yiaddr: bytes[4]
+    siaddr: bytes[4]
+    giaddr: bytes[4]
+    chaddr: bytes[16]
+    sname: bytes[64]
+    file: bytes[128]
+    magic_cookie: be32
+}

@@ -1,0 +1,297 @@
+[{"stream_name":"stderr","time":1.695894808,"data":"test_all_core_sec_specs_check_clean (test_edge_cases.TestExpandedEdgeCases.test_all_core_sec_specs_check_clean) ... ok\n"}
+,{"stream_name":"stderr","time":1.6971602209999999,"data":"test_compiler_transitive_and_scoping_edge_cases (test_edge_cases.TestExpandedEdgeCases.test_compiler_transitive_and_scoping_edge_cases) ... ok\n"}
+,{"stream_name":"stderr","time":1.6975509789999998,"data":"test_dns_rdata_pointer_isolation_and_modes (test_edge_cases.TestExpandedEdgeCases.test_dns_rdata_pointer_isolation_and_modes) ... ok\n"}
+,{"stream_name":"stderr","time":1.697813301,"data":"test_ethernet_vlan_tcp_and_udp_pseudo_checksum (test_edge_cases.TestExpandedEdgeCases.test_ethernet_vlan_tcp_and_udp_pseudo_checksum) ... ok\n"}
+,{"stream_name":"stderr","time":1.698506724,"data":"test_http1_strict_rfc9112_edge_cases (test_edge_cases.TestExpandedEdgeCases.test_http1_strict_rfc9112_edge_cases) ... ok\n"}
+,{"stream_name":"stderr","time":1.698533956,"data":"test_pcap_nanosecond_and_version_edge_cases (test_edge_cases.TestExpandedEdgeCases.test_pcap_nanosecond_and_version_edge_cases) ... ok\n"}
+,{"stream_name":"stderr","time":1.6995981260000002,"data":"test_sinks_trojan_source_windows_reserved_and_regex (test_edge_cases.TestExpandedEdgeCases.test_sinks_trojan_source_windows_reserved_and_regex) ... ok\n"}
+,{"stream_name":"stderr","time":1.700020614,"data":"test_tls_sni_and_rfc8446_bounds (test_edge_cases.TestExpandedEdgeCases.test_tls_sni_and_rfc8446_bounds) ... ok\n"}
+,{"stream_name":"stderr","time":1.7003886719999999,"data":"test_sec001_no_general_trust_cast (test_seclang.TestCompilerNegativeRules.test_sec001_no_general_trust_cast) ... ok\n"}
+,{"stream_name":"stderr","time":1.700734287,"data":"test_sec002_untrusted_assign_to_typed (test_seclang.TestCompilerNegativeRules.test_sec002_untrusted_assign_to_typed) ... ok\n"}
+,{"stream_name":"stderr","time":1.701349443,"data":"test_sec003_exec_shell_and_nonliteral (test_seclang.TestCompilerNegativeRules.test_sec003_exec_shell_and_nonliteral) ... ok\n"}
+,{"stream_name":"stderr","time":1.701766996,"data":"test_sec004_exec_untrusted_arg (test_seclang.TestCompilerNegativeRules.test_sec004_exec_untrusted_arg) ... ok\n"}
+,{"stream_name":"stderr","time":1.702321752,"data":"test_sec005_log_print_csv_injection (test_seclang.TestCompilerNegativeRules.test_sec005_log_print_csv_injection) ... ok\n"}
+,{"stream_name":"stderr","time":1.702703335,"data":"test_sec007_fs_open_requires_confined_path (test_seclang.TestCompilerNegativeRules.test_sec007_fs_open_requires_confined_path) ... ok\n"}
+,{"stream_name":"stderr","time":1.7033337629999998,"data":"test_sec008_endianness_mismatch (test_seclang.TestCompilerNegativeRules.test_sec008_endianness_mismatch) ... ok\n"}
+,{"stream_name":"stderr","time":1.704015989,"data":"test_sec010_secret_output_and_validators (test_seclang.TestCompilerNegativeRules.test_sec010_secret_output_and_validators) ... ok\n"}
+,{"stream_name":"stderr","time":1.704436259,"data":"test_sec011_secret_concat (test_seclang.TestCompilerNegativeRules.test_sec011_secret_concat) ... ok\n"}
+,{"stream_name":"stderr","time":1.704823419,"data":"test_sec012_secret_comparison (test_seclang.TestCompilerNegativeRules.test_sec012_secret_comparison) ... ok\n"}
+,{"stream_name":"stderr","time":1.7055549509999999,"data":"test_sec013_secret_branch_and_match (test_seclang.TestCompilerNegativeRules.test_sec013_secret_branch_and_match) ... ok\n"}
+,{"stream_name":"stderr","time":1.705935761,"data":"test_sec014_secret_index (test_seclang.TestCompilerNegativeRules.test_sec014_secret_index) ... ok\n"}
+,{"stream_name":"stderr","time":1.706760591,"data":"test_sec015_secret_div_mod_shift_len (test_seclang.TestCompilerNegativeRules.test_sec015_secret_div_mod_shift_len) ... ok\n"}
+,{"stream_name":"stderr","time":1.70731426,"data":"test_sec016_secret_strip_and_clone (test_seclang.TestCompilerNegativeRules.test_sec016_secret_strip_and_clone) ... ok\n"}
+,{"stream_name":"stderr","time":1.7077929969999999,"data":"test_sec018_secret_derive_banned (test_seclang.TestCompilerNegativeRules.test_sec018_secret_derive_banned) ... ok\n"}
+,{"stream_name":"stderr","time":1.708195114,"data":"test_sec019_reveal_requires_reason (test_seclang.TestCompilerNegativeRules.test_sec019_reveal_requires_reason) ... ok\n"}
+,{"stream_name":"stderr","time":1.708534247,"data":"test_sec020_reveal_allowlist (test_seclang.TestCompilerNegativeRules.test_sec020_reveal_allowlist) ... ok\n"}
+,{"stream_name":"stderr","time":1.708860118,"data":"test_sec021_ffi_outside_unsafe (test_seclang.TestCompilerNegativeRules.test_sec021_ffi_outside_unsafe) ... ok\n"}
+,{"stream_name":"stderr","time":1.709127498,"data":"test_sec024_packet_repeat_without_budget (test_seclang.TestCompilerNegativeRules.test_sec024_packet_repeat_without_budget) ... ok\n"}
+,{"stream_name":"stderr","time":1.709426966,"data":"test_sec025_duplicate_packet_field (test_seclang.TestCompilerNegativeRules.test_sec025_duplicate_packet_field) ... ok\n"}
+,{"stream_name":"stderr","time":1.711955107,"data":"test_sec900_compiler_size_limit (test_seclang.TestCompilerNegativeRules.test_sec900_compiler_size_limit) ... ok\n"}
+,{"stream_name":"stderr","time":1.7137493560000001,"data":"test_sec906_compiler_depth_limit (test_seclang.TestCompilerNegativeRules.test_sec906_compiler_depth_limit) ... ok\n"}
+,{"stream_name":"stdout","time":1.716481173,"data":"{\n"}
+,{"stream_name":"stdout","time":1.716509931,"data":"  \"dns\": {\n"}
+,{"stream_name":"stdout","time":1.716515934,"data":"    \"mode\": \"canonical_build\",\n"}
+,{"stream_name":"stdout","time":1.716520573,"data":"    \"rfc\": \"RFC 6895 / RFC 1035 \\u00a7\\u00a72.3.4, 4.1.4\",\n"}
+,{"stream_name":"stdout","time":1.716525259,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.716529492,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.716533549,"data":"  \"eth_ipv4_udp\": {\n"}
+,{"stream_name":"stdout","time":1.716537625,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.716549527,"data":"    \"rfc\": \"RFC 791 / RFC 768 + checksum\",\n"}
+,{"stream_name":"stdout","time":1.716552751,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.716555544,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.716558092,"data":"  \"http1\": {\n"}
+,{"stream_name":"stdout","time":1.716560724,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.7165635479999999,"data":"    \"rfc\": \"RFC 9112 \\u00a76.3 smuggling-hardened\",\n"}
+,{"stream_name":"stdout","time":1.716566506,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.716569222,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.71657176,"data":"  \"pcap\": {\n"}
+,{"stream_name":"stdout","time":1.716574403,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.716577123,"data":"    \"rfc\": \"libpcap format (pure reader)\",\n"}
+,{"stream_name":"stdout","time":1.716580056,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.716582692,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.7165852240000001,"data":"  \"pcapng\": {\n"}
+,{"stream_name":"stdout","time":1.7165878970000001,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.716590542,"data":"    \"rfc\": \"pcapng block format (pure reader)\",\n"}
+,{"stream_name":"stdout","time":1.716593322,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.716595972,"data":"  },\n"}
+,{"stream_name":"stdout","time":1.7165986050000002,"data":"  \"tls_client_hello\": {\n"}
+,{"stream_name":"stdout","time":1.716613323,"data":"    \"mode\": \"strict\",\n"}
+,{"stream_name":"stdout","time":1.716616273,"data":"    \"rfc\": \"RFC 8446 ClientHello framing\",\n"}
+,{"stream_name":"stdout","time":1.716619021,"data":"    \"version\": \"0.1.0\"\n"}
+,{"stream_name":"stdout","time":1.716621721,"data":"  }\n"}
+,{"stream_name":"stdout","time":1.716624363,"data":"}\n"}
+,{"stream_name":"stdout","time":1.7207292939999999,"data":"OK: /tmp/seclang_kaggle_test_v3/specs/dns.sec (3 packets, 0 structs, 1 functions)\n"}
+,{"stream_name":"stdout","time":1.725165842,"data":"{\n"}
+,{"stream_name":"stdout","time":1.725195712,"data":"  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n"}
+,{"stream_name":"stdout","time":1.725202505,"data":"  \"runs\": [\n"}
+,{"stream_name":"stdout","time":1.7252075439999999,"data":"    {\n"}
+,{"stream_name":"stdout","time":1.7252121950000001,"data":"      \"results\": [\n"}
+,{"stream_name":"stdout","time":1.725216714,"data":"        {\n"}
+,{"stream_name":"stdout","time":1.7252216470000001,"data":"          \"level\": \"note\",\n"}
+,{"stream_name":"stdout","time":1.7252259250000002,"data":"          \"locations\": [\n"}
+,{"stream_name":"stdout","time":1.72523005,"data":"            {\n"}
+,{"stream_name":"stdout","time":1.7252339380000001,"data":"              \"physicalLocation\": {\n"}
+,{"stream_name":"stdout","time":1.725238375,"data":"                \"artifactLocation\": {\n"}
+,{"stream_name":"stdout","time":1.725242797,"data":"                  \"uri\": \"/tmp/seclang_kaggle_test_v3/specs/dns.sec\"\n"}
+,{"stream_name":"stdout","time":1.7252489149999999,"data":"                },\n"}
+,{"stream_name":"stdout","time":1.725257442,"data":"                \"region\": {\n"}
+,{"stream_name":"stdout","time":1.72526043,"data":"                  \"startColumn\": 12,\n"}
+,{"stream_name":"stdout","time":1.725263547,"data":"                  \"startLine\": 80\n"}
+,{"stream_name":"stdout","time":1.725266432,"data":"                }\n"}
+,{"stream_name":"stdout","time":1.725269102,"data":"              }\n"}
+,{"stream_name":"stdout","time":1.725271764,"data":"            }\n"}
+,{"stream_name":"stdout","time":1.725274419,"data":"          ],\n"}
+,{"stream_name":"stdout","time":1.725277069,"data":"          \"message\": {\n"}
+,{"stream_name":"stdout","time":1.725279768,"data":"            \"text\": \"audit[exec] in `lookup`\"\n"}
+,{"stream_name":"stdout","time":1.7252825330000001,"data":"          },\n"}
+,{"stream_name":"stdout","time":1.725285209,"data":"          \"ruleId\": \"seclang.audit.exec\"\n"}
+,{"stream_name":"stdout","time":1.7252879399999999,"data":"        }\n"}
+,{"stream_name":"stdout","time":1.725290491,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1.7252931089999999,"data":"      \"tool\": {\n"}
+,{"stream_name":"stdout","time":1.725295849,"data":"        \"driver\": {\n"}
+,{"stream_name":"stdout","time":1.725298532,"data":"          \"name\": \"seclang-audit\",\n"}
+,{"stream_name":"stdout","time":1.725301312,"data":"          \"version\": \"0.1.0a1\"\n"}
+,{"stream_name":"stdout","time":1.7253040290000001,"data":"        }\n"}
+,{"stream_name":"stdout","time":1.725306567,"data":"      }\n"}
+,{"stream_name":"stdout","time":1.725309156,"data":"    }\n"}
+,{"stream_name":"stdout","time":1.725329963,"data":"  ],\n"}
+,{"stream_name":"stdout","time":1.725332675,"data":"  \"version\": \"2.1.0\"\n"}
+,{"stream_name":"stdout","time":1.725335397,"data":"}\n"}
+,{"stream_name":"stderr","time":1.725352595,"data":"test_cli_smoke (test_seclang.TestCompilerPositiveAndCli.test_cli_smoke) ... ok\n"}
+,{"stream_name":"stderr","time":1.73154491,"data":"test_codegen_reproducible_and_sarif (test_seclang.TestCompilerPositiveAndCli.test_codegen_reproducible_and_sarif) ... ok\n"}
+,{"stream_name":"stderr","time":1.7325506480000001,"data":"test_demo_script_runs_and_sanitizes (test_seclang.TestCompilerPositiveAndCli.test_demo_script_runs_and_sanitizes) ... ok\n"}
+,{"stream_name":"stderr","time":1.734881415,"data":"test_dns_spec_checks_clean_with_scalar_lattice (test_seclang.TestCompilerPositiveAndCli.test_dns_spec_checks_clean_with_scalar_lattice) ... ok\n"}
+,{"stream_name":"stderr","time":1.735350504,"data":"test_explicit_eq_emits_non_ct_warning (test_seclang.TestCompilerPositiveAndCli.test_explicit_eq_emits_non_ct_warning) ... ok\n"}
+,{"stream_name":"stderr","time":1.7355875539999999,"data":"test_redacted_secret_derive_debug_allowed (test_seclang.TestCompilerPositiveAndCli.test_redacted_secret_derive_debug_allowed) ... ok\n"}
+,{"stream_name":"stderr","time":1.736003471,"data":"test_unsafe_ffi_allowed_and_audited (test_seclang.TestCompilerPositiveAndCli.test_unsafe_ffi_allowed_and_audited) ... ok\n"}
+,{"stream_name":"stderr","time":1.802037648,"data":"test_compiler_fuzz_1000 (test_seclang.TestFuzzing.test_compiler_fuzz_1000) ... ok\n"}
+,{"stream_name":"stderr","time":1.914111631,"data":"test_parser_mutation_fuzz_5000 (test_seclang.TestFuzzing.test_parser_mutation_fuzz_5000) ... ok\n"}
+,{"stream_name":"stderr","time":1.914499793,"data":"test_dns_full_matrix (test_seclang.TestRuntimeProtocolsAndSinks.test_dns_full_matrix) ... ok\n"}
+,{"stream_name":"stderr","time":1.91487111,"data":"test_http1_smuggling_hardening (test_seclang.TestRuntimeProtocolsAndSinks.test_http1_smuggling_hardening) ... ok\n"}
+,{"stream_name":"stderr","time":1.915085508,"data":"test_ipv4_and_udp (test_seclang.TestRuntimeProtocolsAndSinks.test_ipv4_and_udp) ... ok\n"}
+,{"stream_name":"stderr","time":1.915653498,"data":"test_linear_regex_no_redos (test_seclang.TestRuntimeProtocolsAndSinks.test_linear_regex_no_redos) ... ok\n"}
+,{"stream_name":"stderr","time":1.9158144830000001,"data":"test_pcap_and_pcapng (test_seclang.TestRuntimeProtocolsAndSinks.test_pcap_and_pcapng) ... ok\n"}
+,{"stream_name":"stderr","time":1.9169888099999999,"data":"test_sinks_secret_and_confined_path (test_seclang.TestRuntimeProtocolsAndSinks.test_sinks_secret_and_confined_path) ... ok\n"}
+,{"stream_name":"stderr","time":1.917151598,"data":"test_tls_client_hello (test_seclang.TestRuntimeProtocolsAndSinks.test_tls_client_hello) ... ok\n"}
+,{"stream_name":"stderr","time":1.917176314,"data":"\n"}
+,{"stream_name":"stderr","time":1.917233226,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":1.917283605,"data":"Ran 46 tests in 0.230s\n"}
+,{"stream_name":"stderr","time":1.917291531,"data":"\n"}
+,{"stream_name":"stderr","time":1.917296517,"data":"OK\n"}
+,{"stream_name":"stdout","time":34.400033397,"data":"{\n"}
+,{"stream_name":"stdout","time":34.400103966,"data":"  \"env\": {\n"}
+,{"stream_name":"stdout","time":34.400111146,"data":"    \"platform\": \"Linux-6.18.67+-x86_64-with-glibc2.39\",\n"}
+,{"stream_name":"stdout","time":34.400116183,"data":"    \"python\": \"3.13.18\",\n"}
+,{"stream_name":"stdout","time":34.400120937,"data":"    \"cpu_count\": 4,\n"}
+,{"stream_name":"stdout","time":34.400125511,"data":"    \"cpu_model\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n"}
+,{"stream_name":"stdout","time":34.40013004,"data":"    \"gcc\": \"/usr/bin/gcc\",\n"}
+,{"stream_name":"stdout","time":34.400134512,"data":"    \"gpp\": \"/usr/bin/g++\",\n"}
+,{"stream_name":"stdout","time":34.400139456,"data":"    \"dig\": \"/usr/bin/dig\",\n"}
+,{"stream_name":"stdout","time":34.400157415,"data":"    \"gcc_version\": \"gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"\n"}
+,{"stream_name":"stdout","time":34.400162456,"data":"  },\n"}
+,{"stream_name":"stdout","time":34.400166767,"data":"  \"unittest\": {\n"}
+,{"stream_name":"stdout","time":34.400171064,"data":"    \"run\": 46,\n"}
+,{"stream_name":"stdout","time":34.400175233,"data":"    \"failures\": 0,\n"}
+,{"stream_name":"stdout","time":34.400179721,"data":"    \"errors\": 0,\n"}
+,{"stream_name":"stdout","time":34.400184302,"data":"    \"ok\": true\n"}
+,{"stream_name":"stdout","time":34.40018884,"data":"  },\n"}
+,{"stream_name":"stdout","time":34.400193201,"data":"  \"linux_symlink_tests\": {\n"}
+,{"stream_name":"stdout","time":34.400197704,"data":"    \"legit_ok\": true,\n"}
+,{"stream_name":"stdout","time":34.400210842999996,"data":"    \"blocked_file\": true,\n"}
+,{"stream_name":"stdout","time":34.400215727,"data":"    \"blocked_dir\": true\n"}
+,{"stream_name":"stdout","time":34.400220213,"data":"  },\n"}
+,{"stream_name":"stdout","time":34.400224596,"data":"  \"c_cpp_header_check\": {\n"}
+,{"stream_name":"stdout","time":34.400229396,"data":"    \"c11_rc\": 0,\n"}
+,{"stream_name":"stdout","time":34.400233956,"data":"    \"c11_err\": \"\",\n"}
+,{"stream_name":"stdout","time":34.400238737,"data":"    \"cpp17_rc\": 0,\n"}
+,{"stream_name":"stdout","time":34.400243431,"data":"    \"cpp17_err\": \"\"\n"}
+,{"stream_name":"stdout","time":34.400248207,"data":"  },\n"}
+,{"stream_name":"stdout","time":34.400252866,"data":"  \"parser_fuzz_500k\": {\n"}
+,{"stream_name":"stdout","time":34.400257215,"data":"    \"iterations\": 500000,\n"}
+,{"stream_name":"stdout","time":34.400262046,"data":"    \"elapsed_sec\": 14.724,\n"}
+,{"stream_name":"stdout","time":34.40026706,"data":"    \"throughput_per_sec\": 33958.0,\n"}
+,{"stream_name":"stdout","time":34.400271955,"data":"    \"targets\": 11,\n"}
+,{"stream_name":"stdout","time":34.400276301,"data":"    \"accepted\": {\n"}
+,{"stream_name":"stdout","time":34.400281026,"data":"      \"dns\": 137,\n"}
+,{"stream_name":"stdout","time":34.400285779,"data":"      \"pcap\": 0,\n"}
+,{"stream_name":"stdout","time":34.400289753,"data":"      \"pcapng\": 145,\n"}
+,{"stream_name":"stdout","time":34.400293947,"data":"      \"eth\": 33379,\n"}
+,{"stream_name":"stdout","time":34.40029797,"data":"      \"ipv4\": 0,\n"}
+,{"stream_name":"stdout","time":34.4003026,"data":"      \"udp\": 1,\n"}
+,{"stream_name":"stdout","time":34.400307115,"data":"      \"tcp\": 16387,\n"}
+,{"stream_name":"stdout","time":34.400311622,"data":"      \"http1\": 105,\n"}
+,{"stream_name":"stdout","time":34.400316415,"data":"      \"tls_sni\": 140,\n"}
+,{"stream_name":"stdout","time":34.400321035,"data":"      \"hostname\": 962,\n"}
+,{"stream_name":"stdout","time":34.40032511,"data":"      \"confined_path\": 3289\n"}
+,{"stream_name":"stdout","time":34.400329069,"data":"    },\n"}
+,{"stream_name":"stdout","time":34.400332956,"data":"    \"rejected\": {\n"}
+,{"stream_name":"stdout","time":34.400336809,"data":"      \"dns\": 45318,\n"}
+,{"stream_name":"stdout","time":34.400340806,"data":"      \"pcap\": 45455,\n"}
+,{"stream_name":"stdout","time":34.400344643,"data":"      \"pcapng\": 45310,\n"}
+,{"stream_name":"stdout","time":34.400349003,"data":"      \"eth\": 12076,\n"}
+,{"stream_name":"stdout","time":34.40035255,"data":"      \"ipv4\": 45455,\n"}
+,{"stream_name":"stdout","time":34.400358473,"data":"      \"udp\": 45454,\n"}
+,{"stream_name":"stdout","time":34.400371808,"data":"      \"tcp\": 29067,\n"}
+,{"stream_name":"stdout","time":34.400374883,"data":"      \"http1\": 45349,\n"}
+,{"stream_name":"stdout","time":34.400377527,"data":"      \"tls_sni\": 45314,\n"}
+,{"stream_name":"stdout","time":34.400380199,"data":"      \"hostname\": 44492,\n"}
+,{"stream_name":"stdout","time":34.400383028,"data":"      \"confined_path\": 42165\n"}
+,{"stream_name":"stdout","time":34.400387231,"data":"    },\n"}
+,{"stream_name":"stdout","time":34.400422717,"data":"    \"crash_count\": 0,\n"}
+,{"stream_name":"stdout","time":34.400427626,"data":"    \"sample_crashes\": []\n"}
+,{"stream_name":"stdout","time":34.400432252,"data":"  },\n"}
+,{"stream_name":"stdout","time":34.400437128,"data":"  \"compiler_fuzz_100k\": {\n"}
+,{"stream_name":"stdout","time":34.400441447,"data":"    \"iterations\": 100000,\n"}
+,{"stream_name":"stdout","time":34.400446332,"data":"    \"elapsed_sec\": 7.279,\n"}
+,{"stream_name":"stdout","time":34.400454894,"data":"    \"crash_count\": 0,\n"}
+,{"stream_name":"stdout","time":34.400459811,"data":"    \"sample_crashes\": []\n"}
+,{"stream_name":"stdout","time":34.400464205,"data":"  },\n"}
+,{"stream_name":"stdout","time":34.40046872,"data":"  \"benchmarks\": {\n"}
+,{"stream_name":"stdout","time":34.40047319,"data":"    \"seclang_python_dns\": {\n"}
+,{"stream_name":"stdout","time":34.400477199,"data":"      \"iters\": 30000,\n"}
+,{"stream_name":"stdout","time":34.400481112,"data":"      \"median_sec\": 0.2799,\n"}
+,{"stream_name":"stdout","time":34.400485159,"data":"      \"iqr_sec\": 0.0137,\n"}
+,{"stream_name":"stdout","time":34.400489021,"data":"      \"median_pps\": 107196.0,\n"}
+,{"stream_name":"stdout","time":34.400493094,"data":"      \"median_us_per_op\": 9.329\n"}
+,{"stream_name":"stdout","time":34.400497053,"data":"    },\n"}
+,{"stream_name":"stdout","time":34.400501043,"data":"    \"minimal_python_struct_dns\": {\n"}
+,{"stream_name":"stdout","time":34.40050502,"data":"      \"iters\": 30000,\n"}
+,{"stream_name":"stdout","time":34.400509932,"data":"      \"median_sec\": 0.0181,\n"}
+,{"stream_name":"stdout","time":34.400514772,"data":"      \"iqr_sec\": 0.0018,\n"}
+,{"stream_name":"stdout","time":34.400519752,"data":"      \"median_pps\": 1657912.6,\n"}
+,{"stream_name":"stdout","time":34.40052451,"data":"      \"median_us_per_op\": 0.603\n"}
+,{"stream_name":"stdout","time":34.400529044,"data":"    },\n"}
+,{"stream_name":"stdout","time":34.400532875,"data":"    \"native_c11_o3_dns_baseline\": {\n"}
+,{"stream_name":"stdout","time":34.400537038,"data":"      \"available\": false\n"}
+,{"stream_name":"stdout","time":34.400541181,"data":"    },\n"}
+,{"stream_name":"stdout","time":34.400545032,"data":"    \"seclang_python_http1\": {\n"}
+,{"stream_name":"stdout","time":34.400548951,"data":"      \"iters\": 20000,\n"}
+,{"stream_name":"stdout","time":34.400552954,"data":"      \"median_sec\": 0.2605,\n"}
+,{"stream_name":"stdout","time":34.400556917,"data":"      \"iqr_sec\": 0.0026,\n"}
+,{"stream_name":"stdout","time":34.400560882,"data":"      \"median_pps\": 76764.7,\n"}
+,{"stream_name":"stdout","time":34.400564818,"data":"      \"median_us_per_op\": 13.027\n"}
+,{"stream_name":"stdout","time":34.400582453,"data":"    },\n"}
+,{"stream_name":"stdout","time":34.400586044,"data":"    \"seclang_python_tls_sni\": {\n"}
+,{"stream_name":"stdout","time":34.400589082,"data":"      \"iters\": 20000,\n"}
+,{"stream_name":"stdout","time":34.400592774,"data":"      \"median_sec\": 0.1782,\n"}
+,{"stream_name":"stdout","time":34.400612751,"data":"      \"iqr_sec\": 0.0144,\n"}
+,{"stream_name":"stdout","time":34.400622672,"data":"      \"median_pps\": 112241.8,\n"}
+,{"stream_name":"stdout","time":34.400627376,"data":"      \"median_us_per_op\": 8.909\n"}
+,{"stream_name":"stdout","time":34.400632221,"data":"    },\n"}
+,{"stream_name":"stdout","time":34.400636846,"data":"    \"redos_vs_python_re\": [\n"}
+,{"stream_name":"stdout","time":34.4006409,"data":"      {\n"}
+,{"stream_name":"stdout","time":34.400644761,"data":"        \"n\": 12,\n"}
+,{"stream_name":"stdout","time":34.400648848,"data":"        \"python_re_backtrack_ms\": 0.271,\n"}
+,{"stream_name":"stdout","time":34.400652999,"data":"        \"seclang_linear_ms\": 0.037\n"}
+,{"stream_name":"stdout","time":34.400657086,"data":"      },\n"}
+,{"stream_name":"stdout","time":34.40066092,"data":"      {\n"}
+,{"stream_name":"stdout","time":34.400664754,"data":"        \"n\": 16,\n"}
+,{"stream_name":"stdout","time":34.400668687,"data":"        \"python_re_backtrack_ms\": 4.306,\n"}
+,{"stream_name":"stdout","time":34.400672567,"data":"        \"seclang_linear_ms\": 0.053\n"}
+,{"stream_name":"stdout","time":34.400676716,"data":"      },\n"}
+,{"stream_name":"stdout","time":34.400680455,"data":"      {\n"}
+,{"stream_name":"stdout","time":34.400685765,"data":"        \"n\": 20,\n"}
+,{"stream_name":"stdout","time":34.400689904,"data":"        \"python_re_backtrack_ms\": 68.117,\n"}
+,{"stream_name":"stdout","time":34.400696334,"data":"        \"seclang_linear_ms\": 0.061\n"}
+,{"stream_name":"stdout","time":34.400717533,"data":"      },\n"}
+,{"stream_name":"stdout","time":34.400722326,"data":"      {\n"}
+,{"stream_name":"stdout","time":34.400726964,"data":"        \"n\": 24,\n"}
+,{"stream_name":"stdout","time":34.400731607,"data":"        \"python_re_backtrack_ms\": 1079.745,\n"}
+,{"stream_name":"stdout","time":34.40073781,"data":"        \"seclang_linear_ms\": 0.074\n"}
+,{"stream_name":"stdout","time":34.400742654,"data":"      }\n"}
+,{"stream_name":"stdout","time":34.400746629,"data":"    ],\n"}
+,{"stream_name":"stdout","time":34.400750482,"data":"    \"linear_regex_n500_ms\": 0.845,\n"}
+,{"stream_name":"stdout","time":34.40075451,"data":"    \"compression_bomb\": {\n"}
+,{"stream_name":"stdout","time":34.400758531,"data":"      \"wire_bytes\": 2143,\n"}
+,{"stream_name":"stdout","time":34.400762516,"data":"      \"rejected\": true,\n"}
+,{"stream_name":"stdout","time":34.400766604,"data":"      \"reason\": \"message expansion budget exceeded\",\n"}
+,{"stream_name":"stdout","time":34.400770823,"data":"      \"elapsed_ms\": 33.075,\n"}
+,{"stream_name":"stdout","time":34.400774831,"data":"      \"peak_tracemalloc_bytes\": 38956\n"}
+,{"stream_name":"stdout","time":34.400778873,"data":"    }\n"}
+,{"stream_name":"stdout","time":34.400782824,"data":"  },\n"}
+,{"stream_name":"stdout","time":34.400786644,"data":"  \"dig_live\": {\n"}
+,{"stream_name":"stdout","time":34.400795473,"data":"    \"available\": true,\n"}
+,{"stream_name":"stdout","time":34.400801687,"data":"    \"version\": \"DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu\",\n"}
+,{"stream_name":"stdout","time":34.400806138,"data":"    \"plain\": [\n"}
+,{"stream_name":"stdout","time":34.400811938,"data":"      {\n"}
+,{"stream_name":"stdout","time":34.400815587,"data":"        \"name\": \"example.com\",\n"}
+,{"stream_name":"stdout","time":34.400820369,"data":"        \"flags\": \"0x120\",\n"}
+,{"stream_name":"stdout","time":34.400825204,"data":"        \"z\": 0,\n"}
+,{"stream_name":"stdout","time":34.400829831,"data":"        \"ad\": 1,\n"}
+,{"stream_name":"stdout","time":34.400838963,"data":"        \"cd\": 0\n"}
+,{"stream_name":"stdout","time":34.400842983,"data":"      }\n"}
+,{"stream_name":"stdout","time":34.400846731,"data":"    ],\n"}
+,{"stream_name":"stdout","time":34.400850655,"data":"    \"concat_f\": [\n"}
+,{"stream_name":"stdout","time":34.400854599,"data":"      {\n"}
+,{"stream_name":"stdout","time":34.400858433,"data":"        \"name\": \"line-one-private.test\",\n"}
+,{"stream_name":"stdout","time":34.40086261,"data":"        \"flags\": \"0x120\",\n"}
+,{"stream_name":"stdout","time":34.400866594,"data":"        \"z\": 0,\n"}
+,{"stream_name":"stdout","time":34.400870502,"data":"        \"ad\": 1,\n"}
+,{"stream_name":"stdout","time":34.400874408,"data":"        \"cd\": 0\n"}
+,{"stream_name":"stdout","time":34.400878501,"data":"      },\n"}
+,{"stream_name":"stdout","time":34.400882279,"data":"      {\n"}
+,{"stream_name":"stdout","time":34.400886127,"data":"        \"name\": \"line-two-private.test\",\n"}
+,{"stream_name":"stdout","time":34.400890284,"data":"        \"flags\": \"0x120\",\n"}
+,{"stream_name":"stdout","time":34.400926207,"data":"        \"z\": 0,\n"}
+,{"stream_name":"stdout","time":34.400933152,"data":"        \"ad\": 1,\n"}
+,{"stream_name":"stdout","time":34.400937339,"data":"        \"cd\": 0\n"}
+,{"stream_name":"stdout","time":34.400941336,"data":"      }\n"}
+,{"stream_name":"stdout","time":34.400945484,"data":"    ],\n"}
+,{"stream_name":"stdout","time":34.400949349,"data":"    \"with_q\": [\n"}
+,{"stream_name":"stdout","time":34.400953359,"data":"      {\n"}
+,{"stream_name":"stdout","time":34.400957124,"data":"        \"name\": \"-f/tmp/seclang_kaggle_test_v3/priv.txt\",\n"}
+,{"stream_name":"stdout","time":34.400961263,"data":"        \"flags\": \"0x120\",\n"}
+,{"stream_name":"stdout","time":34.400965223,"data":"        \"z\": 0,\n"}
+,{"stream_name":"stdout","time":34.400969155,"data":"        \"ad\": 1,\n"}
+,{"stream_name":"stdout","time":34.400973035,"data":"        \"cd\": 0\n"}
+,{"stream_name":"stdout","time":34.400976984,"data":"      }\n"}
+,{"stream_name":"stdout","time":34.400980759,"data":"    ]\n"}
+,{"stream_name":"stdout","time":34.400984592,"data":"  }\n"}
+,{"stream_name":"stdout","time":34.400988513,"data":"}\n"}
+,{"stream_name":"stderr","time":37.635832161,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":37.635872263,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":38.107140453,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":38.107167058,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":40.653590429,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":42.349034851,"data":"[NbConvertApp] Writing 421679 bytes to __results__.html\n"}
+]

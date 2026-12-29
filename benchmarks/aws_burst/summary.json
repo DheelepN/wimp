@@ -1,0 +1,73 @@
+{
+  "verified_at": "2026-12-29",
+  "aws_region": "us-east-1",
+  "teardown_verified": {
+    "ec2_x86_64_state": "terminated",
+    "ec2_arm64_state": "terminated",
+    "sg_deleted": "sg-054207933cdca35a4 (InvalidGroup.NotFound)",
+    "bucket_deleted": "seclang-bench-9db9a09c956c (404 Not Found)",
+    "remaining_running_tagged": 0
+  },
+  "cumulative_fuzz_execs": {
+    "aws_x86_64_24targets": 500000000,
+    "aws_arm64_24targets": 500000000,
+    "wsl2_ryzen_24targets": 100000000,
+    "kaggle_v5_python_parser_and_compiler": 600000,
+    "total": 1100600000,
+    "crashes_or_panics": 0
+  },
+  "x86_64_c6i_xlarge": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz (4 vCPU)",
+    "os": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
+    "rustc": "1.101.0 (4fe83d837 2026-12-22)",
+    "unittest_passed": 1549,
+    "z3_unsat": "14/14",
+    "cargo_test": "core 2/2, runtime 5/5",
+    "cargo_clippy_deny_warnings_rc": 0,
+    "specs_checked": "25/25",
+    "dns_stackbm_pps": 13021174.1,
+    "dns_zeroalloc_pps": 52519256.3,
+    "dns_zeroalloc_ns": 19.04,
+    "http1_pps": 3793832.4,
+    "tls_sni_pps": 5931007.0,
+    "c11_o3_full_dns_pps": 250264084.9,
+    "c11_o3_full_dns_ns": 4.0,
+    "fuzz_500m_sec": 52.548,
+    "fuzz_500m_execs_per_sec": 9515153.8,
+    "fuzz_500m_panics": 0,
+    "clang_asan_ubsan_c_abi": "FAILED_MISSING_LIBCLANG_RT (rustc cdylib rc=0; libclang_rt.asan-x86_64.a missing from --no-install-recommends image)",
+    "py_rs_diff_parity": "10/10",
+    "dnspython_expected_strictness_diffs": 3,
+    "linux_symlink_blocked": true,
+    "triage_rejected_host_and_http": true
+  },
+  "arm64_c7g_xlarge": {
+    "cpu": "AWS Graviton3 Neoverse-V1 @ 2.6GHz (4 vCPU)",
+    "os": "Linux-7.0.0-1021-aws-aarch64-with-glibc2.39",
+    "rustc": "1.101.0 (4fe83d837 2026-12-22)",
+    "unittest_passed": 1549,
+    "z3_unsat": "14/14",
+    "cargo_test": "core 2/2, runtime 5/5",
+    "cargo_clippy_deny_warnings_rc": 0,
+    "specs_checked": "25/25",
+    "dns_stackbm_pps": 11493124.2,
+    "dns_zeroalloc_pps": 50095182.3,
+    "dns_zeroalloc_ns": 19.96,
+    "http1_pps": 3886402.7,
+    "tls_sni_pps": 5313617.9,
+    "c11_o3_full_dns_pps": 227510977.8,
+    "c11_o3_full_dns_ns": 4.4,
+    "fuzz_500m_sec": 36.527,
+    "fuzz_500m_execs_per_sec": 13688467.8,
+    "fuzz_500m_panics": 0,
+    "clang_asan_ubsan_c_abi": "FAILED_MISSING_LIBCLANG_RT (rustc cdylib rc=0; libclang_rt.asan-aarch64.a missing from --no-install-recommends image)",
+    "py_rs_diff_parity": "10/10",
+    "dnspython_expected_strictness_diffs": 3,
+    "linux_symlink_blocked": true,
+    "triage_rejected_host_and_http": true
+  },
+  "raw_reports": [
+    "benchmarks/aws_burst/report_x86_64_c6i_xlarge.json",
+    "benchmarks/aws_burst/report_arm64_c7g_xlarge.json"
+  ]
+}

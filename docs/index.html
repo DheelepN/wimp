@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WIMP — Wire Integrity &amp; Memory-safe Programming</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">WIMP · v0.2.0-alpha.1 (Rust runtime + core) / v0.1.0a1 (Python) · MIT OR Apache-2.0</span>
+      <h1>Wire Integrity &amp; Memory-safe Programming</h1>
+      <p class="lead">
+        <strong>WIMP</strong> enforces safe defaults at the language boundary: bidirectional budgeted binary layouts,
+        <code>untrusted</code>-by-default inputs with sink-specific validators,
+        non-leaking <code>secret</code> types, linear-time regex, SARIF 2.1.0 audit manifests,
+        <code>NeedMore</code> TCP streaming, and zero-dependency Rust/C/Python codegen so adopters are never locked in.
+      </p>
+      <div class="callout">
+        <strong>Honest alpha notice:</strong> WIMP (formerly prototyped internally as <code>seclang</code>; renamed to avoid confusion with ModSecurity <code>SecLang</code>)
+        ships <code>seclang-rs v0.2.0-alpha.1</code> (25 checked <code>.sec</code> specs, streaming HTTP/1.1 &amp; TLS, zero-alloc DNS validator)
+        and syntax-directed checker, while full AST/codegen parity with Python <code>v0.1.0a1</code> is still in progress.
+        It makes <strong>no</strong> constant-time or memory-erasure claim, and has <strong>not</strong> had an independent external security audit yet.
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card"><div class="num">1.1B+</div><div class="lbl">Cumulative fuzz execs (1B AWS x86_64+ARM64 · 100M WSL2 · 600k Kaggle) · 0 crashes/panics</div></div>
+      <div class="card"><div class="num">52.5M pps</div><div class="lbl">Zero-alloc Rust DNS validator on c6i.xlarge (50.1M on Graviton3 ARM64)</div></div>
+      <div class="card"><div class="num">14 / 14</div><div class="lbl">Z3 SMT bounded safety proofs UNSAT on x86_64 &amp; ARM64</div></div>
+      <div class="card"><div class="num">1,549 / 1,549</div><div class="lbl">Python matrix tests + 25/25 .sec specs + 0 clippy warnings (-D warnings)</div></div>
+    </section>
+
+    <h2>Why it exists: Avoiding a shell is not enough</h2>
+    <p>
+      Verified live on Kaggle (<code>DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu</code>): passing an unvalidated
+      argument starting with <code>-f</code> (even concatenated with no space) directly to <code>dig</code>
+      made it read a local file and emit its lines as DNS queries (<code>flags=0x120</code>, <code>Z=0</code>,
+      <code>AD=1</code>, <code>CD=0</code>). Passing <code>-q</code> treated the same string as a literal query name.
+      <code>seclang</code> forces every external value to start <code>untrusted</code> and requires explicit typed
+      parsing (e.g., <code>Hostname.parse(q.name)?</code>) before reaching <code>exec()</code>.
+    </p>
+    <pre><code>fn lookup(msg: untrusted bytes) -> Result&lt;Output, Error&gt; {
+    let query = DnsMessage.parse(msg)?
+    let host  = Hostname.parse(query.name)?
+    log.info(query.header.id)                 // scalar u16 auto-lifts safely
+    return exec("/usr/bin/dig", ["-q", host, "-t", "A"])
+}</code></pre>
+
+    <h2>Verified Native Rust Benchmarks (AWS Dual-Architecture Burst, 29 Dec 2026)</h2>
+    <p class="lead">
+      <code>rustc 1.101.0</code> (<code>overflow-checks = true</code>), <code>gcc 13.3.0</code>, <code>Z3 4.8.12</code>,
+      Ubuntu 24.04 (Linux 7.0.0-1021-aws). Raw JSON:
+      <code>benchmarks/aws_burst/report_x86_64_c6i_xlarge.json</code> &amp;
+      <code>report_arm64_c7g_xlarge.json</code>.
+    </p>
+    <table>
+      <thead><tr><th>Benchmark (24-target suite / 500k–10M iters)</th><th>x86_64 (<code>c6i.xlarge</code> Xeon 8375C)</th><th>ARM64 (<code>c7g.xlarge</code> Graviton3)</th></tr></thead>
+      <tbody>
+        <tr><td>Zero-alloc Rust DNS validator (<code>5M</code> iters)</td><td>52,519,256.3 pps (19.04 ns/op)</td><td>50,095,182.3 pps (19.96 ns/op)</td></tr>
+        <tr><td>Full-validation <code>C11 -O3</code> DNS baseline (<code>10M</code> iters)</td><td>250,264,084.9 pps (4.00 ns/op)</td><td>227,510,977.8 pps (4.40 ns/op)</td></tr>
+        <tr><td><code>DnsMessage::parse</code> (stack-512B bitmap + Vecs)</td><td>13,021,174.1 pps (76.8 ns/op)</td><td>11,493,124.2 pps (87.0 ns/op)</td></tr>
+        <tr><td><code>http1_parse_stream</code> (RFC 9112 §3.2/§6.3)</td><td>3,793,832.4 pps (263.6 ns/op)</td><td>3,886,402.7 pps (257.3 ns/op)</td></tr>
+        <tr><td><code>tls_parse_stream</code> + SNI extraction</td><td>5,931,007.0 pps (168.6 ns/op)</td><td>5,313,617.9 pps (188.2 ns/op)</td></tr>
+        <tr><td><code>LinearRegex</code> <code>(a+)+</code> at <code>n=500</code></td><td class="ok">18.7 µs (no match)</td><td class="ok">24.9 µs (no match)</td></tr>
+        <tr><td>Compression bomb (2,143 B wire → &gt;4,096 B cap)</td><td class="ok">Rejected (63.3 µs)</td><td class="ok">Rejected (61.7 µs)</td></tr>
+        <tr><td>24-target native fuzz (<code>500M</code> iters each)</td><td class="ok">52.548 s · 9.52M/s · 0 panics</td><td class="ok">36.527 s · 13.69M/s · 0 panics</td></tr>
+        <tr><td><code>cargo clippy --all-targets -- -D warnings</code></td><td class="ok">PASS (0 warnings)</td><td class="ok">PASS (0 warnings)</td></tr>
+        <tr><td><code>dnspython</code> diff parity / Linux symlink block</td><td class="ok">3 expected strict diffs / blocked</td><td class="ok">3 expected strict diffs / blocked</td></tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>Honest caveats:</strong> Zero-alloc Rust DNS is ~4.5–4.8× behind the minimal full-validation <code>C11 -O3</code> loop
+      (which skips staged label-boundary rollback, multi-record looping, trailing-byte rejection, and <code>overflow-checks</code>).
+      On both AWS runners, <code>rustc --crate-type=cdylib</code> succeeded, but <code>clang -fsanitize=address,undefined</code>
+      failed to link because <code>--no-install-recommends</code> omitted <code>libclang-rt-18-dev</code> (ASan/UBSan passed earlier in WSL2).
+    </p>
+
+    <h2>Verified Python Benchmarks (Kaggle v5 raw JSON)</h2>
+    <p class="lead">
+      Hardware: <code>Intel(R) Xeon(R) CPU @ 2.20GHz</code> (4 vCPUs), <code>Linux-6.18.67+-x86_64-with-glibc2.39</code>,
+      Python <code>3.13.18</code>, 3 warmup + 5 timed trials (median &amp; IQR). Raw data:
+      <code>benchmarks/kaggle_v5_report.json</code>.
+    </p>
+    <table>
+      <thead><tr><th>Benchmark</th><th>Median Throughput</th><th>Median Latency</th><th>IQR</th></tr></thead>
+      <tbody>
+        <tr><td><code>seclang</code> DNS (full validation + objects, Python)</td><td>111,058.7 pps</td><td>9.004 µs/op</td><td>0.0155 s / 30k</td></tr>
+        <tr><td>Minimal Python <code>struct</code> DNS baseline (no safety checks)</td><td>1,803,340.7 pps</td><td>0.555 µs/op</td><td>0.0001 s / 30k</td></tr>
+        <tr><td><code>seclang</code> HTTP/1.1 (RFC 9112 §3.2/§6.3 strict, Python)</td><td>76,441.9 pps</td><td>13.082 µs/op</td><td>0.0062 s / 20k</td></tr>
+        <tr><td><code>seclang</code> TLS ClientHello + SNI extraction (Python)</td><td>117,324.4 pps</td><td>8.523 µs/op</td><td>0.0062 s / 20k</td></tr>
+        <tr><td>DNS compression bomb (2,143 B wire → &gt;4,096 B cap)</td><td class="ok">Rejected cleanly</td><td>31.145 ms (tracemalloc)</td><td>Peak 38,956 B</td></tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>Honest takeaway:</strong> Full validated Python objects are ~16.2× slower than a bare unvalidated
+      <code>struct</code> loop. That is why <code>seclang</code> emits standalone readable Rust/C code
+      (<code>seclang build --target rust|c-header</code>; both C11 and C++17 headers compile cleanly under
+      <code>-Wall -Wextra -Werror</code>).
+    </p>
+
+    <h2>ReDoS Resistance: <code>LinearRegex</code> vs Python <code>re</code></h2>
+    <p>Pattern <code>(a+)+</code> matched against <code>"a"*n + "!"</code>:</p>
+    <table>
+      <thead><tr><th>Input length <code>n</code></th><th>Python backtracking <code>re</code></th><th><code>seclang LinearRegex</code> (Thompson NFA)</th></tr></thead>
+      <tbody>
+        <tr><td>12</td><td>0.311 ms</td><td>0.040 ms</td></tr>
+        <tr><td>16</td><td>5.664 ms</td><td>0.080 ms</td></tr>
+        <tr><td>20</td><td>65.888 ms</td><td>0.076 ms</td></tr>
+        <tr><td>24</td><td class="no">1,043.029 ms</td><td class="ok">0.072 ms (~14,487× faster)</td></tr>
+        <tr><td>500</td><td class="no">infeasible (exponential)</td><td class="ok">0.843 ms</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Real Bugs Caught by Our Own Test Suite</h2>
+    <ul>
+      <li><strong>HTTP/1.1 request-line crash</strong> (5k local fuzz): non-ASCII byte <code>0xba</code> caused unhandled <code>UnicodeDecodeError</code> instead of <code>SecError</code>. Fixed + regression test.</li>
+      <li><strong>HTTP/1.1 <code>Content-Length: 0xb3</code></strong> (100k Kaggle v1 fuzz): Latin-1 superscript <code>³</code> passed Python's <code>str.isdigit()</code> and threw bare <code>ValueError</code> in <code>int()</code>. Replaced with strict ASCII <code>'0'..'9'</code> check + regression test.</li>
+      <li><strong>CSV formula bypass</strong> (1,549-test matrix): leading spaces before <code>\t</code> (e.g., <code>" \t1+1"</code>) slipped past <code>lstrip(" \t")</code>. Fixed + regression tests.</li>
+    </ul>
+
+    <h2>Roadmap to Production Maturity</h2>
+    <ol>
+      <li>Rewrite the compiler frontend in native Rust; compile emitted <code>cdylib</code> + Python wheels via <code>maturin</code> across Linux, Windows, macOS, ARM32, MIPS, and Wasm.</li>
+      <li>Run continuous ClusterFuzzLite in CI and benchmark compiled Rust output against <code>nom</code>, <code>deku</code>, Zeek Spicy, Kaitai Struct, EverParse, and C11 <code>-O3</code>.</li>
+      <li>Complete an independent third-party audit of the compiler and FFI boundary before enterprise/government rollout.</li>
+      <li>Replace one hostile parser in 1–3 open-source security tools before expanding outreach waves (50 → 150 → 300+ worldwide).</li>
+    </ol>
+
+    <footer>
+      Dual-licensed <code>MIT OR Apache-2.0</code> · Citation metadata in <code>CITATION.cff</code> &amp; <code>.zenodo.json</code> ·
+      Security policy in <code>SECURITY.md</code> · Provisional working name pending trademark/registry clearance.
+    </footer>
+  </div>
+</body>
+</html>

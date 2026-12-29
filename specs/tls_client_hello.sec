@@ -1,0 +1,24 @@
+// Core TLS ClientHello framing spec (RFC 8446 §4.1.2 / §5.1)
+
+packet TlsRecordHeader (big_endian, strict, reject_trailing = true) {
+    content_type: u8
+    legacy_version: be16
+    length: be16
+}
+
+packet TlsClientHello (big_endian, strict, reject_trailing = true, expand_budget = 16384) {
+    record: TlsRecordHeader
+    handshake_type: u8
+    length_hi: u8
+    length_lo: be16
+    legacy_ver: be16
+    random: bytes[32]
+    session_id_len: u8
+    session_id: bytes[session_id_len]
+}
+
+fn inspect_tls(raw: untrusted bytes) -> Result<Hostname, Error> {
+    let ch = TlsClientHello.parse(raw)?
+    let sni = Hostname.parse(ch.sni)?
+    return sni
+}

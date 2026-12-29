@@ -1,0 +1,40 @@
+{
+  "verified_at": "2026-12-29",
+  "wsl2_env": {
+    "distro": "Ubuntu-22.04",
+    "cpu": "AMD Ryzen 5 3550H (4C/8T)",
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "gcc": "11.4.0",
+    "z3": "installed (/usr/local/bin/z3)"
+  },
+  "z3_smt_proofs": { "passed": 6, "total": 6, "outputs": ["unsat", "unsat", "unsat", "unsat", "unsat", "unsat"] },
+  "rust_workspace_tests": { "seclang_core": "2/2 ok", "seclang_runtime": "3/3 ok", "warnings": 0 },
+  "specs_checked_native_rust": { "passed": 25, "total": 25 },
+  "native_rust_benchmarks": {
+    "iters": 500000,
+    "rust_dns_pps": 6278939.9,
+    "rust_dns_ns": 159.3,
+    "rust_http1_pps": 1846610.1,
+    "rust_http1_ns": 541.5,
+    "rust_tls_sni_pps": 3742746.6,
+    "rust_tls_sni_ns": 267.2,
+    "rust_linear_regex_n500_us": 35.7,
+    "rust_compression_bomb_rejected": true,
+    "rust_compression_bomb_us": 118.8
+  },
+  "native_rust_fuzz_100m": {
+    "iterations": 100000000,
+    "elapsed_sec": 14.309,
+    "execs_per_sec": 6988469.8,
+    "accepted": 28412347,
+    "panics": 0
+  },
+  "dist_rust_cdylib_c11_abi": { "gcc_strict": "PASS", "asan_ubsan": "PASS" },
+  "c11_o3_minimal_unvalidated_dns": {
+    "iters": 10000000,
+    "sec": 0.040427,
+    "pps": 247359382.9,
+    "ns_per_op": 4.04,
+    "note": "No bitmap, no compression, no heap alloc — shows why stack/cursor views are the next optimization."
+  }
+}

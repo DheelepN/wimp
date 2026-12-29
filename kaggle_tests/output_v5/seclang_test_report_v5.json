@@ -1,0 +1,170 @@
+{
+  "env": {
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "cpu_count": 4,
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "gcc": "/usr/bin/gcc",
+    "gpp": "/usr/bin/g++",
+    "dig": "/usr/bin/dig",
+    "gcc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "unittest": {
+    "run": 1549,
+    "failures": 0,
+    "errors": 0,
+    "ok": true
+  },
+  "linux_symlink_tests": {
+    "legit_ok": true,
+    "blocked_file": true,
+    "blocked_dir": true
+  },
+  "c_cpp_header_check": {
+    "c11_rc": 0,
+    "c11_err": "",
+    "cpp17_rc": 0,
+    "cpp17_err": ""
+  },
+  "parser_fuzz_500k": {
+    "iterations": 500000,
+    "elapsed_sec": 14.717,
+    "throughput_per_sec": 33975.2,
+    "targets": 11,
+    "accepted": {
+      "dns": 137,
+      "pcap": 0,
+      "pcapng": 145,
+      "eth": 33379,
+      "ipv4": 0,
+      "udp": 1,
+      "tcp": 16387,
+      "http1": 105,
+      "tls_sni": 140,
+      "hostname": 962,
+      "confined_path": 3289
+    },
+    "rejected": {
+      "dns": 45318,
+      "pcap": 45455,
+      "pcapng": 45310,
+      "eth": 12076,
+      "ipv4": 45455,
+      "udp": 45454,
+      "tcp": 29067,
+      "http1": 45349,
+      "tls_sni": 45314,
+      "hostname": 44492,
+      "confined_path": 42165
+    },
+    "crash_count": 0,
+    "sample_crashes": []
+  },
+  "compiler_fuzz_100k": {
+    "iterations": 100000,
+    "elapsed_sec": 7.271,
+    "crash_count": 0,
+    "sample_crashes": []
+  },
+  "benchmarks": {
+    "seclang_python_dns": {
+      "iters": 30000,
+      "median_sec": 0.2701,
+      "iqr_sec": 0.0155,
+      "median_pps": 111058.7,
+      "median_us_per_op": 9.004
+    },
+    "minimal_python_struct_dns": {
+      "iters": 30000,
+      "median_sec": 0.0166,
+      "iqr_sec": 0.0001,
+      "median_pps": 1803340.7,
+      "median_us_per_op": 0.555
+    },
+    "native_c11_o3_dns_baseline": {
+      "available": false
+    },
+    "seclang_python_http1": {
+      "iters": 20000,
+      "median_sec": 0.2616,
+      "iqr_sec": 0.0062,
+      "median_pps": 76441.9,
+      "median_us_per_op": 13.082
+    },
+    "seclang_python_tls_sni": {
+      "iters": 20000,
+      "median_sec": 0.1705,
+      "iqr_sec": 0.0062,
+      "median_pps": 117324.4,
+      "median_us_per_op": 8.523
+    },
+    "redos_vs_python_re": [
+      {
+        "n": 12,
+        "python_re_backtrack_ms": 0.311,
+        "seclang_linear_ms": 0.04
+      },
+      {
+        "n": 16,
+        "python_re_backtrack_ms": 5.664,
+        "seclang_linear_ms": 0.08
+      },
+      {
+        "n": 20,
+        "python_re_backtrack_ms": 65.888,
+        "seclang_linear_ms": 0.076
+      },
+      {
+        "n": 24,
+        "python_re_backtrack_ms": 1043.029,
+        "seclang_linear_ms": 0.072
+      }
+    ],
+    "linear_regex_n500_ms": 0.843,
+    "compression_bomb": {
+      "wire_bytes": 2143,
+      "rejected": true,
+      "reason": "message expansion budget exceeded",
+      "elapsed_ms": 31.145,
+      "peak_tracemalloc_bytes": 38956
+    }
+  },
+  "dig_live": {
+    "available": true,
+    "version": "DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu",
+    "plain": [
+      {
+        "name": "example.com",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      }
+    ],
+    "concat_f": [
+      {
+        "name": "line-one-private.test",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      },
+      {
+        "name": "line-two-private.test",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      }
+    ],
+    "with_q": [
+      {
+        "name": "-f/tmp/seclang_kaggle_test_v3/priv.txt",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      }
+    ]
+  }
+}

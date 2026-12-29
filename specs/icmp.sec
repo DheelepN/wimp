@@ -1,0 +1,15 @@
+// ICMP (RFC 792) & ICMPv6 (RFC 4443) common header
+
+packet IcmpHeader (big_endian, strict, reject_trailing = true) {
+    icmp_type: u8
+    code: u8
+    checksum: be16
+    rest: be32
+}
+
+packet Icmpv6Header (big_endian, strict, reject_trailing = true) {
+    icmp_type: u8
+    code: u8
+    checksum: be16
+    body_word: be32
+}

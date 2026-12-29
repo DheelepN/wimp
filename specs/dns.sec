@@ -1,0 +1,81 @@
+// Core DNS spec (RFC 6895 + RFC 1035 §§2.3.4, 4.1.4 + Rev 4/5 hardening)
+
+packet DnsHeader (big_endian, strict, reject_trailing = true) {
+    id: u16
+    qr: u1
+    opcode: u4
+    aa: u1
+    tc: u1
+    rd: u1
+    ra: u1
+    z: u1
+    ad: u1
+    cd: u1
+    rcode: u4
+    qdcount: u16
+    ancount: u16
+    nscount: u16
+    arcount: u16
+}
+
+packet DnsName (
+    big_endian,
+    canonical_build,
+    base = message_start,
+    min_ptr_target = 12,
+    max_wire_len = 255,
+    require_label_boundary = true,
+    budget = msg.expand_budget
+) {
+    var wire = 1
+    var resume_at = none
+    repeat {
+        let label_pos = here
+        kind: u2
+        match kind {
+            0b00 => {
+                len: u6
+                record_label_start(label_pos)
+                if len == 0 {
+                    charge(budget, 1)
+                    if resume_at != none {
+                        seek(resume_at)
+                    }
+                    end
+                }
+                wire += len + 1
+                require(wire <= max_wire_len)
+                charge(budget, len + 1)
+                label: bytes[len]
+            }
+            0b11 => {
+                offset: u14
+                require(offset >= min_ptr_target)
+                require(offset < run_start)
+                require(offset in prior_label_starts)
+                if resume_at == none {
+                    resume_at = label_pos + 2
+                }
+                jump(base + offset)
+            }
+            _ => reject
+        }
+    }
+}
+
+packet DnsMessage (big_endian, canonical_build, reject_trailing = true, expand_budget = 4096) {
+    header: DnsHeader
+    questions: [DnsQuestion; header.qdcount]
+    answers: [DnsRecord; header.ancount]
+    authority: [DnsRecord; header.nscount]
+    extra: [DnsRecord; header.arcount]
+}
+
+fn lookup(msg: untrusted bytes) -> Result<Output, Error> {
+    let query = DnsMessage.parse(msg)?
+    let host = Hostname.parse(query.name)?
+    let safe_id = LogSafeText.from(query.header.id)?
+    log.info(query.header.id)
+    log.info(safe_id)
+    return exec("/usr/bin/dig", ["-q", host, "-t", "A"])
+}

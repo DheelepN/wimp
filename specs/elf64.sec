@@ -1,0 +1,23 @@
+// ELF64 file header (64 bytes, little-endian default)
+
+packet Elf64Header (little_endian, strict, reject_trailing = true) {
+    ei_magic: bytes[4]
+    ei_class: u8
+    ei_data: u8
+    ei_version: u8
+    ei_osabi: u8
+    ei_pad: bytes[8]
+    e_type: le16
+    e_machine: le16
+    e_version: le32
+    e_entry: le64
+    e_phoff: le64
+    e_shoff: le64
+    e_flags: le32
+    e_ehsize: le16
+    e_phentsize: le16
+    e_phnum: le16
+    e_shentsize: le16
+    e_shnum: le16
+    e_shstrndx: le16
+}

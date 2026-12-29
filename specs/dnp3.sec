@@ -1,0 +1,10 @@
+// DNP3 data link layer header (IEEE 1815, 10 bytes)
+
+packet Dnp3LinkHeader (little_endian, strict, reject_trailing = true, expand_budget = 292) {
+    start_bytes: be16
+    length: u8
+    control: u8
+    dst_addr: le16
+    src_addr: le16
+    crc: le16
+}

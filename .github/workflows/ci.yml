@@ -1,0 +1,73 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run full test suite (compiler, RFC edge cases, fuzz)
+        run: python -m unittest discover -s tests -v
+      - name: Check all core .sec specs
+        run: |
+          python -m seclang.cli check specs/dns.sec
+          python -m seclang.cli check specs/http1.sec
+          python -m seclang.cli check specs/tls_client_hello.sec
+          python -m seclang.cli check specs/pcap.sec
+          python -m seclang.cli check specs/eth_ipv4_udp_tcp.sec
+          python -m seclang.cli check specs/demo.sec
+      - name: Build Rust/C/Python outputs and check audit SARIF
+        run: |
+          python -m seclang.cli build specs/dns.sec --target rust -o dist_rust
+          python -m seclang.cli build specs/dns.sec --target c-header -o dist_c
+          python -m seclang.cli audit specs/dns.sec --format sarif > audit.sarif
+
+  c-and-rust-abi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Generate Rust crate and C header
+        run: |
+          python -m seclang.cli build specs/dns.sec --target rust -o dist_rust
+          python -m seclang.cli build specs/dns.sec --target c-header -o dist_c
+      - name: Compile generated Rust cdylib and C11/C++17 header checks
+        run: |
+          rustc --edition=2021 --crate-type=cdylib -O dist_rust/src/lib.rs -o dist_rust/libseclang_gen.so
+          echo '#include "dist_c/seclang_gen.h"' > chk.c
+          echo 'int main(void){SecBuf b={0,0,0}; (void)b; return 0;}' >> chk.c
+          gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only -I. chk.c
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only -I. chk.c
+
+  rust-workspace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust clippy and sanitizer runtime
+        run: |
+          rustup component add clippy
+          sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev z3
+      - name: Test, lint, and build seclang-rs (offline locked)
+        run: |
+          cargo clippy --locked --offline --manifest-path seclang-rs/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --offline --manifest-path seclang-rs/Cargo.toml --release
+          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --workspace
+      - name: Verify Z3 proofs and all 25 .sec specs
+        run: |
+          python3 proofs/all_kernels_z3.py
+          for f in specs/*.sec; do seclang-rs/target/release/seclang check "$f"; done

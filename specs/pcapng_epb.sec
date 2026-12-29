@@ -1,0 +1,11 @@
+// PCAPNG Enhanced Packet Block header (28 bytes fixed prefix)
+
+packet PcapngEpbHeader (little_endian, strict, reject_trailing = true, expand_budget = 262144) {
+    block_type: le32
+    block_total_length: le32
+    interface_id: le32
+    ts_high: le32
+    ts_low: le32
+    captured_len: le32
+    original_len: le32
+}

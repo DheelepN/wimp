@@ -1,0 +1,130 @@
+{
+  "arch_label": "arm64_c7g_xlarge",
+  "machine": "aarch64",
+  "platform": "Linux-7.0.0-1021-aws-aarch64-with-glibc2.39",
+  "python": "3.12.3",
+  "cpu_count": 4,
+  "env": {
+    "lscpu": "Architecture:                            aarch64\nCPU op-mode(s):                          32-bit, 64-bit\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               ARM\nBIOS Vendor ID:                          AWS\nModel name:                              Neoverse-V1\nBIOS Model name:                         AWS Graviton3 AWS Graviton3 CPU @ 2.6GHz\nBIOS CPU family:                         257\nModel:                                   1\nThread(s) per core:                      1\nCore(s) per socket:                      4\nSocket(s):                               1\nStepping:                                r1p1\nBogoMIPS:                                2100.00\nFlags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm paca pacg dcpodp svei8mm svebf16 i8mm bf16 dgh rng\nL1d cache:                               256 KiB (4 instances)\nL1i cache:                               256 KiB (4 instances)\nL2 cache:                      ",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "z3": "Z3 version 4.8.12 - 64 bit",
+    "dig": "DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu"
+  },
+  "timings_sec": {
+    "env": 0.613,
+    "python_unittest": 0.346,
+    "z3_14_proofs": 0.427,
+    "cargo_test": 1.51,
+    "cargo_clippy_deny": 0.406,
+    "cargo_build": 0.634,
+    "specs_rust_check": 0.019,
+    "rust_bench": 0.367,
+    "rust_fuzz_500m": 36.528,
+    "clang_asan_ubsan_c_abi": 0.523,
+    "c11_o3_full_dns": 0.098,
+    "diff_parity_and_triage": 0.066
+  },
+  "python_unittest": {
+    "rc": 0,
+    "stdout": "{\n  \"dns\": {\n    \"mode\": \"canonical_build\",\n    \"rfc\": \"RFC 6895 / RFC 1035 \\u00a7\\u00a72.3.4, 4.1.4\",\n    \"version\": \"0.1.0\"\n  },\n  \"eth_ipv4_udp\": {\n    \"mode\": \"strict\",\n    \"rfc\": \"RFC 791 / RFC 768 + checksum\",\n    \"version\": \"0.1.0\"\n  },\n  \"http1\": {\n    \"mode\": \"strict\",\n    \"rfc\": \"RFC 9112 \\u00a76.3 smuggling-hardened\",\n    \"version\": \"0.1.0\"\n  },\n  \"pcap\": {\n    \"mode\": \"strict\",\n    \"rfc\": \"libpcap format (pure reader)\",\n    \"version\": \"0.1.0\"\n  },\n  \"pcapng\": {\n    \"mode\": \"strict\",\n    \"rfc\": \"pcapng block format (pure reader)\",\n    \"version\": \"0.1.0\"\n  },\n  \"tls_client_hello\": {\n    \"mode\": \"strict\",\n    \"rfc\": \"RFC 8446 ClientHello framing\",\n    \"version\": \"0.1.0\"\n  }\n}\nOK: /tmp/seclang_job/repo/specs/dns.sec (3 packets, 0 structs, 1 functions)\n{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"runs\": [\n    {\n      \"results\": [\n        {\n          \"level\": \"note\",\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"/tmp/seclang_job/repo/specs/dns.sec\"\n                },\n                \"region\": {\n                  \"startColumn\": 12,\n                  \"startLine\": 80\n                }\n              }\n            }\n          ],\n          \"message\": {\n            \"text\": \"audit[exec] in `lookup`\"\n          },\n          \"ruleId\": \"seclang.audit.exec\"\n        }\n      ],\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"seclang-audit\",\n          \"version\": \"0.1.0a1\"\n        }\n      }\n    }\n  ],\n  \"version\": \"2.1.0\"\n}\n",
+    "stderr": "----------------------------------------------------------------------\nRan 1549 tests in 0.200s\n\nOK\n"
+  },
+  "z3_14_proofs": {
+    "rc": 0,
+    "stdout": "Z3 exit=0 proofs=14/14\nPASS: All 14 Z3 SMT proofs verified UNSAT.\n",
+    "stderr": ""
+  },
+  "cargo_test": {
+    "rc": 0,
+    "stdout": "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest tests::sarif_output_valid_structure ... ok\ntest tests::negative_rules_fire ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 5 tests\ntest protocols::tests::extended_protocols_valid_and_reject ... ok\ntest tests::linear_regex_and_dns_guards ... ok\ntest tests::streaming_http1_one_byte_splits ... ok\ntest tests::streaming_tls_one_byte_splits ... ok\ntest tests::zeroalloc_dns_and_cve_class_replays ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+    "stderr": "   Compiling seclang-runtime v0.2.0-alpha.1 (/tmp/seclang_job/repo/seclang-rs/seclang-runtime)\n   Compiling seclang-core v0.2.0-alpha.1 (/tmp/seclang_job/repo/seclang-rs/seclang-core)\n   Compiling seclang-cli v0.2.0-alpha.1 (/tmp/seclang_job/repo/seclang-rs/seclang-cli)\n    Finished `release` profile [optimized] target(s) in 1.44s\n     Running unittests src/main.rs (/tmp/seclang-target/release/build/seclang-cli/9438db5dacd3d4dc/out/seclang-9438db5dacd3d4dc)\n     Running unittests src/lib.rs (/tmp/seclang-target/release/build/seclang-core/e9271deff613e8b7/out/seclang_core-e9271deff613e8b7)\n     Running unittests src/lib.rs (/tmp/seclang-target/release/build/seclang-runtime/763239f79c3310e1/out/seclang_runtime-763239f79c3310e1)\n   Doc-tests seclang_core\n   Doc-tests seclang_runtime\n"
+  },
+  "cargo_clippy_deny": {
+    "rc": 0,
+    "stdout": "",
+    "stderr": "    Checking seclang-core v0.2.0-alpha.1 (/tmp/seclang_job/repo/seclang-rs/seclang-core)\n    Checking seclang-runtime v0.2.0-alpha.1 (/tmp/seclang_job/repo/seclang-rs/seclang-runtime)\n    Checking seclang-cli v0.2.0-alpha.1 (/tmp/seclang_job/repo/seclang-rs/seclang-cli)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s\n"
+  },
+  "cargo_build": {
+    "rc": 0,
+    "stdout": "",
+    "stderr": "   Compiling seclang-cli v0.2.0-alpha.1 (/tmp/seclang_job/repo/seclang-rs/seclang-cli)\n    Finished `release` profile [optimized] target(s) in 0.62s\n"
+  },
+  "specs_rust_check": {
+    "passed": 25,
+    "failed": 0,
+    "bad": []
+  },
+  "rust_bench": {
+    "iters": 500000,
+    "sink": 15500000,
+    "rust_dns_stackbm_pps": 11493124.2,
+    "rust_dns_stackbm_ns": 87.0,
+    "rust_dns_zeroalloc_iters": 5000000,
+    "rust_dns_zeroalloc_pps": 50095182.3,
+    "rust_dns_zeroalloc_ns": 19.96,
+    "rust_http1_pps": 3886402.7,
+    "rust_http1_ns": 257.3,
+    "rust_tls_sni_pps": 5313617.9,
+    "rust_tls_sni_ns": 188.2,
+    "rust_linear_regex_n500_us": 24.9,
+    "matched": false,
+    "rust_compression_bomb_rejected": true,
+    "rust_compression_bomb_us": 61.7
+  },
+  "rust_fuzz_500m": {
+    "rust_fuzz_iters": 500000000,
+    "targets": 24,
+    "elapsed_sec": 36.527,
+    "execs_per_sec": 13688467.8,
+    "accepted": 115880050,
+    "panics": 0
+  },
+  "clang_asan_ubsan_c_abi": {
+    "rustc_rc": 0,
+    "clang_rc": 1,
+    "run": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "/usr/bin/ld: cannot find /usr/lib/llvm-18/lib/clang/18/lib/linux/libclang_rt.asan_static-aarch64.a: No such file or directory\n/usr/bin/ld: cannot find /usr/lib/llvm-18/lib/clang/18/lib/linux/libclang_rt.asan-aarch64.a: No such file or directory\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    }
+  },
+  "c11_o3_full_dns": {
+    "iters": 10000000,
+    "pps": 227510977.8,
+    "ns_per_op": 4.4,
+    "sink": 250000000
+  },
+  "diff_parity_and_triage": {
+    "py_rs_exact": 10,
+    "total": 10,
+    "dnspython_diff_notes": [
+      {
+        "case": 1,
+        "seclang_ok": false,
+        "dnspython_ok": true,
+        "dnspython": "-f/etc/passwd"
+      },
+      {
+        "case": 5,
+        "seclang_ok": false,
+        "dnspython_ok": true,
+        "dnspython": "a_b.com"
+      },
+      {
+        "case": 6,
+        "seclang_ok": false,
+        "dnspython_ok": true,
+        "dnspython": ""
+      }
+    ],
+    "linux_symlink_blocked": true,
+    "triage_rc": 0,
+    "triage_out": [
+      "{\"idx\":0,\"ts\":1,\"len\":71,\"proto\":\"dns\",\"detail\":\"example.com\"}",
+      "{\"idx\":1,\"ts\":2,\"len\":73,\"proto\":\"dns\",\"detail\":\"REJECTED_HOST:label cannot start or end with '-'\"}",
+      "{\"idx\":2,\"ts\":3,\"len\":92,\"proto\":\"http1\",\"detail\":\"REJECTED_HTTP:invalid HTTP/1.1 target\"}"
+    ]
+  }
+}

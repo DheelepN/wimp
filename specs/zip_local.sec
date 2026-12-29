@@ -1,0 +1,17 @@
+// ZIP local file header (PK\x03\x04, 30 bytes + bounded filename/extra)
+
+packet ZipLocalHeader (little_endian, strict, reject_trailing = true, expand_budget = 65536) {
+    signature: le32
+    version_needed: le16
+    flags: le16
+    compression: le16
+    mod_time: le16
+    mod_date: le16
+    crc32: le32
+    compressed_size: le32
+    uncompressed_size: le32
+    filename_len: le16
+    extra_len: le16
+    filename: bytes[filename_len]
+    extra: bytes[extra_len]
+}

@@ -1,0 +1,13 @@
+// Syslog message sanitizer (RFC 5424 / Trojan Source & ANSI hardened)
+
+fn log_syslog_entry(pri: u8, raw_msg: untrusted str) {
+    let safe_msg = LogSafeText.from(raw_msg)?
+    log.info(pri)
+    log.info(safe_msg)
+}
+
+fn export_soc_alert_csv(severity: u8, raw_banner: untrusted str) {
+    let cell = CsvSafeCell.from(raw_banner)?
+    csv.write(severity)
+    csv.write(cell)
+}

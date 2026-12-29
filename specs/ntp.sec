@@ -1,0 +1,17 @@
+// NTP v4 packet header (RFC 5905, 48 bytes)
+
+packet NtpHeader (big_endian, strict, reject_trailing = true) {
+    li: u2
+    version: u3
+    mode: u3
+    stratum: u8
+    poll: u8
+    precision: i8
+    root_delay: be32
+    root_dispersion: be32
+    ref_id: bytes[4]
+    ref_ts: be64
+    orig_ts: be64
+    recv_ts: be64
+    tx_ts: be64
+}

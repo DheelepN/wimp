@@ -1,0 +1,29 @@
+{
+  "verified_at": "2026-12-29",
+  "environment": "WSL2 Ubuntu-22.04, AMD Ryzen 5 3550H (4C/8T), rustc 1.100.1, gcc 11.4.0, z3",
+  "z3_smt_proofs": { "passed": 14, "total": 14, "all_unsat": true },
+  "rust_tests": { "seclang_core": "2/2 ok", "seclang_runtime": "4/4 ok (incl. 18 extended parsers + streaming NeedMore)" },
+  "clippy_warnings": { "seclang_core": 1, "seclang_runtime": 5, "errors": 0 },
+  "native_rust_bench_500k": {
+    "rust_dns_stackbm_pps": 7642511.7,
+    "rust_dns_stackbm_ns": 130.8,
+    "rust_http1_pps": 2029488.4,
+    "rust_http1_ns": 492.7,
+    "rust_tls_sni_pps": 3774658.9,
+    "rust_tls_sni_ns": 264.9,
+    "rust_linear_regex_n500_us": 25.4,
+    "rust_compression_bomb_rejected": true,
+    "rust_compression_bomb_us": 105.6
+  },
+  "native_rust_fuzz_24targets_100m": {
+    "iterations": 100000000,
+    "targets": 24,
+    "elapsed_sec": 11.973,
+    "execs_per_sec": 8351938.5,
+    "accepted": 23173302,
+    "panics": 0
+  },
+  "python_ctypes_parity": { "matches": 10, "total": 10, "bytearray_rejected": true },
+  "c11_o3_full_validation_dns_5m": { "pps": 218240411.4, "ns_per_op": 4.58 },
+  "aws_iam_policy_valid_json": true
+}

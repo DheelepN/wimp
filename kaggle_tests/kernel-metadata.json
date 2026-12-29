@@ -1,0 +1,14 @@
+{
+  "id": "demig0d22/seclang-v0-1-extensive-tests",
+  "title": "seclang v0.1 Extensive Tests",
+  "code_file": "run_tests.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

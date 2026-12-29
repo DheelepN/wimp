@@ -1,0 +1,18 @@
+// Pure PCAP / PCAPNG packet-capture header specs (no libpcap C code)
+
+packet PcapGlobalHeader (little_endian, strict, reject_trailing = true) {
+    magic: le32
+    version_major: le16
+    version_minor: le16
+    thiszone: le32
+    sigfigs: le32
+    snaplen: le32
+    network: le32
+}
+
+packet PcapRecordHeader (little_endian, strict, reject_trailing = true) {
+    ts_sec: le32
+    ts_subsec: le32
+    incl_len: le32
+    orig_len: le32
+}

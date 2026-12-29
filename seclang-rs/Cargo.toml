@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["seclang-runtime", "seclang-core", "seclang-cli"]
+
+[workspace.package]
+version = "0.2.0-alpha.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true

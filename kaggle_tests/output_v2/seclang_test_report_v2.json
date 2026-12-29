@@ -1,0 +1,106 @@
+{
+  "env": {
+    "platform": "linux",
+    "python": "3.13.18",
+    "cpu_count": 4,
+    "gcc": "/usr/bin/gcc",
+    "dig": "/usr/bin/dig",
+    "rustc": null
+  },
+  "unittest": {
+    "run": 38,
+    "failures": 0,
+    "errors": 0,
+    "ok": true
+  },
+  "linux_symlink_tests": {
+    "legit_ok": true,
+    "blocked_file": true,
+    "blocked_dir": true
+  },
+  "c_header_check": {
+    "c11_rc": 0,
+    "c11_err": ""
+  },
+  "parser_fuzz_250k": {
+    "iterations": 250000,
+    "elapsed_sec": 9.412,
+    "throughput_per_sec": 26561.2,
+    "accepted": {
+      "dns": 163,
+      "pcap": 0,
+      "pcapng": 135,
+      "ipv4": 0,
+      "udp": 2,
+      "http1": 143,
+      "tls": 0
+    },
+    "rejected": {
+      "dns": 35552,
+      "pcap": 35715,
+      "pcapng": 35579,
+      "ipv4": 35714,
+      "udp": 35712,
+      "http1": 35571,
+      "tls": 35714
+    },
+    "crash_count": 0,
+    "sample_crashes": []
+  },
+  "compiler_fuzz_50k": {
+    "iterations": 50000,
+    "elapsed_sec": 3.967,
+    "compiled_ok": 0,
+    "rejected_cleanly": 50000,
+    "crash_count": 0,
+    "sample_crashes": []
+  },
+  "benchmarks": {
+    "dns_parse_50k_sec": 0.531,
+    "dns_parse_pps": 94147.7,
+    "linear_regex_500_redos_ms": 1.006,
+    "linear_regex_500_matched": false,
+    "real_compression_bomb_bytes_wire": 2143,
+    "real_compression_bomb_rejected": true,
+    "real_compression_bomb_reason": "message expansion budget exceeded",
+    "real_compression_bomb_ms": 2.773
+  },
+  "dig_live": {
+    "available": true,
+    "version": "DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu",
+    "plain": [
+      {
+        "name": "example.com",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      }
+    ],
+    "concat_f": [
+      {
+        "name": "line-one-private.test",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      },
+      {
+        "name": "line-two-private.test",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      }
+    ],
+    "with_q": [
+      {
+        "name": "-f/tmp/seclang_kaggle_test_v2/priv.txt",
+        "flags": "0x120",
+        "z": 0,
+        "ad": 1,
+        "cd": 0
+      }
+    ]
+  }
+}

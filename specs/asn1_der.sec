@@ -1,0 +1,9 @@
+// ASN.1 DER short-form TLV header (strict canonical encoding)
+
+packet Asn1DerTlv (big_endian, strict, reject_trailing = true, expand_budget = 65536) {
+    tag_class: u2
+    constructed: u1
+    tag_number: u5
+    long_form: u1
+    short_len: u7
+}

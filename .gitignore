@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Rust / native outputs
+seclang-rs/target/
+**/target/
+*.so
+*.dll
+*.dylib
+*.o
+*.a
+
+# Secrets & local credentials (NEVER commit)
+.env
+.env.*
+*_accessKeys.csv
+*_credentials.csv
+*.pem
+*.key
+.aws/
+
+# Local AWS run metadata & outreach lists (keep private!)
+benchmarks/aws_burst/aws_state.json
+benchmarks/aws_burst/payload.tar.gz
+outreach/wave_tracker.csv
+outreach/suppression_list.csv
+outreach/*_contacts*.csv
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

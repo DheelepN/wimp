@@ -1,0 +1,7 @@
+// BGP-4 message header (RFC 4271, 19 bytes: 16-byte marker + length + type)
+
+packet BgpHeader (big_endian, strict, reject_trailing = true) {
+    marker: bytes[16]
+    length: be16
+    msg_type: u8
+}

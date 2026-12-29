@@ -1,0 +1,9 @@
+// Modbus TCP MBAP header (OT/ICS, 7 bytes + function code)
+
+packet ModbusTcpHeader (big_endian, strict, reject_trailing = true, expand_budget = 260) {
+    transaction_id: be16
+    protocol_id: be16
+    length: be16
+    unit_id: u8
+    function_code: u8
+}

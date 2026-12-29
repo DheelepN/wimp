@@ -1,0 +1,7 @@
+// MQTT v3.1.1 / v5.0 fixed header byte (bounded remaining length)
+
+packet MqttFixedHeader (big_endian, strict, reject_trailing = true, expand_budget = 65536) {
+    packet_type: u4
+    flags: u4
+    remaining_len_byte: u8
+}

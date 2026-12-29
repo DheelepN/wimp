@@ -1,0 +1,9 @@
+// HTTP/2 binary frame header (RFC 9113 §4.1, 9 bytes)
+
+packet Http2FrameHeader (big_endian, strict, reject_trailing = true, expand_budget = 16384) {
+    length: u24
+    frame_type: u8
+    flags: u8
+    reserved: u1
+    stream_id: u31
+}

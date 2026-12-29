@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seclang-prototype"
+version = "0.1.0a1"
+description = "Provisional v0.1 compiler, audit tool, and hardened runtime for a cybersecurity programming language."
+readme = "README.md"
+license = { text = "MIT OR Apache-2.0" }
+requires-python = ">=3.11"
+authors = [{ name = "seclang contributors" }]
+dependencies = []
+
+[project.scripts]
+seclang = "seclang.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["seclang*"]
