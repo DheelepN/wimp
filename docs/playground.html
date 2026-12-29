@@ -18,6 +18,8 @@
     .pg-ok { color: #86efac; }
     .pg-note { font-size: 0.84rem; color: var(--muted); margin-top: 12px; }
     @media (max-width: 900px) { .pg-grid { grid-template-columns: 1fr; } }
+    .pg-bar.pg-select button { color: #2e1065; border-color: #c4b5fd; background: #fff; }
+    .pg-bar.pg-select button.active { background: #5b21b6; color: #fff; border-color: #5b21b6; }
   </style>
 </head>
 <body>
@@ -44,7 +46,7 @@
       <h1>WIMP Playground</h1>
       <p class="sec-lead">Try WIMP’s <code>.wimp</code> / <code>.wsec</code> boundary syntax directly in your browser across 5 real vulnerability classes. Zero backend calls, zero trackers.</p>
 
-      <div class="pg-bar" style="background: var(--band-soft); border: 1px solid var(--line); border-radius: 8px;">
+      <div class="pg-bar pg-select" style="background: var(--band-soft); border: 1px solid var(--line); border-radius: 8px;">
         <button type="button" class="active" data-demo="dig">1. dig -f Option Injection</button>
         <button type="button" data-demo="bomb">2. DNS Compression Bomb</button>
         <button type="button" data-demo="http">3. HTTP CL.TE Smuggling</button>
