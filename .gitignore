@@ -36,3 +36,5 @@ outreach/*_contacts*.csv
 Thumbs.db
 .vscode/
 .idea/
+.wrangler/
+**/.wrangler/
