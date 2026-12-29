@@ -1,20 +1,35 @@
 {
   "name": "wimp-lang",
   "displayName": "WIMP Language Support",
-  "description": "Syntax highlighting and live boundary-safety LSP diagnostics for .wimp, .wsec, and .sec files.",
-  "version": "0.2.0-alpha.1",
+  "description": "Syntax highlighting, distinct .wimp/.wsec file icons, and live boundary-safety LSP diagnostics for .wimp and .wsec files.",
+  "version": "0.2.0-alpha.2",
   "publisher": "wimp-lang",
   "license": "MIT OR Apache-2.0",
+  "icon": "icons/wimp-extension.png",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages"],
-  "activationEvents": ["onLanguage:wimp"],
+  "activationEvents": ["onLanguage:wimp", "onLanguage:wsec"],
   "main": "./extension.js",
   "contributes": {
     "languages": [
       {
         "id": "wimp",
-        "aliases": ["WIMP", "wimp"],
-        "extensions": [".wimp", ".wsec"],
+        "aliases": ["WIMP Program", "wimp"],
+        "extensions": [".wimp"],
+        "icon": {
+          "light": "./icons/wimp-light.svg",
+          "dark": "./icons/wimp-dark.svg"
+        },
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "wsec",
+        "aliases": ["WIMP Wire Spec", "wsec"],
+        "extensions": [".wsec"],
+        "icon": {
+          "light": "./icons/wsec-light.svg",
+          "dark": "./icons/wsec-dark.svg"
+        },
         "configuration": "./language-configuration.json"
       }
     ],
@@ -23,6 +38,18 @@
         "language": "wimp",
         "scopeName": "source.wimp",
         "path": "./syntaxes/wimp.tmLanguage.json"
+      },
+      {
+        "language": "wsec",
+        "scopeName": "source.wimp",
+        "path": "./syntaxes/wimp.tmLanguage.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "wimp-file-icons",
+        "label": "WIMP File Icons (.wimp / .wsec)",
+        "path": "./icons/wimp-icons.json"
       }
     ],
     "configuration": {

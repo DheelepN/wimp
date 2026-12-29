@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label=".wimp program &amp; guard file">
+  <defs>
+    <linearGradient id="wimpD" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="55%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#e9d5ff"/>
+    </linearGradient>
+  </defs>
+  <polygon fill="url(#wimpD)" points="4.0,16.9 15.3,51.8 21.3,51.8 31.1,29.1 39.9,52.0 46.1,52.0 60.0,12.0 53.6,16.1 43.1,42.8 33.9,19.7 28.8,19.7 18.7,43.0 10.8,20.8"/>
+</svg>

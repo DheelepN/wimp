@@ -1,0 +1,18 @@
+{
+  "iconDefinitions": {
+    "_wimp_light": { "iconPath": "./wimp-light.svg" },
+    "_wimp_dark": { "iconPath": "./wimp-dark.svg" },
+    "_wsec_light": { "iconPath": "./wsec-light.svg" },
+    "_wsec_dark": { "iconPath": "./wsec-dark.svg" }
+  },
+  "fileExtensions": {
+    "wimp": "_wimp_dark",
+    "wsec": "_wsec_dark"
+  },
+  "light": {
+    "fileExtensions": {
+      "wimp": "_wimp_light",
+      "wsec": "_wsec_light"
+    }
+  }
+}

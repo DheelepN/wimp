@@ -53,14 +53,14 @@ function activate(ctx) {
   send({ jsonrpc: "2.0", id: nextId++, method: "initialize", params: {} });
 
   const sync = (doc) => {
-    if (doc.languageId !== "wimp") return;
+    if (doc.languageId !== "wimp" && doc.languageId !== "wsec") return;
     send({ jsonrpc: "2.0", method: "textDocument/didOpen", params: { textDocument: { uri: doc.uri.toString(), text: doc.getText() } } });
   };
   ctx.subscriptions.push(
     diags,
     vscode.workspace.onDidOpenTextDocument(sync),
     vscode.workspace.onDidChangeTextDocument((e) => sync(e.document)),
-    vscode.languages.registerHoverProvider("wimp", {
+    vscode.languages.registerHoverProvider(["wimp", "wsec"], {
       provideHover(doc, pos) {
         return new Promise((resolve) => {
           const id = nextId++;
@@ -75,7 +75,7 @@ function activate(ctx) {
         });
       },
     }),
-    vscode.languages.registerCodeActionsProvider("wimp", {
+    vscode.languages.registerCodeActionsProvider(["wimp", "wsec"], {
       provideCodeActions(doc) {
         return new Promise((resolve) => {
           const id = nextId++;
