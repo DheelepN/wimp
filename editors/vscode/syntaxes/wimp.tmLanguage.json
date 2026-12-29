@@ -1,0 +1,13 @@
+{
+  "scopeName": "source.wimp",
+  "name": "WIMP",
+  "patterns": [
+    { "name": "comment.line.double-slash.wimp", "match": "//.*$" },
+    { "name": "comment.block.wimp", "begin": "/\\*", "end": "\\*/" },
+    { "name": "string.quoted.double.wimp", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.wimp", "match": "\\\\." }] },
+    { "name": "keyword.control.wimp", "match": "\\b(wire|packet|guard|fn|struct|let|var|repeat|match|if|else|return|end|reject|parse|verify|sink|unseal|because|reveal|unsafe|untrusted|secret)\\b" },
+    { "name": "keyword.operator.wimp", "match": "(\\||>|=|->|=>|\\?|!)+" },
+    { "name": "support.type.wimp", "match": "\\b(u1|u2|u4|u6|u8|u14|u16|u32|u64|i8|i16|i32|i64|be16|be32|le16|le32|bytes|str|Hostname|ConfinedPath|LogSafeText|CsvSafeCell|Result)\\b" },
+    { "name": "constant.numeric.wimp", "match": "\\b(0x[0-9a-fA-F]+|0b[01]+|[0-9]+)\\b" }
+  ]
+}

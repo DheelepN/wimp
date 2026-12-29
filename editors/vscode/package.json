@@ -1,0 +1,39 @@
+{
+  "name": "wimp-lang",
+  "displayName": "WIMP Language Support",
+  "description": "Syntax highlighting and live boundary-safety LSP diagnostics for .wimp, .wsec, and .sec files.",
+  "version": "0.2.0-alpha.1",
+  "publisher": "wimp-lang",
+  "license": "MIT OR Apache-2.0",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "activationEvents": ["onLanguage:wimp"],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "wimp",
+        "aliases": ["WIMP", "wimp"],
+        "extensions": [".wimp", ".wsec", ".sec"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "wimp",
+        "scopeName": "source.wimp",
+        "path": "./syntaxes/wimp.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "WIMP",
+      "properties": {
+        "wimp.serverPath": {
+          "type": "string",
+          "default": "seclang",
+          "description": "Path to the WIMP CLI binary running `lsp`."
+        }
+      }
+    }
+  }
+}

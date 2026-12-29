@@ -13,7 +13,7 @@ jobs:
   audit-specs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Build native seclang checker
         run: cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --bin seclang
       - name: Static check, capability audit & lockfile integrity
@@ -35,7 +35,7 @@ jobs:
         run: |
           seclang-rs/target/release/seclang pkg index specs /tmp/index_check.json
           diff -u docs/registry/index.json /tmp/index_check.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sarif-audit-manifests
           path: sarif_out/

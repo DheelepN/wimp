@@ -16,7 +16,7 @@ jobs:
   fuzz-and-asan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install clang, libclang-rt-dev, and Z3
         run: sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev z3
       - name: Build native Rust CLI and runtime cdylib
@@ -56,7 +56,7 @@ jobs:
         run: |
           python3 proofs/all_kernels_z3.py
           python3 -m unittest discover -s tests -p test_cve_replays.py -v
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fuzz-report
           path: fuzz_report.json

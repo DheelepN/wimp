@@ -32,7 +32,7 @@ jobs:
             lib: libseclang_runtime.dylib
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Build locked offline release binary and shared library
         run: cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --workspace
       - name: Package target bundle
@@ -44,20 +44,20 @@ jobs:
           cp dist_c/seclang_gen.h dist_bundle/
           tar -czf "wimp-${{ matrix.target }}.tar.gz" -C dist_bundle .
           sha256sum "wimp-${{ matrix.target }}.tar.gz" > "wimp-${{ matrix.target }}.tar.gz.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: bundle-${{ matrix.target }}
           path: |
             wimp-${{ matrix.target }}.tar.gz
             wimp-${{ matrix.target }}.tar.gz.sha256
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: wimp-${{ matrix.target }}.tar.gz
 
   build-wasm32:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Add wasm32-unknown-unknown target
         run: rustup target add wasm32-unknown-unknown
       - name: Build zero-dep Wasm runtime module
@@ -65,20 +65,20 @@ jobs:
           cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml -p seclang-runtime --lib --release --target wasm32-unknown-unknown
           cp seclang-rs/target/wasm32-unknown-unknown/release/seclang_runtime.wasm wimp_runtime.wasm
           sha256sum wimp_runtime.wasm > wimp_runtime.wasm.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: bundle-wasm32
           path: |
             wimp_runtime.wasm
             wimp_runtime.wasm.sha256
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: wimp_runtime.wasm
 
   reproducibility-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Verify double-build determinism (same source & locked toolchain)
         run: |
           cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --target-dir /tmp/repro_a --bin seclang

@@ -3,6 +3,8 @@
 Read-only JSON API backed by the immutable GitHub Pages registry index (`https://dheelepn.github.io/wimp/registry/index.json`).
 Zero install scripts, zero mutable uploads, zero database required.
 
+Live endpoint: `https://wimp-registry.dsgj1235.workers.dev`
+
 ## Endpoints
 - `GET /` — registry metadata and package count
 - `GET /packages?q=<term>` — list or search declarative `.sec` packages

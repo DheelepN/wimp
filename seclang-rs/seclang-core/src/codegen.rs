@@ -1,18 +1,139 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Zero-dependency native code generator for WIMP (`seclang-core::codegen`).
 //!
-//! Emits readable standalone artifacts owned by the user:
-//! - Rust crate (`Cargo.toml` + `src/lib.rs` with panic-safe `extern "C"` ABI)
-//! - Strict C11 / C++17 header (`seclang_gen.h`, `-Wall -Wextra -Werror` clean)
-//! - Immutable-bytes Python ctypes wrapper (`seclang_gen.py`)
+//! Emits field-by-field typed Rust parsers directly from `wire`/`packet` declarations
+//! alongside `Secret<T>`, `Hostname`, `dns_parse_name`, and panic-safe `extern "C"` ABI.
 
-use crate::CheckResult;
+use crate::{tokenize, CheckResult, TokKind};
+
+#[derive(Debug, Clone)]
+struct FieldSpec {
+    name: String,
+    ty: String,
+}
+
+#[derive(Debug, Clone)]
+struct LayoutSpec {
+    name: String,
+    little_endian: bool,
+    fields: Vec<FieldSpec>,
+}
+
+fn extract_layouts(src: &str, file: &str) -> Vec<LayoutSpec> {
+    let Ok(toks) = tokenize(src, file) else { return Vec::new() };
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while i < toks.len() {
+        if toks[i].kind == TokKind::Ident && matches!(toks[i].value.as_str(), "packet" | "wire") && i + 1 < toks.len() {
+            let name = toks[i + 1].value.clone();
+            let mut j = i + 2;
+            let mut little_endian = false;
+            if j < toks.len() && matches!(toks[j].value.as_str(), "(" | "[") {
+                let close = if toks[j].value == "(" { ")" } else { "]" };
+                while j < toks.len() && toks[j].value != close {
+                    if matches!(toks[j].value.as_str(), "little_endian" | "le") {
+                        little_endian = true;
+                    }
+                    j += 1;
+                }
+                j += 1;
+            }
+            let mut fields = Vec::new();
+            if j < toks.len() && toks[j].value == "{" {
+                let mut depth = 0usize;
+                while j < toks.len() {
+                    if toks[j].value == "{" {
+                        depth += 1;
+                    } else if toks[j].value == "}" {
+                        depth = depth.saturating_sub(1);
+                        if depth == 0 {
+                            j += 1;
+                            break;
+                        }
+                    } else if depth == 1
+                        && toks[j].kind == TokKind::Ident
+                        && toks.get(j + 1).map(|t| t.value.as_str()) == Some(":")
+                    {
+                        let fname = toks[j].value.clone();
+                        let fty = toks.get(j + 2).map(|t| t.value.clone()).unwrap_or_default();
+                        if matches!(fty.as_str(), "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64" | "be16" | "be32" | "le16" | "le32") {
+                            fields.push(FieldSpec { name: fname, ty: fty });
+                        }
+                    }
+                    j += 1;
+                }
+            }
+            out.push(LayoutSpec { name, little_endian, fields });
+            i = j;
+            continue;
+        }
+        i += 1;
+    }
+    out
+}
+
+fn emit_layout_structs(src: &str, file: &str) -> String {
+    let layouts = extract_layouts(src, file);
+    let mut out = String::new();
+    for l in &layouts {
+        if l.fields.is_empty() {
+            continue;
+        }
+        out.push_str(&format!("#[derive(Debug, Clone, PartialEq, Eq)]\npub struct {} {{\n", l.name));
+        for f in &l.fields {
+            let rust_ty = match f.ty.as_str() {
+                "be16" | "le16" => "u16",
+                "be32" | "le32" => "u32",
+                other => other,
+            };
+            out.push_str(&format!("    pub {}: {rust_ty},\n", f.name));
+        }
+        out.push_str("}\n\n");
+        out.push_str(&format!(
+            "impl {} {{\n    pub fn parse(data: &[u8]) -> Result<(Self, usize), &'static str> {{\n        let mut off: usize = 0;\n",
+            l.name
+        ));
+        for f in &l.fields {
+            let (rust_ty, width, is_le) = match f.ty.as_str() {
+                "u8" => ("u8", 1usize, l.little_endian),
+                "i8" => ("i8", 1usize, l.little_endian),
+                "u16" => ("u16", 2usize, l.little_endian),
+                "i16" => ("i16", 2usize, l.little_endian),
+                "be16" => ("u16", 2usize, false),
+                "le16" => ("u16", 2usize, true),
+                "u32" => ("u32", 4usize, l.little_endian),
+                "i32" => ("i32", 4usize, l.little_endian),
+                "be32" => ("u32", 4usize, false),
+                "le32" => ("u32", 4usize, true),
+                "u64" => ("u64", 8usize, l.little_endian),
+                "i64" => ("i64", 8usize, l.little_endian),
+                _ => continue,
+            };
+            let end_expr = format!("let end = off.checked_add({width}).ok_or(\"length overflow\")?; if end > data.len() {{ return Err(\"truncated {}\"); }}", f.name);
+            let read_expr = if width == 1 {
+                format!("data[off] as {rust_ty}")
+            } else {
+                let fn_nm = if is_le { "from_le_bytes" } else { "from_be_bytes" };
+                let arr: Vec<String> = (0..width).map(|k| format!("data[off + {k}]")).collect();
+                format!("{rust_ty}::{fn_nm}([{}])", arr.join(", "))
+            };
+            out.push_str(&format!("        {end_expr}\n        let {} = {read_expr};\n        off = end;\n", f.name));
+        }
+        let field_names: Vec<&str> = l.fields.iter().map(|f| f.name.as_str()).collect();
+        out.push_str(&format!("        Ok((Self {{ {} }}, off))\n    }}\n}}\n\n", field_names.join(", ")));
+    }
+    out
+}
 
 fn count_audit(res: &CheckResult, kind: &str) -> usize {
     res.audit.iter().filter(|e| e.kind == kind).count()
 }
 
 pub fn emit_rust_crate(res: &CheckResult, module_name: &str) -> (String, String) {
+    emit_rust_crate_from_source(res, module_name, "")
+}
+
+pub fn emit_rust_crate_from_source(res: &CheckResult, module_name: &str, src: &str) -> (String, String) {
     let safe_name: String = module_name
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '_' { c.to_ascii_lowercase() } else { '_' })
@@ -23,6 +144,7 @@ pub fn emit_rust_crate(res: &CheckResult, module_name: &str) -> (String, String)
 
     let packets = res.packets.join(", ");
     let funcs = res.functions.join(", ");
+    let generated_layouts = emit_layout_structs(src, module_name);
     let lib = format!(
         r#"// SPDX-License-Identifier: MIT OR Apache-2.0
 // Generated natively by WIMP (seclang-rs v0.2.0-alpha.1).
@@ -35,7 +157,7 @@ use std::ffi::c_void;
 use std::panic::catch_unwind;
 use std::slice;
 
-/// Non-leaking secret wrapper (no Display/Debug leak by default).
+{generated_layouts}/// Non-leaking secret wrapper (no Display/Debug leak by default).
 pub struct Secret<T>(T);
 
 impl<T> Secret<T> {{
@@ -137,6 +259,9 @@ pub fn dns_parse_name(msg: &[u8], start: usize, expand_budget: usize) -> Result<
 
 /// Panic-safe C ABI validator returning a Rust-allocated UTF-8 hostname in `out`.
 /// Caller MUST release `out` with `seclang_free_buf`.
+///
+/// # Safety
+/// `ptr` must be valid for `len` bytes and `out` writable or null.
 #[no_mangle]
 pub unsafe extern "C" fn seclang_dns_validate_query(
     ptr: *const u8,
@@ -161,6 +286,8 @@ pub unsafe extern "C" fn seclang_dns_validate_query(
     }}
 }}
 
+/// # Safety
+/// `buf` must originate from this library and be freed at most once.
 #[no_mangle]
 pub unsafe extern "C" fn seclang_free_buf(buf: SecBuf) {{
     if !buf.ptr.is_null() && buf.cap > 0 {{
@@ -200,8 +327,6 @@ typedef struct SecBuf {{
     size_t cap;
 }} SecBuf;
 
-/* Returns 0 valid, -1 null arg, -2 rejected malformed/hostile input, -99 trapped panic.
- * Always release successful output with seclang_free_buf(), never free(). */
 int32_t seclang_dns_validate_query(
     const uint8_t *ptr,
     size_t len,
@@ -282,17 +407,17 @@ mod tests {
     use crate::check_source;
 
     #[test]
-    fn emits_rust_c_python_cleanly() {
-        let res = check_source("packet P (big_endian) { a: u16 }\nfn f() { let x = 1 }", "demo.sec");
+    fn emits_field_by_field_rust_struct_and_parser() {
+        let src = "wire DnsHdr [be, cap 4096, strict] {\n  id: u16\n  flags: u16\n  tag: u8\n}\nguard f() { let x = 1 }";
+        let res = check_source(src, "hdr.wsec");
         assert!(res.is_ok());
-        let (cargo, lib) = emit_rust_crate(&res, "demo-spec");
-        assert!(cargo.contains("wimp_gen_demo_spec"));
-        assert!(lib.contains("seclang_dns_validate_query"));
-        assert!(lib.contains("seclang_free_buf"));
-        let hdr = emit_c_header(&res, "demo");
-        assert!(hdr.contains("#ifndef WIMP_GEN_H"));
-        assert!(hdr.contains("extern \"C\""));
-        let py = emit_python_wrapper(&res, "demo");
-        assert!(py.contains("type(raw) is not bytes"));
+        let (cargo, lib) = emit_rust_crate_from_source(&res, "hdr-spec", src);
+        assert!(cargo.contains("wimp_gen_hdr_spec"));
+        assert!(lib.contains("pub struct DnsHdr"));
+        assert!(lib.contains("pub id: u16"));
+        assert!(lib.contains("u16::from_be_bytes"));
+        assert!(lib.contains("checked_add(2)"));
+        assert!(emit_c_header(&res, "hdr").contains("#ifndef WIMP_GEN_H"));
+        assert!(emit_python_wrapper(&res, "hdr").contains("type(raw) is not bytes"));
     }
 }

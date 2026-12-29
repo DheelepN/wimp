@@ -4,7 +4,7 @@ use std::fs;
 use std::process;
 use std::time::Instant;
 
-use seclang_core::codegen::{emit_c_header, emit_python_wrapper, emit_rust_crate};
+use seclang_core::codegen::{emit_c_header, emit_python_wrapper, emit_rust_crate_from_source};
 use seclang_core::check_source;
 use seclang_runtime::parser_api::{decode_hex, parse_to_json, SUPPORTED_PROTOCOLS};
 
@@ -324,7 +324,7 @@ fn run_build(args: &[String]) -> i32 {
     let _ = fs::write(base.join("audit.sarif"), res.to_sarif());
     match target {
         "rust" => {
-            let (cargo, lib) = emit_rust_crate(&res, stem);
+            let (cargo, lib) = emit_rust_crate_from_source(&res, stem, &src);
             let _ = fs::create_dir_all(base.join("src"));
             if fs::write(base.join("Cargo.toml"), cargo).is_err() || fs::write(base.join("src/lib.rs"), lib).is_err() {
                 eprintln!("failed writing generated Rust crate");
@@ -412,10 +412,46 @@ fn run_doc(file: &str) -> i32 {
     if res.is_ok() { 0 } else { 1 }
 }
 
+fn run_compiler_fuzz(iters: usize) -> i32 {
+    let mut rng = Rng(0x5749_4D50_C0DE_CAFE);
+    let toks = [
+        "wire ", "packet ", "guard ", "fn ", "struct ", "let ", "secret ", "untrusted ",
+        "?bytes ", "!bytes ", "|> ", "parse ", "verify ", "Hostname ", "LogSafeText ",
+        "unseal ", "because ", "sink ", "exec ", "log ", "print ", "repeat ", "unsafe ",
+        "ffi.c(1) ", "trust(x) ", "be16 ", "le16 ", "[be, cap 4096] ", "{ ", "} ", "( ", ") ",
+        "\"/bin/sh\" ", "\"ok\" ", "\"\" ", ": ", "= ", "+ ", "/ ", "== ", "@derive(Debug) ",
+        "a ", "b ", "k ", "123 ", "\n", "/* x ", "*/ ",
+    ];
+    let t0 = Instant::now();
+    let mut ok = 0usize;
+    let mut rejected = 0usize;
+    for _ in 0..iters {
+        let count = 1 + rng.usize(18);
+        let mut s = String::with_capacity(count * 8);
+        for _ in 0..count {
+            s.push_str(toks[rng.usize(toks.len())]);
+        }
+        let res = std::panic::catch_unwind(|| check_source(&s, "fuzz.wimp"));
+        match res {
+            Ok(r) => if r.is_ok() { ok += 1; } else { rejected += 1; }
+            Err(_) => {
+                eprintln!("PANIC on compiler fuzz input: {s:?}");
+                return 1;
+            }
+        }
+    }
+    let dt = t0.elapsed().as_secs_f64();
+    println!(
+        "{{\"compiler_fuzz_iters\":{iters},\"elapsed_sec\":{dt:.3},\"execs_per_sec\":{:.1},\"accepted\":{ok},\"rejected\":{rejected},\"panics\":0}}",
+        iters as f64 / dt.max(1e-9)
+    );
+    0
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: seclang <check|audit|build|parse|fmt|doc|new|triage|bench|fuzz|lsp|pkg> ...");
+        eprintln!("usage: seclang <check|audit|build|parse|fmt|doc|new|triage|bench|fuzz|fuzz-compiler|lsp|pkg> ...");
         process::exit(2);
     }
     match args[1].as_str() {
@@ -466,6 +502,10 @@ fn main() {
         "fuzz" => {
             let iters: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(1_000_000);
             run_fuzz(iters);
+        }
+        "fuzz-compiler" => {
+            let iters: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(1_000_000);
+            process::exit(run_compiler_fuzz(iters));
         }
         "lsp" => process::exit(lsp::run_lsp()),
         "pkg" => process::exit(pkg::run_pkg(&args[2..])),
