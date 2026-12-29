@@ -26,8 +26,10 @@ jobs:
       - name: Build and run external Rust competitor benchmark (hickory-proto, httparse, nom, deku)
         run: |
           cargo run --manifest-path bench-ext/Cargo.toml --release | tee bench_ext_report.json
-      - name: Verify Wireshark Lua bridge under real tshark
-        run: python3 scripts/test_tshark_lua_bridge.py
+      - name: Verify Wireshark Lua bridge & 1,000-packet tshark/dnspython differential corpus
+        run: |
+          python3 scripts/test_tshark_lua_bridge.py
+          python3 scripts/diff_tshark_1000.py
       - name: Differential DNS parity check vs dnspython
         run: |
           python3 - <<'EOF'

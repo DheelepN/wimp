@@ -350,6 +350,7 @@ h2 {
   display: inline-block; font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
   padding: 2px 8px; border-radius: 999px; white-space: nowrap;
 }
+.tag-done { background: #dcfce7; color: #166534; }
 .tag-prog { background: #fff3d1; color: #7c5200; }
 .tag-todo { background: #ebeff4; color: #4b5563; }
 
