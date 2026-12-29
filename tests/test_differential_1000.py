@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from seclang.runtime import (
+from wimp.runtime import (
     DnsMessage,
     Hostname,
     Http1Request,

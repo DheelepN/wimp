@@ -9,49 +9,67 @@ on:
         default: "25000000"
         required: false
 
-permissions:
-  contents: read
+permissions: read-all
 
 jobs:
-  fuzz-and-asan:
+  fuzz-and-sanitizers:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Install clang, libclang-rt-dev, and Z3
         run: sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev z3
       - name: Build native Rust CLI and runtime cdylib
-        run: cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --workspace
-      - name: Run 24-target native fuzz campaign
+        run: cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
+      - name: Run 24-target native fuzz campaign + compiler fuzz
         run: |
           ITERS="${{ github.event.inputs.iterations || '25000000' }}"
-          seclang-rs/target/release/seclang fuzz "$ITERS" | tee fuzz_report.json
-      - name: Run ASan + UBSan check against C ABI
+          wimp-rs/target/release/wimp fuzz "$ITERS" | tee fuzz_report.json
+          wimp-rs/target/release/wimp fuzz-compiler 1000000 | tee -a fuzz_report.json
+      - name: Run ASan + UBSan + TSan checks against C ABI
         run: |
-          cat <<'EOF' > /tmp/asan_chk.c
+          cat <<'EOF' > /tmp/san_chk.c
           #include <assert.h>
           #include <stdint.h>
           #include <stddef.h>
+          #include <pthread.h>
           typedef struct SecBuf { uint8_t *ptr; size_t len; size_t cap; } SecBuf;
-          int32_t seclang_dns_validate_query(const uint8_t *ptr, size_t len, size_t budget, SecBuf *out);
+          int32_t wimp_dns_validate_query(const uint8_t *ptr, size_t len, size_t budget, SecBuf *out);
           int32_t wimp_parse_json(const uint8_t *pp, size_t pl, const uint8_t *dp, size_t dl, SecBuf *out);
-          void seclang_free_buf(SecBuf buf);
-          int main(void) {
+          void wimp_free_buf(SecBuf buf);
+          static void *worker(void *arg) {
+            (void)arg;
             const uint8_t pkt[] = {0x57,0x49,0x01,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x04,'w','i','m','p',0x04,'t','e','s','t',0x00,0x00,0x01,0x00,0x01};
-            SecBuf out = {0,0,0};
-            assert(seclang_dns_validate_query(pkt, sizeof(pkt), 4096, &out) == 0);
-            seclang_free_buf(out);
             const uint8_t proto[] = "dns";
-            SecBuf jout = {0,0,0};
-            assert(wimp_parse_json(proto, 3, pkt, sizeof(pkt), &jout) == 0);
-            seclang_free_buf(jout);
+            for (int i = 0; i < 200; i++) {
+              SecBuf out = {0,0,0};
+              assert(wimp_dns_validate_query(pkt, sizeof(pkt), 4096, &out) == 0);
+              wimp_free_buf(out);
+              SecBuf jout = {0,0,0};
+              assert(wimp_parse_json(proto, 3, pkt, sizeof(pkt), &jout) == 0);
+              wimp_free_buf(jout);
+            }
+            return NULL;
+          }
+          int main(void) {
             const uint8_t loop[] = {0x57,0x49,0x01,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0xC0,0x0C,0x00,0x01,0x00,0x01};
-            assert(seclang_dns_validate_query(loop, sizeof(loop), 4096, &out) == -2);
+            SecBuf out = {0,0,0};
+            assert(wimp_dns_validate_query(loop, sizeof(loop), 4096, &out) == -2);
+            pthread_t t[4];
+            for (int i = 0; i < 4; i++) assert(pthread_create(&t[i], NULL, worker, NULL) == 0);
+            for (int i = 0; i < 4; i++) assert(pthread_join(t[i], NULL) == 0);
             return 0;
           }
           EOF
-          clang -fsanitize=address,undefined -fno-omit-frame-pointer -O1 /tmp/asan_chk.c \
-            -Lseclang-rs/target/release -lseclang_runtime -Wl,-rpath,seclang-rs/target/release -o /tmp/asan_chk
+          clang -fsanitize=address,undefined -fno-omit-frame-pointer -O1 /tmp/san_chk.c \
+            -Lwimp-rs/target/release -lwimp_runtime -lpthread -Wl,-rpath,wimp-rs/target/release -o /tmp/asan_chk
           /tmp/asan_chk
+          clang -fsanitize=thread -fno-omit-frame-pointer -O1 /tmp/san_chk.c \
+            -Lwimp-rs/target/release -lwimp_runtime -lpthread -Wl,-rpath,wimp-rs/target/release -o /tmp/tsan_chk
+          /tmp/tsan_chk
       - name: Run 14 Z3 SMT proofs and 18 CVE-class replays
         run: |
           python3 proofs/all_kernels_z3.py

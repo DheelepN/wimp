@@ -7,9 +7,9 @@ import time
 import unittest
 from pathlib import Path
 
-from seclang.diagnostics import CompileError
-from seclang.parser import parse
-from seclang.runtime import (
+from wimp.diagnostics import CompileError
+from wimp.parser import parse
+from wimp.runtime import (
     ConfinedPath,
     CsvSafeCell,
     DnsMessage,
@@ -31,7 +31,7 @@ from seclang.runtime import (
     tls_extract_sni,
     udp_checksum_ipv4,
 )
-from seclang.typecheck import check_source
+from wimp.typecheck import check_source
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -71,7 +71,7 @@ def _sni_ext(host: bytes, *, dup: bool = False) -> bytes:
 
 class TestExpandedEdgeCases(unittest.TestCase):
     def test_all_core_sec_specs_check_clean(self):
-        spec_files = sorted((ROOT / "specs").glob("*.sec"))
+        spec_files = sorted((ROOT / "specs").glob("*.wsec"))
         self.assertGreaterEqual(len(spec_files), 6)
         for sf in spec_files:
             res = check_source(sf.read_text(encoding="utf-8"), str(sf))
@@ -244,7 +244,7 @@ class TestExpandedEdgeCases(unittest.TestCase):
                               ('fn f() { let s = "hi\n" }', "SEC903"), ("fn f() { let x = 0x }", "SEC904"),
                               ("fn f() { let x = $ }", "SEC905")]:
             with self.assertRaises(CompileError) as ctx:
-                parse(bad_src, "bad.sec")
+                parse(bad_src, "bad.wsec")
             self.assertEqual(ctx.exception.diagnostics[0].code, code)
 
     def test_pcap_nanosecond_and_version_edge_cases(self):

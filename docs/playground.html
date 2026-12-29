@@ -93,7 +93,9 @@
       </a>
       <nav class="nav-links">
         <a href="index.html">Home</a>
+        <a href="install.html">Install</a>
         <a href="reference.html">Reference</a>
+        <a href="non-goals.html">Non-Goals</a>
         <a href="registry/index.json">Registry JSON</a>
         <a href="https://github.com/DheelepN/wimp">GitHub</a>
       </nav>
@@ -104,12 +106,12 @@
   <main class="band">
     <div class="wrap">
       <h1>WIMP Playground</h1>
-      <p class="sec-lead">Runs the real zero-dependency Rust compiler (<code>seclang-core</code>), code generator, 26-protocol wire parser, Thompson NFA regex engine, and a 16-case live self-test suite compiled to WebAssembly (<code>wasm/wimp_playground.wasm</code>) — directly in your browser. Zero backend calls, zero JavaScript mock fallback.</p>
+      <p class="sec-lead">Runs the real zero-dependency Rust compiler (<code>wimp-core</code>), code generator, 26-protocol wire parser, Thompson NFA regex engine, and a 16-case live self-test suite compiled to WebAssembly (<code>wasm/wimp_playground.wasm</code>) — directly in your browser. Zero backend calls, zero JavaScript mock fallback.</p>
 
       <div id="wasm-status" class="pg-status" role="status">Loading real Rust WebAssembly compiler (<code>wasm/wimp_playground.wasm</code>)...</div>
 
       <div class="pg-tabs" role="tablist" aria-label="Playground tools">
-        <button type="button" class="pg-tab active" role="tab" aria-selected="true" data-mode="compiler">Compiler (.wimp / .wsec / .sec)</button>
+        <button type="button" class="pg-tab active" role="tab" aria-selected="true" data-mode="compiler">Compiler (.wimp / .wsec)</button>
         <button type="button" class="pg-tab" role="tab" aria-selected="false" data-mode="parser">Wire Parser (26 protocols)</button>
         <button type="button" class="pg-tab" role="tab" aria-selected="false" data-mode="selftest">Real Test Suite &amp; ReDoS</button>
       </div>
@@ -173,7 +175,7 @@
               <textarea id="parse-hex" class="pg-area pg-hex" spellcheck="false" aria-label="Hex payload"></textarea>
             </div>
             <div class="pg-box">
-              <div class="pg-bar"><span class="pg-label">Parser Output (seclang_runtime::parser_api)</span></div>
+              <div class="pg-bar"><span class="pg-label">Parser Output (wimp_runtime::parser_api)</span></div>
               <pre id="parse-out" class="pg-out pg-hex-out">Waiting for WebAssembly module...</pre>
             </div>
           </div>
@@ -203,7 +205,7 @@
 
         <div class="pg-card">
           <h2 style="font-size:1.35rem;margin:0 0 6px">Live Thompson NFA <code>LinearRegex</code> Tester</h2>
-          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--muted)">Runs <code>seclang_runtime::LinearRegex::compile(pattern).fullmatch(text)</code> inside Wasm in guaranteed O(|P|·|T|) time with zero backtracking.</p>
+          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--muted)">Runs <code>wimp_runtime::LinearRegex::compile(pattern).fullmatch(text)</code> inside Wasm in guaranteed O(|P|·|T|) time with zero backtracking.</p>
           <div class="pg-field-row">
             <label for="rx-pat"><strong>Pattern:</strong></label>
             <input id="rx-pat" class="pg-input" type="text" value="(a+)+" style="width:180px" />
@@ -225,7 +227,7 @@
       </section>
 
       <p class="pg-note">
-        <strong>Runtime transparency:</strong> This page compiles and executes the actual <code>seclang-wasm</code> Rust crate (wrapping <code>seclang-core</code> and <code>seclang-runtime</code>, compiled with <code>--target wasm32-unknown-unknown --release</code> and <code>overflow-checks = true</code>). No JavaScript substitute exists: if the <code>.wasm</code> binary cannot load, execution stops with an explicit error. Full native CLI: <code>seclang check</code>, <code>seclang build</code>, <code>seclang parse</code>, <code>seclang pkg</code>.
+        <strong>Runtime transparency:</strong> This page compiles and executes the actual <code>wimp-wasm</code> Rust crate (wrapping <code>wimp-core</code> and <code>wimp-runtime</code>, compiled with <code>--target wasm32-unknown-unknown --release</code> and <code>overflow-checks = true</code>). No JavaScript substitute exists: if the <code>.wasm</code> binary cannot load, execution stops with an explicit error. Full native CLI: <code>wimp check</code>, <code>wimp build</code>, <code>wimp parse</code>, <code>wimp pkg</code>.
       </p>
     </div>
   </main>
@@ -473,7 +475,7 @@ wire UnboundedMsg [be] {
       const res = readLastJson();
       const ms = performance.now() - t0;
       const allPass = res.passed === res.total;
-      stSummaryEl.textContent = `${res.passed} / ${res.total} PASSED in ${ms.toFixed(2)} ms inside Wasm (seclang-wasm v${res.version})`;
+      stSummaryEl.textContent = `${res.passed} / ${res.total} PASSED in ${ms.toFixed(2)} ms inside Wasm (wimp-wasm v${res.version})`;
       stSummaryEl.style.color = allPass ? '#166534' : '#991b1b';
       stSummaryEl.style.fontWeight = '700';
 
@@ -633,7 +635,7 @@ wire UnboundedMsg [be] {
         protoEl.disabled = false;
 
         statusEl.className = 'pg-status ok';
-        statusEl.textContent = `Ready — real seclang-wasm v${protoInfo.version} (${(bytes.byteLength / 1024).toFixed(1)} KB, loaded in ${loadMs.toFixed(0)} ms, ${protoInfo.count} parsers, zero backend).`;
+        statusEl.textContent = `Ready — real wimp-wasm v${protoInfo.version} (${(bytes.byteLength / 1024).toFixed(1)} KB, loaded in ${loadMs.toFixed(0)} ms, ${protoInfo.count} parsers, zero backend).`;
 
         runCompile();
         runParse();

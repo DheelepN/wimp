@@ -17,7 +17,7 @@ import re
 import struct
 import unittest
 
-from seclang.runtime import (
+from wimp.runtime import (
     ConfinedPath,
     CsvSafeCell,
     DnsMessage,
@@ -38,7 +38,7 @@ from seclang.runtime import (
     parse_pcapng,
     tls_extract_sni,
 )
-from seclang.typecheck import check_source
+from wimp.typecheck import check_source
 
 
 def _enc(s: bytes) -> bytes:

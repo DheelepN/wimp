@@ -3,9 +3,7 @@ on:
   push:
   pull_request:
 
-permissions:
-  contents: read
-  security-events: write
+permissions: read-all
 
 jobs:
   test:
@@ -14,60 +12,74 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Run full test suite (compiler, RFC edge cases, fuzz)
-        run: python -m unittest discover -s tests -v
-      - name: Check all core .sec specs
+      - name: Run full test suite (compiler, RFC edge cases, CVE replays, diff corpus)
+        run: python -m unittest discover -s tests -q
+      - name: Check core .wimp and .wsec specs
         run: |
-          python -m seclang.cli check specs/dns.sec
-          python -m seclang.cli check specs/http1.sec
-          python -m seclang.cli check specs/tls_client_hello.sec
-          python -m seclang.cli check specs/pcap.sec
-          python -m seclang.cli check specs/eth_ipv4_udp_tcp.sec
-          python -m seclang.cli check specs/demo.sec
+          python -m wimp.cli check specs/dns.wimp
+          python -m wimp.cli check specs/http1.wimp
+          python -m wimp.cli check specs/tls_client_hello.wimp
+          python -m wimp.cli check specs/pcap.wsec
+          python -m wimp.cli check specs/eth_ipv4_udp_tcp.wsec
+          python -m wimp.cli check specs/demo.wimp
       - name: Build Rust/C/Python outputs and check audit SARIF
         run: |
-          python -m seclang.cli build specs/dns.sec --target rust -o dist_rust
-          python -m seclang.cli build specs/dns.sec --target c-header -o dist_c
-          python -m seclang.cli audit specs/dns.sec --format sarif > audit.sarif
+          python -m wimp.cli build specs/dns.wimp --target rust -o dist_rust
+          python -m wimp.cli build specs/dns.wimp --target c-header -o dist_c
+          python -m wimp.cli audit specs/dns.wimp --format sarif > audit.sarif
 
   c-and-rust-abi:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.13"
       - name: Generate Rust crate and C header
         run: |
-          python -m seclang.cli build specs/dns.sec --target rust -o dist_rust
-          python -m seclang.cli build specs/dns.sec --target c-header -o dist_c
+          python -m wimp.cli build specs/dns.wimp --target rust -o dist_rust
+          python -m wimp.cli build specs/dns.wimp --target c-header -o dist_c
       - name: Compile generated Rust cdylib and C11/C++17 header checks
         run: |
-          rustc --edition=2021 --crate-type=cdylib -O dist_rust/src/lib.rs -o dist_rust/libseclang_gen.so
-          echo '#include "dist_c/seclang_gen.h"' > chk.c
+          rustc --edition=2021 --crate-type=cdylib -O dist_rust/src/lib.rs -o dist_rust/libwimp_gen.so
+          echo '#include "dist_c/wimp_gen.h"' > chk.c
           echo 'int main(void){SecBuf b={0,0,0}; (void)b; return 0;}' >> chk.c
           gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only -I. chk.c
           g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only -I. chk.c
 
   rust-workspace:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Install Rust clippy and sanitizer runtime
+        with:
+          persist-credentials: false
+      - name: Install Rust clippy, sanitizer runtime, Z3, and Lua/tshark bridge tools
         run: |
           rustup component add clippy
-          sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev z3
-      - name: Test, lint, and build seclang-rs (offline locked)
+          sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev z3 lua5.3
+      - name: Test, lint, and build wimp-rs (offline locked)
         run: |
-          cargo clippy --locked --offline --manifest-path seclang-rs/Cargo.toml --all-targets -- -D warnings
-          cargo test --locked --offline --manifest-path seclang-rs/Cargo.toml --release
-          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --workspace
-      - name: Verify Z3 proofs and all 25 .sec specs
+          cargo clippy --locked --offline --manifest-path wimp-rs/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
+          cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
+      - name: Verify Z3 proofs, all 27 specs, Lua syntax, and competitor bench smoke
         run: |
           python3 proofs/all_kernels_z3.py
-          for f in specs/*.sec; do seclang-rs/target/release/seclang check "$f"; done
+          for f in specs/*.wsec specs/*.wimp; do wimp-rs/target/release/wimp check "$f"; done
+          luac5.3 -p bridges/wireshark_wimp.lua
+          python3 scripts/run_competitor_bench.py --iters 100000 --json /tmp/bench_ci.json

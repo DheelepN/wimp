@@ -4,10 +4,7 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  id-token: write
-  attestations: write
+permissions: read-all
 
 jobs:
   build-targets:
@@ -17,31 +14,37 @@ jobs:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             ext: ""
-            lib: libseclang_runtime.so
+            lib: libwimp_runtime.so
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             ext: ""
-            lib: libseclang_runtime.so
+            lib: libwimp_runtime.so
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             ext: ".exe"
-            lib: seclang_runtime.dll
+            lib: wimp_runtime.dll
           - os: macos-latest
             target: aarch64-apple-darwin
             ext: ""
-            lib: libseclang_runtime.dylib
+            lib: libwimp_runtime.dylib
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Build locked offline release binary and shared library
-        run: cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --workspace
+        run: cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
       - name: Package target bundle
         shell: bash
         run: |
           mkdir -p dist_bundle
-          cp "seclang-rs/target/release/seclang${{ matrix.ext }}" dist_bundle/
-          cp "seclang-rs/target/release/${{ matrix.lib }}" dist_bundle/
-          cp dist_c/seclang_gen.h dist_bundle/
+          cp "wimp-rs/target/release/wimp${{ matrix.ext }}" dist_bundle/
+          cp "wimp-rs/target/release/${{ matrix.lib }}" dist_bundle/
+          cp dist_c/wimp_gen.h dist_bundle/
           tar -czf "wimp-${{ matrix.target }}.tar.gz" -C dist_bundle .
           sha256sum "wimp-${{ matrix.target }}.tar.gz" > "wimp-${{ matrix.target }}.tar.gz.sha256"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -56,16 +59,22 @@ jobs:
 
   build-wasm32:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Add wasm32-unknown-unknown target
         run: rustup target add wasm32-unknown-unknown
       - name: Build zero-dep Wasm runtime & playground modules
         run: |
-          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml -p seclang-runtime --lib --release --target wasm32-unknown-unknown
-          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml -p seclang-wasm --lib --release --target wasm32-unknown-unknown
-          cp seclang-rs/target/wasm32-unknown-unknown/release/seclang_runtime.wasm wimp_runtime.wasm
-          cp seclang-rs/target/wasm32-unknown-unknown/release/seclang_wasm.wasm wimp_playground.wasm
+          cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml -p wimp-runtime --lib --release --target wasm32-unknown-unknown
+          cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml -p wimp-wasm --lib --release --target wasm32-unknown-unknown
+          cp wimp-rs/target/wasm32-unknown-unknown/release/wimp_runtime.wasm wimp_runtime.wasm
+          cp wimp-rs/target/wasm32-unknown-unknown/release/wimp_wasm.wasm wimp_playground.wasm
           sha256sum wimp_runtime.wasm > wimp_runtime.wasm.sha256
           sha256sum wimp_playground.wasm > wimp_playground.wasm.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -80,16 +89,43 @@ jobs:
         with:
           subject-path: wimp_runtime.wasm
 
-  reproducibility-check:
+  build-python-wheel:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - name: Build native libwimp_runtime.so and Python wheel
+        run: |
+          cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml -p wimp-runtime --lib --release
+          python3 scripts/build_wheel.py --lib wimp-rs/target/release/libwimp_runtime.so --out dist_wheel
+          sha256sum dist_wheel/*.whl > dist_wheel/wheel.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: bundle-python-wheel
+          path: dist_wheel/*
+
+  reproducibility-check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Verify double-build determinism (same source & locked toolchain)
         run: |
-          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --target-dir /tmp/repro_a --bin seclang
-          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --target-dir /tmp/repro_b --bin seclang
-          H1=$(sha256sum /tmp/repro_a/release/seclang | awk '{print $1}')
-          H2=$(sha256sum /tmp/repro_b/release/seclang | awk '{print $1}')
+          cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --target-dir /tmp/repro_a --bin wimp
+          cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --target-dir /tmp/repro_b --bin wimp
+          H1=$(sha256sum /tmp/repro_a/release/wimp | awk '{print $1}')
+          H2=$(sha256sum /tmp/repro_b/release/wimp | awk '{print $1}')
           echo "build_a=$H1"
           echo "build_b=$H2"
           test "$H1" = "$H2"

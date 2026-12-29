@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extended Z3 formal SMT proofs covering ALL critical parser kernels in seclang-rs:
+"""Extended Z3 formal SMT proofs covering ALL critical parser kernels in wimp-rs:
 - DNS compression pointer bounds, wire overflow, max_wire=255, slice bounds, budget, cycle freedom (6)
 - HTTP/1.1 chunked body budget conservation & no u64 overflow (2)
 - PCAP record bounds & snaplen cap (2)

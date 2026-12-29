@@ -2,13 +2,10 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["docs/**"]
+    paths: ["docs/**", "wimp-rs/**"]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: read-all
 
 jobs:
   deploy:
@@ -16,9 +13,22 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+        with:
+          persist-credentials: false
+      - name: Build wimp_playground.wasm from source (no binary artifacts in git)
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml -p wimp-wasm --lib --release --target wasm32-unknown-unknown
+          mkdir -p docs/wasm
+          cp wimp-rs/target/wasm32-unknown-unknown/release/wimp_wasm.wasm docs/wasm/wimp_playground.wasm
+          sha256sum docs/wasm/wimp_playground.wasm
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886f43607 # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: docs

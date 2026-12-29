@@ -1,23 +1,23 @@
 # Security Policy
 
-> **Status:** **WIMP (Wire Integrity & Memory-safe Programming)** — formerly prototyped internally as `seclang` — ships **`seclang-rs v0.2.0-alpha.1`** (native Rust runtime + syntax-directed core checker) alongside Python prototype **`v0.1.0a1`**. **No independent external third-party security audit has been performed yet.**
+> **Status:** **WIMP (Wire Integrity & Memory-safe Programming)** — formerly prototyped internally as `wimp` — ships **`wimp-rs v0.2.0-alpha.1`** (native Rust runtime + syntax-directed core checker) alongside Python prototype **`v0.1.0a1`**. **No independent external third-party security audit has been performed yet.**
 
 ## Current Guarantees vs Non-Goals
 
-**Enforced today (`seclang-rs v0.2.0-alpha.1` + Python `v0.1.0a1`):**
+**Enforced today (`wimp-rs v0.2.0-alpha.1` + Python `v0.1.0a1`):**
 - Default-`untrusted` input tracking with sink-specific taint lattice (`exec`, `fs`, `log`, `csv`, `packet` bounds).
 - Compile-time blocking of implicit `secret` output, formatting, comparison, branching, indexing, div/mod, variable shifts, and panic interpolation.
-- Pure, declarative, no-IO `packet` spec compilation with AST depth/node/budget limits (`25/25` `.sec` specs checked in both Rust and Python).
+- Pure, declarative, no-IO `packet` spec compilation with AST depth/node/budget limits (`25/25` `.wsec`/`.wimp` specs checked in both Rust and Python).
 - Mandatory message-wide expansion budgets, staged label-boundary validation, header-offset guards, canonical mode selection, and `reject_trailing = true` defaults in DNS/binary parsing.
-- Explicit `NeedMore(Option<usize>)` TCP streaming parsers for HTTP/1.1 (`RFC 9112 §3.2/§6.3`) and TLS `ClientHello` (`RFC 8446`) in `seclang-rs` (validated on every 1-byte split).
+- Explicit `NeedMore(Option<usize>)` TCP streaming parsers for HTTP/1.1 (`RFC 9112 §3.2/§6.3`) and TLS `ClientHello` (`RFC 8446`) in `wimp-rs` (validated on every 1-byte split).
 - Linear-time Thompson NFA regex engine (`O(|pat| * |text|)`, no backtracking ReDoS).
-- `catch_unwind` panic-safe FFI wrappers, paired `seclang_free_buf` destructors, and immutable-buffer (`bytes`-only, `bytearray`-rejected) Python `ctypes` bridge.
+- `catch_unwind` panic-safe FFI wrappers, paired `wimp_free_buf` destructors, and immutable-buffer (`bytes`-only, `bytearray`-rejected) Python `ctypes` bridge.
 
 **NOT guaranteed yet:**
 - Memory erasure / zeroization from RAM, registers, swap, or crash dumps.
 - Constant-time execution or hardware/microarchitectural side-channel protection.
 - Guarantees inside `unsafe` blocks, foreign C libraries, external binaries, or host caller code.
-- Full AST/typecheck/codegen parity between `seclang-rs` and Python `v0.1.0a1` (still in progress).
+- Full AST/typecheck/codegen parity between `wimp-rs` and Python `v0.1.0a1` (still in progress).
 - 24/7 continuous OSS-Fuzz coverage or external third-party audit sign-off.
 
 ## Reporting a Vulnerability
@@ -32,5 +32,5 @@ Before public release:
 
 | Track | Status |
 | :--- | :--- |
-| `seclang-rs v0.2.x-alpha` | Active alpha (security fixes on `main`) |
-| Python `seclang v0.1.0a1` | Reference prototype (security fixes on `main`) |
+| `wimp-rs v0.2.x-alpha` | Active alpha (security fixes on `main`) |
+| Python `wimp v0.1.0a1` | Reference prototype (security fixes on `main`) |

@@ -1,39 +1,41 @@
 name: WIMP Spec Audit Gate
 on:
   pull_request:
-    paths: ["specs/**", "seclang-rs/**"]
+    paths: ["specs/**", "wimp-rs/**"]
   push:
     branches: [main]
     paths: ["specs/**"]
 
-permissions:
-  contents: read
+permissions: read-all
 
 jobs:
   audit-specs:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Build native seclang checker
-        run: cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --bin seclang
+        with:
+          persist-credentials: false
+      - name: Build native wimp checker
+        run: cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --bin wimp
       - name: Static check, capability audit & lockfile integrity
         run: |
           set -e
           mkdir -p sarif_out
           shopt -s nullglob
-          for f in specs/*.sec specs/*.wimp specs/*.wsec; do
-            seclang-rs/target/release/seclang check "$f"
+          for f in specs/*.wsec specs/*.wimp; do
+            wimp-rs/target/release/wimp check "$f"
             base=$(basename "$f")
-            seclang-rs/target/release/seclang audit "$f" --format sarif > "sarif_out/${base}.sarif"
-            # Block unexpected unsafe or ffi capabilities in core specs
-            if grep -qE '"ruleId":"seclang\.audit\.(unsafe|ffi)"' "sarif_out/${base}.sarif"; then
+            wimp-rs/target/release/wimp audit "$f" --format sarif > "sarif_out/${base}.sarif"
+            if grep -qE '"ruleId":"wimp\.audit\.(unsafe|ffi)"' "sarif_out/${base}.sarif"; then
               echo "FAIL: unapproved unsafe/ffi site in $f"
               exit 1
             fi
           done
       - name: Verify registry index matches specs/ SHA-256 hashes
         run: |
-          seclang-rs/target/release/seclang pkg index specs /tmp/index_check.json
+          wimp-rs/target/release/wimp pkg index specs /tmp/index_check.json
           diff -u docs/registry/index.json /tmp/index_check.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

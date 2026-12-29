@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from seclang.runtime import (
+from wimp.runtime import (
     ConfinedPath,
     CsvSafeCell,
     DnsMessage,
@@ -21,7 +21,7 @@ from seclang.runtime import (
     SecError,
     parse_pcap,
 )
-from seclang.typecheck import check_source
+from wimp.typecheck import check_source
 
 
 def _dns_pkt(qname: bytes) -> bytes:
@@ -114,15 +114,15 @@ class CveClassReplayTests(unittest.TestCase):
             self.assertTrue(out.startswith("'"), f"expected neutralized quote for {payload!r}, got {out!r}")
 
     def test_17_secret_leak_to_print_and_derive_blocked(self) -> None:
-        r1 = check_source('fn f() { secret k = env.secret("K")\nprint(k) }', "t.sec")
+        r1 = check_source('fn f() { secret k = env.secret("K")\nprint(k) }', "t.wsec")
         self.assertTrue(any(d.code == "SEC010" for d in r1.diagnostics))
-        r2 = check_source("@derive(Debug)\nstruct S { k: secret bytes }", "t.sec")
+        r2 = check_source("@derive(Debug)\nstruct S { k: secret bytes }", "t.wsec")
         self.assertTrue(any(d.code == "SEC018" for d in r2.diagnostics))
 
     def test_18_shell_exec_and_unjustified_reveal_blocked(self) -> None:
-        r1 = check_source('fn f() { exec("/bin/sh", ["-c", "id"]) }', "t.sec")
+        r1 = check_source('fn f() { exec("/bin/sh", ["-c", "id"]) }', "t.wsec")
         self.assertTrue(any(d.code == "SEC003" for d in r1.diagnostics))
-        r2 = check_source('fn f() { secret k = env.secret("K")\nreveal(k, reason: "") }', "t.sec")
+        r2 = check_source('fn f() { secret k = env.secret("K")\nreveal(k, reason: "") }', "t.wsec")
         self.assertTrue(any(d.code == "SEC019" for d in r2.diagnostics))
 
 

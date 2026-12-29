@@ -15,8 +15,8 @@ Current reproducible baseline (all raw JSON included, zero marketing claims):
 - Honest non-goals: no constant-time or memory-erasure claims yet; no external audit yet.
 
 **Concrete high-value scope** (fits a focused student/researcher audit):
-1. Soundness review of `seclang-core` taint/secret rules.
-2. `unsafe` / panic-safe C ABI boundary (`seclang-runtime` + Python `ctypes` wrapper).
+1. Soundness review of `wimp-core` taint/secret rules.
+2. `unsafe` / panic-safe C ABI boundary (`wimp-runtime` + Python `ctypes` wrapper).
 3. Top 5 parsers (`DNS`, `HTTP/1.1`, `TLS ClientHello`, `ConfinedPath`, `pcap`).
 
 Would you or a graduate student be interested in a short email exchange or 15-minute intro call? Happy to share a minimal repro harness and raw fuzz corpora.

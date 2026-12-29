@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Formal SMT bounded-verification proofs for seclang's `dns_parse_name` invariants using Z3.
+"""Formal SMT bounded-verification proofs for wimp's `dns_parse_name` invariants using Z3.
 
 Proves (universally quantified / unsatisfiability of counterexamples):
 1. Compression-pointer termination measure: strictly decreasing `run_start >= 12` guarantees no cycle.

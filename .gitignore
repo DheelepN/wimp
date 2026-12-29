@@ -7,7 +7,7 @@ dist/
 build/
 
 # Rust / native outputs
-seclang-rs/target/
+wimp-rs/target/
 **/target/
 *.so
 *.dll

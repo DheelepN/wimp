@@ -1,0 +1,13 @@
+[package]
+name = "wimp-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "wimp"
+path = "src/main.rs"
+
+[dependencies]
+wimp-core = { path = "../wimp-core" }
+wimp-runtime = { path = "../wimp-runtime" }

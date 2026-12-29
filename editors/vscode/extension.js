@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// Minimal zero-dependency VS Code extension wiring `seclang lsp` diagnostics & hover.
+// Minimal zero-dependency VS Code extension wiring `wimp lsp` diagnostics & hover.
 const cp = require("child_process");
 const vscode = require("vscode");
 
@@ -46,7 +46,7 @@ function handleData(chunk) {
 }
 
 function activate(ctx) {
-  const bin = vscode.workspace.getConfiguration("wimp").get("serverPath", "seclang");
+  const bin = vscode.workspace.getConfiguration("wimp").get("serverPath", "wimp");
   diags = vscode.languages.createDiagnosticCollection("wimp");
   clientProc = cp.spawn(bin, ["lsp"], { stdio: ["pipe", "pipe", "ignore"] });
   clientProc.stdout.on("data", handleData);
@@ -72,6 +72,31 @@ function activate(ctx) {
             }
           });
           send({ jsonrpc: "2.0", id, method: "textDocument/hover", params: { textDocument: { uri: doc.uri.toString() }, position: { line: pos.line, character: pos.character } } });
+        });
+      },
+    }),
+    vscode.languages.registerCodeActionsProvider("wimp", {
+      provideCodeActions(doc) {
+        return new Promise((resolve) => {
+          const id = nextId++;
+          pending.set(id, (res) => {
+            if (!Array.isArray(res)) return resolve([]);
+            resolve(res.map((a) => {
+              const act = new vscode.CodeAction(a.title, vscode.CodeActionKind.QuickFix);
+              const edit = new vscode.WorkspaceEdit();
+              const changes = (a.edit && a.edit.changes) || {};
+              for (const [uriStr, edits] of Object.entries(changes)) {
+                const target = vscode.Uri.parse(uriStr);
+                for (const e of edits) {
+                  const rng = new vscode.Range(e.range.start.line, e.range.start.character, e.range.end.line, e.range.end.character);
+                  edit.replace(target, rng, e.newText);
+                }
+              }
+              act.edit = edit;
+              return act;
+            }));
+          });
+          send({ jsonrpc: "2.0", id, method: "textDocument/codeAction", params: { textDocument: { uri: doc.uri.toString() } } });
         });
       },
     })

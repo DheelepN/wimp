@@ -14,7 +14,7 @@
       {
         "id": "wimp",
         "aliases": ["WIMP", "wimp"],
-        "extensions": [".wimp", ".wsec", ".sec"],
+        "extensions": [".wimp", ".wsec"],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -30,7 +30,7 @@
       "properties": {
         "wimp.serverPath": {
           "type": "string",
-          "default": "seclang",
+          "default": "wimp",
           "description": "Path to the WIMP CLI binary running `lsp`."
         }
       }

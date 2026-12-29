@@ -17,9 +17,9 @@
 <p align="center">
   <a href="#benchmarks"><img src="https://img.shields.io/badge/fuzz-1.10B%2B%20execs%20%7C%200%20panics-52e0a5?style=flat-square" alt="Fuzz executions" /></a>
   <a href="proofs/all_kernels_z3.py"><img src="https://img.shields.io/badge/Z3%20SMT-14%2F14%20UNSAT-38bdf8?style=flat-square" alt="Z3 proofs" /></a>
-  <a href="#protocol-specs"><img src="https://img.shields.io/badge/specs-25%20.sec%20checked-b7d7ff?style=flat-square" alt="25 .sec specs" /></a>
-  <a href="seclang-rs/Cargo.toml"><img src="https://img.shields.io/badge/Rust%20deps-0%20crates-52e0a5?style=flat-square" alt="Zero external Rust crates" /></a>
-  <a href="tests/"><img src="https://img.shields.io/badge/Python%20matrix-1%2C549%2F1%2C549-52e0a5?style=flat-square" alt="Python matrix tests" /></a>
+  <a href="#protocol-specs"><img src="https://img.shields.io/badge/specs-27%20.wimp%2F.wsec-b7d7ff?style=flat-square" alt="27 .wimp/.wsec specs" /></a>
+  <a href="wimp-rs/Cargo.toml"><img src="https://img.shields.io/badge/Rust%20deps-0%20crates-52e0a5?style=flat-square" alt="Zero external Rust crates" /></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/Python%20matrix-1%2C568%2F1%2C568-52e0a5?style=flat-square" alt="Python matrix tests" /></a>
 </p>
 
 <p align="center">
@@ -38,7 +38,7 @@
 
 > [!NOTE]
 > **Name, status & maturity:** **WIMP** stands for **Wire Integrity & Memory-safe Programming** *(renamed from provisional `seclang` on 29 Dec 2026 to avoid confusion with ModSecurity's `SecLang` WAF rule language; raw reports in `benchmarks/` retain original internal run identifiers unaltered).*  
-> Registry check (29 Dec 2026): `PyPI: wimp` (`404`), `crates.io: wimp-lang` & `wimp-runtime` (`404`; bare `wimp` is a dormant 2022 crate). Internal directory/crate paths (`seclang/`, `seclang-rs/`) are scheduled for rename before the `v0.2.0` tag. Current maturity is **`~Level 4.2–4.3` public alpha** — see [`LEVEL5_ROADMAP.md`](LEVEL5_ROADMAP.md) for what remains before Level 5.
+> Registry check (29 Dec 2026): `PyPI: wimp` (`404`), `crates.io: wimp-lang` & `wimp-runtime` (`404`; bare `wimp` is a dormant 2022 crate). All internal crates, directories, CLI binary (`wimp`), Python package (`wimp-lang`), C ABI (`wimp_*`), and specs (`.wimp`/`.wsec` — zero `.sec` files remain) are now renamed off `seclang`. Current maturity is **`~Level 4.4` public alpha** — see [`LEVEL5_ROADMAP.md`](LEVEL5_ROADMAP.md) for remaining external/ecosystem gates before Level 5.
 
 ## At a Glance
 
@@ -47,7 +47,7 @@
 | **Cumulative fuzzing** | **`1,100,600,000`** execs · **`0`** crashes/panics | AWS `x86_64` (`500M`) + `ARM64` (`500M`) + WSL2 (`100M`) + Kaggle v5 (`600k`) |
 | **Zero-alloc Rust DNS** | **`52.52M pps`** (`19.04 ns`) `x86_64` · **`50.10M pps`** (`19.96 ns`) `ARM64` | [`benchmarks/aws_burst/summary.json`](benchmarks/aws_burst/summary.json) (`overflow-checks = true`) |
 | **Bounded formal proofs** | **`14 / 14`** Z3 `QF_BV` SMT proofs **`UNSAT`** | [`proofs/all_kernels_z3.py`](proofs/all_kernels_z3.py) (DNS, HTTP/1.1, PCAP, IPv4/TCP, TLS 1.3, ASN.1) |
-| **Tests & specs** | **`1,549 / 1,549`** Python tests · **`25 / 25`** `.sec` specs · **`0`** clippy warnings | Linux, Windows, AWS `x86_64` & `ARM64`, `rustc 1.101.0` |
+| **Tests & specs** | **`1,549 / 1,549`** Python tests · **`25 / 25`** `.wsec`/`.wimp` specs · **`0`** clippy warnings | Linux, Windows, AWS `x86_64` & `ARM64`, `rustc 1.101.0` |
 
 ---
 
@@ -58,7 +58,7 @@ Verified live on Kaggle (`DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu`): passing an unva
 WIMP makes every external byte slice start `untrusted`, requires typed budgeted parsers and sink-specific validators before reaching `exec`, `log`, or CSV sinks, and isolates `secret` values behind audited `reveal()` calls.
 
 ```rust
-// specs/dns.sec (lines 74–81) — WIMP .sec syntax
+// specs/dns.wimp (lines 74–81) — WIMP syntax
 fn lookup(msg: untrusted bytes) -> Result<Output, Error> {
     let query = DnsMessage.parse(msg)?          // budgeted RFC 1035/6895 parse (expand_budget = 4096)
     let host = Hostname.parse(query.name)?      // blocks `-f`/`@`/`+` option injection & mid-label spoofs
@@ -70,7 +70,7 @@ fn lookup(msg: untrusted bytes) -> Result<Output, Error> {
 ```
 
 ```rust
-// specs/demo.sec — secret hygiene, log injection & CSV formula neutralization
+// specs/demo.wimp — secret hygiene, log injection & CSV formula neutralization
 fn main() {
     let host = Hostname.parse("example.com")?
     let note = LogSafeText.from("safe-banner\x1b[31m\r\ninjected")?
@@ -87,10 +87,10 @@ fn main() {
 
 ```mermaid
 flowchart LR
-    A["Untrusted Bytes / .sec Spec"] --> B["Static Checker (taint · secret · endian · budget)"]
+    A["Untrusted Bytes / .wsec/.wimp Spec"] --> B["Static Checker (taint · secret · endian · budget)"]
     B --> C["Z3 SMT Bounds (14/14 UNSAT)"]
     B --> D["SARIF 2.1.0 & JSON Audit Manifest"]
-    B --> E["Zero-Dep Rust Runtime (seclang-rs)"]
+    B --> E["Zero-Dep Rust Runtime (wimp-rs)"]
     E --> F["Streaming NeedMore & LinearRegex"]
     E --> G["Rust · C11/C++17 ABI · Python ctypes"]
 ```
@@ -106,7 +106,7 @@ flowchart LR
 | **Non-Leaking `secret` Types** | Compile-time checks block secret values from printing, logging, and accidental leaks; every `reveal()` records a mandatory `reason` in deterministic JSON and SARIF 2.1.0 manifests. |
 | **Streaming `NeedMore` TCP** | Explicit continuation state machine verified against HTTP/1.1 and TLS ClientHello inputs fragmented across 1-byte boundaries. |
 | **Linear-Time Regex** | Built-in `LinearRegex` avoids catastrophic backtracking (`(a+)+` on `n=500` completes in `18.7 µs` on `x86_64`, `24.9 µs` on `ARM64`). |
-| **Zero Lock-In Eject Hatch** | Emits readable standalone Rust (`Secret<T>`, `catch_unwind` FFI, `seclang_free_buf`), strict C11/C++17 headers (`-Wall -Wextra -Werror`), and immutable-`bytes` Python wrappers. Users own generated outputs. |
+| **Zero Lock-In Eject Hatch** | Emits readable standalone Rust (`Secret<T>`, `catch_unwind` FFI, `wimp_free_buf`), strict C11/C++17 headers (`-Wall -Wextra -Werror`), and immutable-`bytes` Python wrappers. Users own generated outputs. |
 
 ---
 
@@ -122,7 +122,7 @@ flowchart LR
 | Built-in `SARIF 2.1.0` audit manifest | **Yes** | No | No | No | No | No | No |
 | Built-in `LinearRegex` | **Yes** | External lib | No (`re` backtracks) | Via `regex` crate | External | N/A | N/A |
 | Zero external runtime dependencies | **Yes (`0` crates)** | Yes | Stdlib / Scapy | Crate tree | Zeek/HILTI | Runtime lib | Generated C |
-| Bidirectional parse/build modes | Specified in `.sec` | Manual | Manual / Scapy | `deku` (yes) | Parse-focused | Parse-focused | Parse-focused |
+| Bidirectional parse/build modes | Specified in `.wsec`/`.wimp` | Manual | Manual / Scapy | `deku` (yes) | Parse-focused | Parse-focused | Parse-focused |
 | Maturity & external audit | **Alpha · unaudited** | Battle-tested | Mature | Mature | Mature | Mature | Research-grade verified |
 
 ---
@@ -155,7 +155,7 @@ xychart-beta
 | Compression bomb (`2,143 B` → `>4,096 B` cap) | Rejected (`63.3 µs`) | Rejected (`61.7 µs`) |
 | 24-target native fuzz (`500M` iters each) | `52.548 s` · `9.52M/s` · **`0` panics** | `36.527 s` · `13.69M/s` · **`0` panics** |
 | `cargo test --release` · `clippy -D warnings` | `core 2/2`, `runtime 5/5` · `rc=0` | `core 2/2`, `runtime 5/5` · `rc=0` |
-| `specs/*.sec` Rust check · Z3 SMT proofs | `25/25` · **`14/14` `UNSAT`** | `25/25` · **`14/14` `UNSAT`** |
+| `specs/*.wsec` Rust check · Z3 SMT proofs | `25/25` · **`14/14` `UNSAT`** | `25/25` · **`14/14` `UNSAT`** |
 | Python matrix · `ctypes` ↔ Rust parity | `1,549/1,549` · `10/10` exact | `1,549/1,549` · `10/10` exact |
 | `dnspython` diff · Linux symlink · `triage` | `3` expected strict diffs · blocked · `REJECTED_HOST` + `REJECTED_HTTP` | `3` expected strict diffs · blocked · `REJECTED_HOST` + `REJECTED_HTTP` |
 
@@ -194,10 +194,10 @@ Environment: `Linux-6.18.67+-x86_64-with-glibc2.39`, `Intel(R) Xeon(R) CPU @ 2.2
 ---
 
 <a id="protocol-specs"></a>
-## Protocol Specs (`25` Checked `.sec` Files)
+## Protocol Specs (`27` Checked `.wsec`/`.wimp` Files)
 
 <details>
-<summary><strong>Browse all 25 <code>.sec</code> specs in <code>specs/</code></strong></summary>
+<summary><strong>Browse all 27 <code>.wsec</code>/<code>.wimp</code> specs in <code>specs/</code></strong></summary>
 
 | Category | Specs |
 | :--- | :--- |
@@ -206,7 +206,7 @@ Environment: `Linux-6.18.67+-x86_64-with-glibc2.39`, `Intel(R) Xeon(R) CPU @ 2.2
 | **Files, Security & Binary (4)** | `asn1_der`, `elf64`, `pe_coff`, `zip_local` |
 | **OT / IoT (3)** | `dnp3`, `modbus_tcp`, `mqtt` |
 
-*All 25 specs pass `seclang check` in the native Rust frontend (`seclang-rs`).*
+*All 25 specs pass `wimp check` in the native Rust frontend (`wimp-rs`).*
 
 </details>
 
@@ -218,31 +218,31 @@ Environment: `Linux-6.18.67+-x86_64-with-glibc2.39`, `Intel(R) Xeon(R) CPU @ 2.2
 ### Python Reference Compiler & CLI (`v0.1.0a1`)
 ```bash
 python -m unittest discover -s tests -q
-python -m seclang.cli spec-list
-python -m seclang.cli check specs/dns.sec
-python -m seclang.cli audit specs/dns.sec --format sarif
-python -m seclang.cli build specs/dns.sec --target rust -o dist_rust
-python -m seclang.cli run specs/demo.sec
+python -m wimp.cli spec-list
+python -m wimp.cli check specs/dns.wimp
+python -m wimp.cli audit specs/dns.wimp --format sarif
+python -m wimp.cli build specs/dns.wimp --target rust -o dist_rust
+python -m wimp.cli run specs/demo.wimp
 ```
 
 <details>
-<summary><strong>Native Rust Workspace (<code>seclang-rs v0.2.0-alpha.1</code>), PCAP triage &amp; Python/C drop-in</strong></summary>
+<summary><strong>Native Rust Workspace (<code>wimp-rs v0.2.0-alpha.1</code>), PCAP triage &amp; Python/C drop-in</strong></summary>
 
 ```bash
-cd seclang-rs
+cd wimp-rs
 cargo test --locked --offline --release
 cargo clippy --locked --offline --all-targets -- -D warnings
 cargo build --locked --offline --release
 
 # CLI subcommands: check | audit | fmt | triage | bench | fuzz
-./target/release/seclang check ../specs/dns.sec
-./target/release/seclang audit ../specs/dns.sec sarif
-./target/release/seclang triage capture.pcap
-./target/release/seclang bench
-./target/release/seclang fuzz 1000000
+./target/release/wimp check ../specs/dns.wimp
+./target/release/wimp audit ../specs/dns.wimp sarif
+./target/release/wimp triage capture.pcap
+./target/release/wimp bench
+./target/release/wimp fuzz 1000000
 ```
 
-See [`docs/COOKBOOK_REPLACE_ONE_PARSER.md`](docs/COOKBOOK_REPLACE_ONE_PARSER.md) to drop `libseclang_runtime.so` into an existing Python (`ctypes`, immutable `bytes` only) or C11/C++17 (`seclang_free_buf`) codebase in under 5 minutes without rewriting the host app.
+See [`docs/COOKBOOK_REPLACE_ONE_PARSER.md`](docs/COOKBOOK_REPLACE_ONE_PARSER.md) to drop `libwimp_runtime.so` into an existing Python (`ctypes`, immutable `bytes` only) or C11/C++17 (`wimp_free_buf`) codebase in under 5 minutes without rewriting the host app.
 
 </details>
 
@@ -251,13 +251,13 @@ See [`docs/COOKBOOK_REPLACE_ONE_PARSER.md`](docs/COOKBOOK_REPLACE_ONE_PARSER.md)
 
 ```text
 .
-├── seclang/           # Python reference compiler (lexer, parser, typecheck, codegen, CLI)
-├── seclang-rs/        # Zero-dependency Rust workspace (seclang-core, seclang-runtime, seclang-cli)
-│   └── bindings/      # Python ctypes drop-in wrapper (seclang_native.py)
-├── specs/             # 25 declarative .sec protocol & demo specs
+├── wimp/           # Python reference compiler (lexer, parser, typecheck, codegen, CLI)
+├── wimp-rs/        # Zero-dependency Rust workspace (wimp-core, wimp-runtime, wimp-cli)
+│   └── bindings/      # Python ctypes drop-in wrapper (wimp_native.py)
+├── specs/             # 27 declarative .wsec/.wimp protocol & demo specs
 ├── proofs/            # 14 Z3 QF_BV SMT proofs (all_kernels_z3.py, dns_name_z3.py)
 ├── benchmarks/        # Raw AWS dual-arch burst, Kaggle v5, and WSL2 JSON reports
-├── bridges/           # Wireshark Lua dissector stub (wireshark_seclang.lua)
+├── bridges/           # Wireshark Lua dissector stub (wireshark_wimp.lua)
 ├── dist_{rust,c,py}/  # Sample generated artifacts (Rust crate, C11/C++17 header, Python)
 ├── docs/              # GitHub Pages site, SVG assets, cookbook, ADR & launch strategy
 ├── tests/             # 1,549-case Python unit & edge-case matrix
@@ -271,10 +271,10 @@ See [`docs/COOKBOOK_REPLACE_ONE_PARSER.md`](docs/COOKBOOK_REPLACE_ONE_PARSER.md)
 
 ## Honest Non-Goals (Current Alpha)
 
-- **Dual frontend in transition:** Python-hosted reference compiler runs alongside `seclang-rs v0.2.0-alpha.1` (full AST/codegen parity in Rust is still in progress).
+- **Dual frontend in transition:** Python-hosted reference compiler runs alongside `wimp-rs v0.2.0-alpha.1` (full AST/codegen parity in Rust is still in progress).
 - **No constant-time execution guarantee** and **no guaranteed RAM/swap erasure (zeroization)** claim.
 - **No independent external security audit yet** (self-tested + fuzz + Z3 only; see [`LEVEL5_ROADMAP.md`](LEVEL5_ROADMAP.md) `D7`/`D8`).
-- **Provisional internal paths:** `seclang/` and `seclang-rs/` retain earlier working identifiers pending the `v0.2.0` rename.
+- **Provisional internal paths:** `wimp/` and `wimp-rs/` retain earlier working identifiers pending the `v0.2.0` rename.
 
 ---
 

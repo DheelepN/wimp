@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping harden **WIMP (Wire Integrity & Memory-safe Programming)** *(internal prototype crates/modules still under `seclang` / `seclang-rs` until `v0.2.0` rename)*.
+Thank you for helping harden **WIMP (Wire Integrity & Memory-safe Programming)** *(internal prototype crates/modules still under `wimp` / `wimp-rs` until `v0.2.0` rename)*.
 
 ## License & DCO
 - Dual-licensed under **`MIT OR Apache-2.0`**.
@@ -12,8 +12,8 @@ Thank you for helping harden **WIMP (Wire Integrity & Memory-safe Programming)**
 
 ## Ground Rules
 - **Pure declarative specs:** `packet` specs must remain pure, bounded, and IO-free (no compile-time code execution).
-- **Anti-hype rule:** Benchmarks must include raw JSON/scripts, hardware/compiler metadata, failures, and comparisons where alternatives beat `seclang`. Never claim constant-time execution, memory erasure, or external-audit status unless independently verified.
-- **Zero-dependency core:** Keep `seclang-core` and `seclang-runtime` dependency-free unless an RFC is accepted.
+- **Anti-hype rule:** Benchmarks must include raw JSON/scripts, hardware/compiler metadata, failures, and comparisons where alternatives beat `wimp`. Never claim constant-time execution, memory erasure, or external-audit status unless independently verified.
+- **Zero-dependency core:** Keep `wimp-core` and `wimp-runtime` dependency-free unless an RFC is accepted.
 - **Security reports:** Never file public issues for vulnerabilities — see `SECURITY.md`.
 
 ## Local Checks
@@ -22,9 +22,9 @@ Thank you for helping harden **WIMP (Wire Integrity & Memory-safe Programming)**
 python -m unittest discover -s tests -q
 
 # Native Rust workspace (WSL2 / Linux / macOS / Windows)
-cargo clippy --manifest-path seclang-rs/Cargo.toml --all-targets -- -D warnings
-cargo test --manifest-path seclang-rs/Cargo.toml --release
-cargo build --manifest-path seclang-rs/Cargo.toml --release --workspace
+cargo clippy --manifest-path wimp-rs/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path wimp-rs/Cargo.toml --release
+cargo build --manifest-path wimp-rs/Cargo.toml --release --workspace
 
 # Formal SMT proofs (requires z3)
 python3 proofs/all_kernels_z3.py

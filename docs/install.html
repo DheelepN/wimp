@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Install &amp; Use WIMP — Linux, macOS &amp; Windows</title>
+  <link rel="icon" type="image/svg+xml" href="img/wimp-mark.svg?v=5" />
+  <link rel="stylesheet" href="style.css?v=5" />
+  <style>
+    .doc-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; align-items: start; }
+    .toc { position: sticky; top: 88px; font-size: 0.88rem; }
+    .toc h4 { margin: 0 0 10px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; border-left: 2px solid var(--line); padding-left: 12px; }
+    .toc a { color: var(--muted); }
+    .toc a:hover { color: var(--teal); text-decoration: none; }
+    .doc-sec + .doc-sec { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); }
+    .doc-sec h2 { margin-bottom: 10px; }
+    .doc-sec h3 { margin: 22px 0 8px; font-size: 1.08rem; }
+    .os-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
+    .os-btn {
+      appearance: none; cursor: pointer;
+      padding: 8px 16px; border-radius: 6px;
+      border: 1px solid #c4b5fd; background: #fff; color: #2e1065;
+      font-family: var(--sans); font-size: 0.9rem; font-weight: 650;
+    }
+    .os-btn.active { background: #5b21b6; color: #fff; border-color: #5b21b6; }
+    .os-panel[hidden] { display: none; }
+    .use-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .use-card {
+      border: 1px solid var(--line); border-top: 3px solid var(--teal);
+      border-radius: 6px; padding: 16px 18px; background: #fff;
+    }
+    .use-card h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .use-card p { margin: 0; font-size: 0.91rem; color: var(--muted); }
+    .prereq { font-size: 0.88rem; color: var(--muted); margin: 0 0 10px; }
+    .cmd-box { position: relative; margin-top: 10px; }
+    .cmd-box pre {
+      margin: 0; padding: 14px 16px; border-radius: 6px;
+      background: var(--code-bg); color: #f3f0fa;
+      font-family: var(--mono); font-size: 0.82rem; line-height: 1.58;
+      overflow-x: auto; border: 1px solid #2b2440;
+    }
+    .cmd-copy {
+      position: absolute; top: 8px; right: 8px;
+      appearance: none; cursor: pointer;
+      border: 1px solid #3c3254; background: #1c1828; color: #ddd6fe;
+      font-family: var(--mono); font-size: 0.72rem; padding: 3px 9px; border-radius: 4px;
+    }
+    .cmd-copy:hover { border-color: #a78bfa; color: #fff; }
+    @media (max-width: 900px) {
+      .doc-grid { grid-template-columns: 1fr; }
+      .toc { position: static; }
+      .use-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon fill="#5b21b6" points="4.0,16.9 15.3,51.8 21.3,51.8 31.1,29.1 39.9,52.0 46.1,52.0 60.0,12.0 53.6,16.1 43.1,42.8 33.9,19.7 28.8,19.7 18.7,43.0 10.8,20.8"/>
+        </svg>
+        <span>WIMP</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="install.html">Install</a>
+        <a href="playground.html">Playground</a>
+        <a href="reference.html">Reference</a>
+        <a href="non-goals.html">Non-Goals</a>
+        <a href="https://github.com/DheelepN/wimp">GitHub</a>
+      </nav>
+      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.2.0-alpha.1</a>
+    </div>
+  </header>
+
+  <main class="band">
+    <div class="wrap doc-grid">
+      <aside class="toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ul>
+          <li><a href="#install">1. Install by OS</a></li>
+          <li><a href="#verify">2. Verify install</a></li>
+          <li><a href="#usage">3. Use WIMP</a></li>
+          <li><a href="#where">4. Where WIMP is used</a></li>
+          <li><a href="#editors">5. Editors &amp; LSP</a></li>
+          <li><a href="#troubleshooting">6. Status &amp; notes</a></li>
+        </ul>
+      </aside>
+
+      <div>
+        <h1>Install &amp; Use WIMP</h1>
+        <p class="sec-lead">Step-by-step installation for <strong>Linux</strong>, <strong>macOS</strong>, and <strong>Windows</strong>, modeled after official language guides (zero external Rust dependencies, offline <code>--locked</code> builds, and no install-time scripts). Just want to try it with zero install? <a href="playground.html">Open the live WebAssembly Playground &rarr;</a></p>
+
+        <div class="caveat">
+          <strong>Package registry status (honest alpha):</strong> WIMP is <strong>not yet published</strong> on PyPI, crates.io, Homebrew, or winget. Install from the <a href="https://github.com/DheelepN/wimp/releases">GitHub Releases</a> bundle, build from source below, or generate a local Python wheel via <code>scripts/build_wheel.py</code>.
+        </div>
+
+        <!-- ================================================= 1. INSTALL BY OS -->
+        <section id="install" class="doc-sec" style="margin-top:32px;padding-top:0;border-top:0">
+          <h2>1. Install by Operating System</h2>
+
+          <div class="os-tabs" role="tablist" aria-label="Operating system">
+            <button type="button" class="os-btn active" role="tab" aria-selected="true" data-os="linux">Linux (x86_64 / ARM64)</button>
+            <button type="button" class="os-btn" role="tab" aria-selected="false" data-os="macos">macOS (Apple Silicon)</button>
+            <button type="button" class="os-btn" role="tab" aria-selected="false" data-os="windows">Windows (x86_64 / WSL2)</button>
+          </div>
+
+          <div class="os-panel" data-os-panel="linux">
+            <h3>Prerequisites</h3>
+            <p class="prereq"><code>git</code>, Rust toolchain via <a href="https://rustup.rs/">rustup</a> (edition 2021+), optional <code>python3</code> (&ge;3.11) and <code>gcc</code>/<code>clang</code> for C ABI headers.</p>
+
+            <h3>Build &amp; install from source (zero external crates)</h3>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>git clone https://github.com/DheelepN/wimp.git
+cd wimp
+cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
+sudo install -m 0755 wimp-rs/target/release/wimp /usr/local/bin/wimp
+sudo install -m 0644 wimp-rs/target/release/libwimp_runtime.so /usr/local/lib/libwimp_runtime.so
+sudo ldconfig</pre></div>
+
+            <h3>Or install the local Python wheel (<code>wimp-lang</code> + native <code>.so</code>)</h3>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>python3 scripts/build_wheel.py --lib wimp-rs/target/release/libwimp_runtime.so --out dist_wheel
+python3 -m pip install --no-deps dist_wheel/wimp_lang-*.whl</pre></div>
+
+            <h3>Prebuilt release bundle</h3>
+            <p class="prereq">Download <code>wimp-x86_64-unknown-linux-gnu.tar.gz</code> or <code>wimp-aarch64-unknown-linux-gnu.tar.gz</code> (+ <code>.sha256</code>) from GitHub Releases:</p>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>sha256sum -c wimp-x86_64-unknown-linux-gnu.tar.gz.sha256
+tar -xzf wimp-x86_64-unknown-linux-gnu.tar.gz
+./wimp parse --list</pre></div>
+          </div>
+
+          <div class="os-panel" data-os-panel="macos" hidden>
+            <h3>Prerequisites</h3>
+            <p class="prereq">Xcode Command Line Tools (<code>xcode-select --install</code>), <code>git</code>, Rust via <a href="https://rustup.rs/">rustup</a>, optional <code>python3</code> (&ge;3.11).</p>
+
+            <h3>Build &amp; install from source</h3>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>git clone https://github.com/DheelepN/wimp.git
+cd wimp
+cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
+sudo install -m 0755 wimp-rs/target/release/wimp /usr/local/bin/wimp
+sudo install -m 0644 wimp-rs/target/release/libwimp_runtime.dylib /usr/local/lib/libwimp_runtime.dylib</pre></div>
+
+            <h3>Local Python wheel</h3>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>python3 scripts/build_wheel.py --lib wimp-rs/target/release/libwimp_runtime.dylib --out dist_wheel
+python3 -m pip install --no-deps dist_wheel/wimp_lang-*.whl</pre></div>
+
+            <h3>Prebuilt release bundle</h3>
+            <p class="prereq">Download <code>wimp-aarch64-apple-darwin.tar.gz</code> (+ <code>.sha256</code>) from GitHub Releases (when macOS CI runner completes) and verify checksum:</p>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>shasum -a 256 -c wimp-aarch64-apple-darwin.tar.gz.sha256
+tar -xzf wimp-aarch64-apple-darwin.tar.gz
+./wimp parse --list</pre></div>
+          </div>
+
+          <div class="os-panel" data-os-panel="windows" hidden>
+            <h3>Prerequisites</h3>
+            <p class="prereq">Git for Windows, Rust MSVC toolchain via <a href="https://rustup.rs/">rustup</a> (with Visual Studio Build Tools C++ workload), optional Python 3.11+. Or use <strong>WSL2 Ubuntu</strong> and follow the Linux tab.</p>
+
+            <h3>Build from source (PowerShell)</h3>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>git clone https://github.com/DheelepN/wimp.git
+cd wimp
+cargo build --locked --offline --manifest-path wimp-rs\Cargo.toml --release --workspace
+.\wimp-rs\target\release\wimp.exe parse --list</pre></div>
+
+            <h3>Add to user <code>PATH</code> (PowerShell)</h3>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>$dest = "$env:LOCALAPPDATA\Programs\wimp"
+New-Item -ItemType Directory -Force $dest | Out-Null
+Copy-Item wimp-rs\target\release\wimp.exe $dest\wimp.exe
+Copy-Item wimp-rs\target\release\wimp_runtime.dll $dest\wimp_runtime.dll
+[Environment]::SetEnvironmentVariable("Path", "$env:Path;$dest", "User")</pre></div>
+
+            <h3>Local Python wheel (PowerShell)</h3>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>python scripts\build_wheel.py --lib wimp-rs\target\release\wimp_runtime.dll --out dist_wheel
+python -m pip install --no-deps dist_wheel\wimp_lang-*.whl</pre></div>
+          </div>
+        </section>
+
+        <!-- ================================================= 2. VERIFY -->
+        <section id="verify" class="doc-sec">
+          <h2>2. Verify Your Install</h2>
+          <p class="prereq">Run these commands from the cloned repository root (or replace <code>specs/</code> with your own <code>.wimp</code> / <code>.wsec</code> files):</p>
+          <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre># Check a declarative layout (.wsec) and boundary guard (.wimp)
+wimp check specs/dns_wire.wsec
+wimp check specs/wimp_dns_guard.wimp
+
+# List all 26 built-in zero-copy wire parsers
+wimp parse --list
+
+# Validate a DNS query and reject a compression-pointer loop (0xC0 0x0C)
+wimp dns-check hex:1234010000010000000000000477696d7004746573740000010001
+wimp dns-check hex:123401000001000000000000c00c00010001   # exits 1 (rejected)
+
+# Run unit tests (Python reference + native Rust workspace)
+python -m unittest discover -s tests -q
+cargo test --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace</pre></div>
+        </section>
+
+        <!-- ================================================= 3. USAGE -->
+        <section id="usage" class="doc-sec">
+          <h2>3. How to Use WIMP</h2>
+
+          <div class="os-tabs" role="tablist" aria-label="Usage workflow">
+            <button type="button" class="os-btn active" role="tab" aria-selected="true" data-use="cli">CLI &amp; Triage</button>
+            <button type="button" class="os-btn" role="tab" aria-selected="false" data-use="dropin">Drop-in (Py / C / Rust)</button>
+            <button type="button" class="os-btn" role="tab" aria-selected="false" data-use="pkg">Packages (wimp pkg)</button>
+            <button type="button" class="os-btn" role="tab" aria-selected="false" data-use="ci">CI / SARIF Gate</button>
+          </div>
+
+          <div class="os-panel" data-use-panel="cli">
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>wimp new my_guard
+wimp check my_guard/src/main.wimp
+wimp audit my_guard/src/main.wimp --format sarif &gt; audit.sarif
+wimp doc my_guard/src/main.wimp
+wimp fmt my_guard/src/main.wimp
+
+# Standalone security inspection CLIs
+wimp triage capture.pcap            # hardened PCAP -&gt; sanitized NDJSON (zero libpcap C code)
+wimp dns-check query.bin            # RFC 1035/6895 strict DNS validator
+wimp http-check request.bin         # RFC 9112 §6.3 smuggling-hardened HTTP/1.1 validator
+wimp parse tls client_hello.bin     # any of 26 protocols (hex:... or file path)</pre></div>
+          </div>
+
+          <div class="os-panel" data-use-panel="dropin" hidden>
+            <p class="prereq">Harden one untrusted parser without rewriting your host application:</p>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre># Generate standalone Rust, strict C11/C++17 header, or Python ctypes wrapper
+wimp build specs/dns_wire.wsec --target rust -o dist_rust
+wimp build specs/dns_wire.wsec --target c-header -o dist_c
+wimp build specs/dns_wire.wsec --target python -o dist_py</pre></div>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre># Python drop-in (immutable bytes enforced; bytearray rejected)
+from wimp_native import WimpNative, WimpNativeError
+
+sec = WimpNative("wimp-rs/target/release/libwimp_runtime.so")
+try:
+    host = sec.validate_dns_query(raw_udp_bytes, expand_budget=4096)
+except WimpNativeError as exc:
+    log_drop(str(exc))</pre></div>
+          </div>
+
+          <div class="os-panel" data-use-panel="pkg" hidden>
+            <p class="prereq">Pure declarative packages pinned by FIPS 180-4 SHA-256 in <code>wimp.lock</code>. <strong>Zero install-time code execution</strong> (no <code>postinstall</code> or <code>setup.py</code>):</p>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>wimp pkg init my_app
+wimp pkg add specs/arp.wsec
+wimp pkg verify                     # fails immediately on 1-byte tampering
+wimp pkg list
+wimp pkg audit
+# Packages with reveal/unsafe/exec/ffi require explicit opt-in flags:
+# wimp pkg add specs/dns.wimp --allow-exec</pre></div>
+          </div>
+
+          <div class="os-panel" data-use-panel="ci" hidden>
+            <p class="prereq">Fail pull requests that introduce unapproved <code>unsafe</code>, <code>ffi</code>, <code>exec</code>, or <code>unseal</code> sites, and upload SARIF 2.1.0 to GitHub Code Scanning:</p>
+            <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre>for f in specs/*.wsec specs/*.wimp; do
+  wimp check "$f"
+  wimp audit "$f" --format sarif &gt; "sarif_$(basename "$f").sarif"
+done</pre></div>
+          </div>
+        </section>
+
+        <!-- ================================================= 4. WHERE USED -->
+        <section id="where" class="doc-sec">
+          <h2>4. Where WIMP Is Used</h2>
+          <p class="prereq">WIMP is designed as a <strong>boundary and protocol language</strong> — pair it with Python, C/C++, Rust, or Go services wherever untrusted bytes or secrets cross a boundary.</p>
+          <div class="use-grid">
+            <div class="use-card">
+              <h3>Edge Parsers &amp; Gateways</h3>
+              <p>Replace one risky DNS, HTTP/1.1, TLS ClientHello, or framing parser via <code>libwimp_runtime</code> C ABI or generated Rust <code>cdylib</code> to block compression bombs, <code>CL.TE</code> smuggling, and mid-label spoofs.</p>
+            </div>
+            <div class="use-card">
+              <h3>SOC &amp; Incident-Response Triage</h3>
+              <p>Run <code>wimp triage</code>, <code>wimp dns-check</code>, and <code>wimp http-check</code> over untrusted captures without linking <code>libpcap</code> C code, emitting ANSI/CRLF/bidi-sanitized NDJSON logs.</p>
+            </div>
+            <div class="use-card">
+              <h3>Process &amp; Secret Boundaries</h3>
+              <p>Enforce static checks (<code>SEC001</code>–<code>SEC030</code>) blocking shell execution, <code>-f</code> option injection into tools like <code>dig</code>, path traversal, secret logging, and unjustified <code>unseal</code> calls.</p>
+            </div>
+            <div class="use-card">
+              <h3>CI Security Auditing &amp; OT/ICS</h3>
+              <p>Inspect <code>.wsec</code> layouts for Modbus TCP, DNP3, MQTT, SMB2, BGP, DHCP, ELF64, PE/COFF, ZIP, and ASN.1 DER; emit SARIF 2.1.0 audit manifests on every pull request.</p>
+            </div>
+            <div class="use-card">
+              <h3>Browser &amp; Sandbox Tooling (Wasm)</h3>
+              <p>Compile <code>wimp-wasm</code> or <code>wimp-runtime</code> to <code>wasm32-unknown-unknown</code> for client-side spec checking, hex inspection, and linear-time <code>LinearRegex</code> matching with zero backend.</p>
+            </div>
+            <div class="use-card">
+              <h3>Wireshark Dissector Prototyping</h3>
+              <p>Load <code>bridges/wireshark_wimp.lua</code> in Wireshark to flag RFC 1123 host-label and RFC 6895 <code>AD</code>-bit anomalies directly in packet trees.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================= 5. EDITORS -->
+        <section id="editors" class="doc-sec">
+          <h2>5. Editors &amp; Language Server (<code>wimp lsp</code>)</h2>
+          <p class="prereq">The zero-dependency stdio JSON-RPC LSP provides live diagnostics (<code>&lt;100 ms</code>), taint/secret hover (<code>?</code> untrusted, <code>!</code> secret, verified), and quick-fix code actions (<code>SEC019</code>, <code>SEC024</code>, <code>SEC002</code>, <code>SEC005</code>).</p>
+          <div class="cmd-box"><button type="button" class="cmd-copy">Copy</button><pre># Test the LSP binary directly
+which wimp
+wimp lsp    # speaks Content-Length JSON-RPC over stdin/stdout
+
+# VS Code extension source (not yet published to Marketplace)
+# Copy editors/vscode/ into ~/.vscode/extensions/wimp-lang/
+# Default setting: "wimp.serverPath": "wimp"</pre></div>
+        </section>
+
+        <!-- ================================================= 6. NOTES -->
+        <section id="troubleshooting" class="doc-sec">
+          <h2>6. Important Notes &amp; Scope Limits</h2>
+          <ul class="list-clean">
+            <li><strong>File extensions:</strong> Use <code>.wimp</code> for programs/guards/sinks and <code>.wsec</code> for declarative wire layouts. <code>.sec</code> is intentionally not used.</li>
+            <li><strong><code>file://</code> playground note:</strong> Opening <code>docs/playground.html</code> directly from disk blocks WebAssembly <code>fetch()</code> via browser CORS. Use <a href="playground.html">the hosted page</a> or run <code>python3 -m http.server 8000</code> inside <code>docs/</code> after building <code>wimp-wasm</code>.</li>
+            <li><strong>Security expectations:</strong> WIMP does <strong>not</strong> guarantee constant-time execution, RAM/swap erasure, or completed external audit yet. Read the full <a href="non-goals.html">Honest Non-Goals</a> page before production deployment.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-bot" style="margin-top:0;border-top:0;padding-top:0">
+      <span>WIMP · Wire Integrity &amp; Memory-safe Programming · MIT OR Apache-2.0</span>
+      <span><a href="index.html">Home</a> · <a href="playground.html">Playground</a> · <a href="reference.html">Reference</a> · <a href="non-goals.html">Non-Goals</a></span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    function wireTabs(btnAttr, panelAttr) {
+      const btns = document.querySelectorAll(`[${btnAttr}]`);
+      const panels = document.querySelectorAll(`[${panelAttr}]`);
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute(btnAttr);
+          btns.forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', String(on));
+          });
+          panels.forEach((p) => {
+            p.hidden = p.getAttribute(panelAttr) !== key;
+          });
+        });
+      });
+    }
+    wireTabs('data-os', 'data-os-panel');
+    wireTabs('data-use', 'data-use-panel');
+
+    document.querySelectorAll('.cmd-copy').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const pre = btn.nextElementSibling;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+        } catch {
+          btn.textContent = 'Select';
+        }
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

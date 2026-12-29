@@ -18,7 +18,9 @@
       </a>
       <nav class="nav-links">
         <a href="index.html">Home</a>
+        <a href="install.html">Install</a>
         <a href="playground.html">Playground</a>
+        <a href="non-goals.html">Non-Goals</a>
         <a href="registry/index.json">Registry</a>
         <a href="https://github.com/DheelepN/wimp">GitHub</a>
       </nav>
@@ -29,14 +31,15 @@
   <main class="band">
     <div class="wrap">
       <h1>WIMP Language Reference</h1>
-      <p class="sec-lead">Official syntax, file extensions (<code>.wimp</code> / <code>.wsec</code>), universal wire parser, hardened package manager (<code>seclang pkg</code>), and LSP setup.</p>
+      <p class="sec-lead">Official syntax, file extensions (<code>.wimp</code> / <code>.wsec</code>), universal wire parser, hardened package manager (<code>wimp pkg</code>), and LSP setup.</p>
 
       <h2>1. File Extensions</h2>
       <ul class="list-clean">
         <li><strong><code>.wimp</code></strong> — programs, boundary <code>guard</code> functions, pipelines, and <code>sink</code> policies.</li>
         <li><strong><code>.wsec</code></strong> — pure declarative <code>wire</code> protocol/file layouts (zero IO, mandatory expansion caps).</li>
-        <li><strong><code>.sec</code></strong> — legacy extension retained for backwards compatibility across the initial 25 specs.</li>
+        <li><strong><code>.wimp</code></strong> — programs, boundary <code>guard</code> functions, pipelines, and <code>sink</code> policies.</li>
       </ul>
+      <p style="margin-top:8px;color:var(--muted)"><em>No <code>.sec</code> extension is used — all 25 original protocol and demo specs were migrated to <code>.wsec</code> (19 layouts) or <code>.wimp</code> (6 programs). See also <a href="non-goals.html">Honest Non-Goals</a>.</em></p>
 
       <h2 style="margin-top:36px">2. Signature Boundary Syntax</h2>
       <div class="code-box" style="margin-top:12px">
@@ -68,33 +71,33 @@
 
       <h2 style="margin-top:40px">3. Ready-to-Use Universal Wire Parser (26 Protocols)</h2>
       <div class="install-box">
-seclang parse --list<br/>
-seclang parse dns hex:5749010000010000000000000477696d7004746573740000010001<br/>
-seclang parse http1 request.bin<br/>
-seclang parse tls client_hello.bin
+wimp parse --list<br/>
+wimp parse dns hex:5749010000010000000000000477696d7004746573740000010001<br/>
+wimp parse http1 request.bin<br/>
+wimp parse tls client_hello.bin
       </div>
-      <p style="margin-top:10px;color:var(--muted)">Also exported as a zero-copy Rust API (<code>seclang_runtime::parser_api::parse_to_json</code>) and panic-safe C ABI / Wasm export (<code>wimp_parse_json</code> paired with <code>seclang_free_buf</code>).</p>
+      <p style="margin-top:10px;color:var(--muted)">Also exported as a zero-copy Rust API (<code>wimp_runtime::parser_api::parse_to_json</code>) and panic-safe C ABI / Wasm export (<code>wimp_parse_json</code> paired with <code>wimp_free_buf</code>).</p>
 
-      <h2 style="margin-top:40px">4. Hardened Package Manager (<code>seclang pkg</code>)</h2>
+      <h2 style="margin-top:40px">4. Hardened Package Manager (<code>wimp pkg</code>)</h2>
       <p style="color:var(--muted)">Pure declarative packages pinned by FIPS 180-4 SHA-256 in <code>wimp.lock</code>. <strong>Zero install-time code execution</strong> (no <code>postinstall</code> or <code>setup.py</code>). Every <code>add</code> runs static checks and refuses <code>reveal</code>/<code>unsafe</code>/<code>exec</code>/<code>ffi</code> unless explicitly opted in with <code>--allow-*</code>.</p>
       <div class="install-box">
-seclang pkg init my_app<br/>
-seclang pkg add specs/arp.sec<br/>
-seclang pkg verify<br/>
-seclang pkg list<br/>
-seclang pkg audit<br/>
-seclang pkg index specs docs/registry/index.json
+wimp pkg init my_app<br/>
+wimp pkg add specs/arp.wsec<br/>
+wimp pkg verify<br/>
+wimp pkg list<br/>
+wimp pkg audit<br/>
+wimp pkg index specs docs/registry/index.json
       </div>
       <p style="margin-top:10px;color:var(--muted)">Live static registry index: <a href="registry/index.json"><code>docs/registry/index.json</code></a> · Live Cloudflare Worker API: <a href="https://wimp-registry.dsgj1235.workers.dev"><code>wimp-registry.dsgj1235.workers.dev</code></a> (<code>/packages</code>, <code>/packages/&lt;name&gt;</code>, <code>/verify/&lt;name&gt;/&lt;sha256&gt;</code>). Source in <code>workers/wimp-registry/</code>.</p>
 
       <h2 style="margin-top:40px">5. Codegen, Scaffolding &amp; LSP Editor Setup</h2>
       <div class="install-box">
-seclang new my_project<br/>
-seclang build specs/wimp_dns_guard.wimp --target rust -o dist_rust<br/>
-seclang build specs/wimp_dns_guard.wimp --target c-header -o dist_c<br/>
-seclang build specs/wimp_dns_guard.wimp --target python -o dist_py<br/>
-seclang doc specs/wimp_dns_guard.wimp<br/>
-seclang lsp   <span style="color:var(--muted)"># stdio JSON-RPC Language Server (diagnostics + hover)</span>
+wimp new my_project<br/>
+wimp build specs/wimp_dns_guard.wimp --target rust -o dist_rust<br/>
+wimp build specs/wimp_dns_guard.wimp --target c-header -o dist_c<br/>
+wimp build specs/wimp_dns_guard.wimp --target python -o dist_py<br/>
+wimp doc specs/wimp_dns_guard.wimp<br/>
+wimp lsp   <span style="color:var(--muted)"># stdio JSON-RPC Language Server (diagnostics + hover)</span>
       </div>
     </div>
   </main>
@@ -102,7 +105,7 @@ seclang lsp   <span style="color:var(--muted)"># stdio JSON-RPC Language Server 
   <footer>
     <div class="wrap foot-bot" style="margin-top:0;border-top:0;padding-top:0">
       <span>WIMP · Wire Integrity &amp; Memory-safe Programming · MIT OR Apache-2.0</span>
-      <span><a href="index.html">Back to home</a> · <a href="playground.html">Playground</a></span>
+      <span><a href="index.html">Home</a> · <a href="install.html">Install</a> · <a href="playground.html">Playground</a> · <a href="non-goals.html">Non-Goals</a></span>
     </div>
   </footer>
 </body>

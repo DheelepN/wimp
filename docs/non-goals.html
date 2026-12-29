@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WIMP — Honest Non-Goals &amp; Scope Limits</title>
+  <link rel="icon" type="image/svg+xml" href="img/wimp-mark.svg?v=5" />
+  <link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon fill="#5b21b6" points="4.0,16.9 15.3,51.8 21.3,51.8 31.1,29.1 39.9,52.0 46.1,52.0 60.0,12.0 53.6,16.1 43.1,42.8 33.9,19.7 28.8,19.7 18.7,43.0 10.8,20.8"/>
+        </svg>
+        <span>WIMP</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="install.html">Install</a>
+        <a href="playground.html">Playground</a>
+        <a href="reference.html">Reference</a>
+        <a href="https://github.com/DheelepN/wimp">GitHub</a>
+      </nav>
+      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.2.0-alpha.1</a>
+    </div>
+  </header>
+
+  <main class="band">
+    <div class="wrap">
+      <h1>Honest Non-Goals</h1>
+      <p class="sec-lead">WIMP (<strong>Wire Integrity &amp; Memory-safe Programming</strong>) explicitly documents what this alpha release does <strong>not</strong> guarantee or claim.</p>
+      <ul class="list-clean">
+        <li><strong>No constant-time execution guarantee:</strong> <code>explicit_eq()</code> emits warning <code>SEC017</code>; compilers and CPUs can still introduce timing variation across microarchitectures.</li>
+        <li><strong>No RAM/swap zeroization guarantee:</strong> Rust/Python allocators, CPU registers, and OS swap may retain copies of revealed bytes.</li>
+        <li><strong>No completed independent security audit yet:</strong> Self-tested, fuzzed, sanitizer-checked, and Z3-checked only. External third-party audit (D7) has not started.</li>
+        <li><strong>Not a formal proof of the whole compiler:</strong> Z3 proofs (<code>14/14 UNSAT</code>) verify bounded arithmetic/pointer invariants on core parser kernels; Kani proofs on emitted Rust and full AST proofs are not yet complete.</li>
+        <li><strong>Not a replacement for production cryptography:</strong> Use vetted libraries for TLS encryption, signatures, and constant-time primitives; WIMP targets framing, bounds, taint, and process-boundary hygiene.</li>
+        <li><strong>Not Level 5 yet:</strong> External trust (D7), adoption/governance (D8), 24/7 OSS-Fuzz acceptance, <code>&ge;10</code> human beta testers, PGP key, branch protection, and trademark clearance remain open.</li>
+      </ul>
+      <p style="margin-top:24px"><a href="index.html">&larr; Back to WIMP home</a> · <a href="reference.html">Language Reference</a> · <a href="playground.html">Live Wasm Playground</a></p>
+    </div>
+  </main>
+</body>
+</html>

@@ -25,6 +25,7 @@
         <span>WIMP</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
+        <a href="install.html">Install</a>
         <a href="#why">Why WIMP</a>
         <a href="#code">Learn</a>
         <a href="playground.html">Playground</a>
@@ -48,11 +49,12 @@
             A security-first protocol and process-boundary language built for reliable parsing without rewriting your host application. Dual-licensed <code>MIT OR Apache-2.0</code> with a zero-dependency Rust runtime.
           </p>
           <div class="btn-row">
-            <a class="btn btn-primary" href="#code">Get Started</a>
+            <a class="btn btn-primary" href="install.html">Install WIMP</a>
+            <a class="btn btn-secondary" href="playground.html">Try Playground</a>
             <a class="btn btn-secondary" href="https://github.com/DheelepN/wimp">View on GitHub</a>
           </div>
           <p class="hero-meta">
-            <code>seclang-rs v0.2.0-alpha.1</code> (Rust) · <code>v0.1.0a1</code> (Python reference) · Honest alpha (~Level 4.2–4.3, unaudited).
+            <code>wimp-rs v0.2.0-alpha.1</code> (Rust) · <code>v0.1.0a1</code> (Python reference) · Honest alpha (~Level 4.4, unaudited).
             Renamed from provisional <code>seclang</code> to avoid ModSecurity <code>SecLang</code>.
           </p>
         </div>
@@ -99,13 +101,13 @@
             <div class="code-box">
               <div class="code-top">
                 <div class="tabs" role="tablist" aria-label="Code examples">
-                  <button class="tab-btn active" role="tab" aria-selected="true" data-tab="dns">dns.sec</button>
-                  <button class="tab-btn" role="tab" aria-selected="false" data-tab="demo">demo.sec</button>
+                  <button class="tab-btn active" role="tab" aria-selected="true" data-tab="dns">dns.wimp</button>
+                  <button class="tab-btn" role="tab" aria-selected="false" data-tab="demo">demo.wimp</button>
                   <button class="tab-btn" role="tab" aria-selected="false" data-tab="dropin">drop_in.py</button>
                 </div>
                 <button class="copy-btn" id="code-copy" type="button" data-copy="#code-dns">Copy</button>
               </div>
-              <pre id="code-dns" data-code-panel="dns"><span class="cm">// specs/dns.sec (lines 74–81)</span>
+              <pre id="code-dns" data-code-panel="dns"><span class="cm">// specs/dns.wimp (lines 74–81)</span>
 <span class="kw">fn</span> <span class="fn">lookup</span>(msg: <span class="kw">untrusted</span> bytes) -&gt; Result&lt;Output, Error&gt; {
     <span class="kw">let</span> query   = DnsMessage.parse(msg)?
     <span class="kw">let</span> host    = Hostname.parse(query.name)?
@@ -114,7 +116,7 @@
     log.info(safe_id)
     <span class="kw">return</span> exec(<span class="str">"/usr/bin/dig"</span>, [<span class="str">"-q"</span>, host, <span class="str">"-t"</span>, <span class="str">"A"</span>])
 }</pre>
-              <pre id="code-demo" data-code-panel="demo" hidden><span class="cm">// specs/demo.sec — secrets, logs &amp; CSV formula safety</span>
+              <pre id="code-demo" data-code-panel="demo" hidden><span class="cm">// specs/demo.wimp — secrets, logs &amp; CSV formula safety</span>
 <span class="kw">fn</span> <span class="fn">main</span>() {
     <span class="kw">let</span> host = Hostname.parse(<span class="str">"example.com"</span>)?
     <span class="kw">let</span> note = LogSafeText.from(<span class="str">"safe-banner\x1b[31m\r\ninjected"</span>)?
@@ -126,16 +128,16 @@
     print(cell)
 }</pre>
               <pre id="code-dropin" data-code-panel="dropin" hidden><span class="cm"># docs/COOKBOOK_REPLACE_ONE_PARSER.md — zero rewrite</span>
-<span class="kw">from</span> seclang_native <span class="kw">import</span> SeclangNative, SeclangNativeError
+<span class="kw">from</span> wimp_native <span class="kw">import</span> WimpNative, WimpNativeError
 
-sec = SeclangNative(<span class="str">"target/release/libseclang_runtime.so"</span>)
+sec = WimpNative(<span class="str">"target/release/libwimp_runtime.so"</span>)
 <span class="kw">try</span>:
     host = sec.validate_dns_query(raw_udp_bytes, expand_budget=4096)
-<span class="kw">except</span> SeclangNativeError <span class="kw">as</span> exc:
+<span class="kw">except</span> WimpNativeError <span class="kw">as</span> exc:
     log_dropped_packet(<span class="fn">str</span>(exc))</pre>
             </div>
             <div class="term" aria-label="Verified CLI output">
-              <div><span class="prompt">$</span> seclang triage capture.pcap</div>
+              <div><span class="prompt">$</span> wimp triage capture.pcap</div>
               <div>{"idx":0,"ts":1,"len":71,"proto":"dns","detail":"example.com"}</div>
               <div>{"idx":1,"ts":2,"len":73,"proto":"dns","detail":"REJECTED_HOST:label cannot start or end with '-'"}</div>
               <div>{"idx":2,"ts":3,"len":92,"proto":"http1","detail":"REJECTED_HTTP:invalid HTTP/1.1 target"}</div>
@@ -144,16 +146,16 @@ sec = SeclangNative(<span class="str">"target/release/libseclang_runtime.so"</sp
 
           <div class="side-note">
             <h3>Run it locally</h3>
-            <p>Both the Python reference compiler (<code>v0.1.0a1</code>) and the zero-dependency Rust workspace (<code>seclang-rs v0.2.0-alpha.1</code>) build and test offline.</p>
+            <p>Both the Python reference compiler (<code>v0.1.0a1</code>) and the zero-dependency Rust workspace (<code>wimp-rs v0.2.0-alpha.1</code>) build and test offline.</p>
             <div class="install-box">
 git clone https://github.com/DheelepN/wimp.git<br/>
 cd wimp<br/>
 python -m unittest discover -s tests -q<br/>
-python -m seclang.cli check specs/dns.sec<br/>
-python -m seclang.cli audit specs/dns.sec --format sarif
+python -m wimp.cli check specs/dns.wimp<br/>
+python -m wimp.cli audit specs/dns.wimp --format sarif
             </div>
             <div class="install-box">
-cd seclang-rs<br/>
+cd wimp-rs<br/>
 cargo test --locked --offline --release<br/>
 cargo clippy --locked --offline --all-targets -- -D warnings
             </div>
@@ -175,7 +177,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
           <div class="kpi"><strong>1.10B+</strong><span>Cumulative fuzz execs (1B AWS x86_64+ARM64 · 100M WSL2 · 600k Kaggle) · 0 panics</span></div>
           <div class="kpi"><strong>52.5M pps</strong><span>Zero-alloc Rust DNS on x86_64 (50.1M on Graviton3 ARM64)</span></div>
           <div class="kpi"><strong>14 / 14</strong><span>Z3 QF_BV SMT proofs verified UNSAT on both arches</span></div>
-          <div class="kpi"><strong>1,549 / 1,549</strong><span>Python matrix tests · 25/25 .sec specs · 0 clippy warnings</span></div>
+          <div class="kpi"><strong>1,568 / 1,568</strong><span>Python matrix tests · 27/27 .wimp/.wsec specs · 0 clippy warnings</span></div>
         </div>
 
         <div class="sw-row" role="group" aria-label="Benchmark dataset">
@@ -296,43 +298,45 @@ cargo clippy --locked --offline --all-targets -- -D warnings
     <!-- ============================================ 25 SPECS (SLATE) -->
     <section id="specs" class="band band-slate">
       <div class="wrap">
-        <h2>25 checked protocol specs</h2>
-        <p class="sec-lead">Every file in <code>specs/</code> passes static checks in the native Rust frontend (<code>seclang-rs</code>). Filter by category or click any spec to view source on GitHub.</p>
+        <h2>27 checked protocol &amp; guard specs</h2>
+        <p class="sec-lead">Every <code>.wsec</code> and <code>.wimp</code> file in <code>specs/</code> passes static checks in the native Rust frontend (<code>wimp-rs</code>). Zero <code>.sec</code> files remain. Filter by category or click any spec to view source on GitHub.</p>
 
         <div class="filter-row" role="group" aria-label="Filter protocol specs">
-          <button class="flt-btn active" type="button" aria-pressed="true" data-filter="all">All (25)</button>
+          <button class="flt-btn active" type="button" aria-pressed="true" data-filter="all">All (27)</button>
           <button class="flt-btn" type="button" aria-pressed="false" data-filter="net">Network &amp; Capture (8)</button>
-          <button class="flt-btn" type="button" aria-pressed="false" data-filter="core">Core Internet (10)</button>
+          <button class="flt-btn" type="button" aria-pressed="false" data-filter="core">Core Internet (12)</button>
           <button class="flt-btn" type="button" aria-pressed="false" data-filter="bin">Files &amp; Binary (4)</button>
           <button class="flt-btn" type="button" aria-pressed="false" data-filter="ot">OT / IoT (3)</button>
         </div>
 
         <div class="spec-grid">
-          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/arp.sec"><strong>arp</strong><span>network</span></a>
-          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/demo.sec"><strong>demo</strong><span>example</span></a>
-          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/eth_ipv4_udp_tcp.sec"><strong>eth_ipv4_udp_tcp</strong><span>network</span></a>
-          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/icmp.sec"><strong>icmp</strong><span>network</span></a>
-          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/ipv6.sec"><strong>ipv6</strong><span>network</span></a>
-          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/pcap.sec"><strong>pcap</strong><span>capture</span></a>
-          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/pcapng_epb.sec"><strong>pcapng_epb</strong><span>capture</span></a>
-          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/syslog_soc.sec"><strong>syslog_soc</strong><span>logging</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/bgp.sec"><strong>bgp</strong><span>routing</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/dhcp.sec"><strong>dhcp</strong><span>internet</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/dns.sec"><strong>dns</strong><span>RFC 1035/6895</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/http1.sec"><strong>http1</strong><span>RFC 9112 §6.3</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/http2.sec"><strong>http2</strong><span>framing</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/ntp.sec"><strong>ntp</strong><span>time</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/quic.sec"><strong>quic</strong><span>transport</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/smb2.sec"><strong>smb2</strong><span>files</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/ssh.sec"><strong>ssh</strong><span>transport</span></a>
-          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/tls_client_hello.sec"><strong>tls_client_hello</strong><span>RFC 8446</span></a>
-          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/asn1_der.sec"><strong>asn1_der</strong><span>binary</span></a>
-          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/elf64.sec"><strong>elf64</strong><span>binary</span></a>
-          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/pe_coff.sec"><strong>pe_coff</strong><span>binary</span></a>
-          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/zip_local.sec"><strong>zip_local</strong><span>archive</span></a>
-          <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/dnp3.sec"><strong>dnp3</strong><span>OT/ICS</span></a>
-          <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/modbus_tcp.sec"><strong>modbus_tcp</strong><span>OT/ICS</span></a>
-          <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/mqtt.sec"><strong>mqtt</strong><span>IoT</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/arp.wsec"><strong>arp</strong><span>network</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/demo.wimp"><strong>demo</strong><span>example</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/eth_ipv4_udp_tcp.wsec"><strong>eth_ipv4_udp_tcp</strong><span>network</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/icmp.wsec"><strong>icmp</strong><span>network</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/ipv6.wsec"><strong>ipv6</strong><span>network</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/pcap.wsec"><strong>pcap</strong><span>capture</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/pcapng_epb.wsec"><strong>pcapng_epb</strong><span>capture</span></a>
+          <a class="spec-chip" data-cat="net" href="https://github.com/DheelepN/wimp/blob/main/specs/syslog_soc.wimp"><strong>syslog_soc</strong><span>logging</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/bgp.wsec"><strong>bgp</strong><span>routing</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/dhcp.wsec"><strong>dhcp</strong><span>internet</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/dns.wimp"><strong>dns</strong><span>RFC 1035/6895</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/dns_wire.wsec"><strong>dns_wire</strong><span>.wsec layout</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/wimp_dns_guard.wimp"><strong>wimp_dns_guard</strong><span>.wimp guard</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/http1.wimp"><strong>http1</strong><span>RFC 9112 §6.3</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/http2.wsec"><strong>http2</strong><span>framing</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/ntp.wsec"><strong>ntp</strong><span>time</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/quic.wsec"><strong>quic</strong><span>transport</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/smb2.wsec"><strong>smb2</strong><span>files</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/ssh.wimp"><strong>ssh</strong><span>transport</span></a>
+          <a class="spec-chip" data-cat="core" href="https://github.com/DheelepN/wimp/blob/main/specs/tls_client_hello.wimp"><strong>tls_client_hello</strong><span>RFC 8446</span></a>
+          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/asn1_der.wsec"><strong>asn1_der</strong><span>binary</span></a>
+          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/elf64.wsec"><strong>elf64</strong><span>binary</span></a>
+          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/pe_coff.wsec"><strong>pe_coff</strong><span>binary</span></a>
+          <a class="spec-chip" data-cat="bin" href="https://github.com/DheelepN/wimp/blob/main/specs/zip_local.wsec"><strong>zip_local</strong><span>archive</span></a>
+          <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/dnp3.wsec"><strong>dnp3</strong><span>OT/ICS</span></a>
+          <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/modbus_tcp.wsec"><strong>modbus_tcp</strong><span>OT/ICS</span></a>
+          <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/mqtt.wsec"><strong>mqtt</strong><span>IoT</span></a>
         </div>
       </div>
     </section>
@@ -352,30 +356,30 @@ cargo clippy --locked --offline --all-targets -- -D warnings
           </div>
           <div>
             <h2>Honest non-goals</h2>
-            <p class="sec-lead" style="margin-bottom:16px">What this alpha release explicitly does <strong>not</strong> claim.</p>
+            <p class="sec-lead" style="margin-bottom:16px">What this alpha release explicitly does <strong>not</strong> claim. <a href="non-goals.html">Read full non-goals &rarr;</a></p>
             <ul class="list-clean">
               <li><strong>No constant-time execution</strong> guarantee across architectures.</li>
               <li><strong>No memory erasure / zeroization</strong> guarantee for RAM or swap.</li>
               <li><strong>No independent external security audit yet</strong> (self-tested, fuzzed, and Z3-checked only).</li>
-              <li><strong>Dual frontends in transition:</strong> Python reference compiler runs alongside <code>seclang-rs v0.2.0-alpha.1</code> until full AST/codegen parity lands. Internal paths rename before <code>v0.2.0</code>.</li>
+              <li><strong>Dual frontends in transition:</strong> Python reference compiler (<code>wimp</code>) runs alongside native <code>wimp-rs v0.2.0-alpha.1</code>; all internal crates, CLI, C ABI, and specs (<code>.wimp</code>/<code>.wsec</code>) are renamed off <code>seclang</code> / <code>.sec</code>.</li>
             </ul>
           </div>
         </div>
 
-        <h2 style="margin-top:52px">Level 5 Exit Scorecard (~Level 4.2–4.3 today)</h2>
+        <h2 style="margin-top:52px">Level 5 Exit Scorecard (~Level 4.4 today)</h2>
         <p class="sec-lead" style="margin-bottom:12px">Level 5 is binary across all 8 dimensions. <a href="https://github.com/DheelepN/wimp/blob/main/LEVEL5_ROADMAP.md">Read full LEVEL5_ROADMAP.md →</a></p>
         <div style="overflow-x:auto">
           <table class="road-table">
             <thead><tr><th>ID</th><th>Dimension</th><th>Current state</th><th>Status</th></tr></thead>
             <tbody>
-              <tr><th>D1</th><td>Native compiler &amp; core</td><td><code>seclang-rs v0.2.0-alpha.1</code>, 25/25 specs, <code>NeedMore</code> streaming; full AST/codegen port pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
-              <tr><th>D2</th><td>Performance &amp; targets</td><td>AWS x86_64 + Graviton3 verified; <code>maturin</code> wheels, <code>wasm32</code> &amp; competitor suite pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
-              <tr><th>D3</th><td>Protocol ecosystem</td><td>25 <code>.sec</code> specs + Wireshark Lua stub + <code>triage</code> CLI</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
-              <tr><th>D4</th><td>Verification &amp; fuzzing</td><td>1.10B+ batch fuzz execs (0 panics), 14/14 Z3 UNSAT; 24/7 OSS-Fuzz &amp; MSan/TSan pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
-              <tr><th>D5</th><td>Supply chain &amp; legal</td><td><code>MIT OR Apache-2.0</code>, DCO, Scorecard CI, locked offline builds; SLSA L2–L3 pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
-              <tr><th>D6</th><td>Developer experience</td><td>CLI, <code>fmt</code>, cookbook, docs site, LSP MVP, real Wasm playground; VS Code publish pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D1</th><td>Native compiler &amp; core</td><td><code>wimp-rs v0.2.0-alpha.1</code>, 27/27 <code>.wsec</code>/<code>.wimp</code> specs, <code>SEC001</code>–<code>SEC030</code> parity matrix (<code>5/5</code> core tests), <code>NeedMore</code> streaming, <code>10M</code> fuzz (<code>0</code> panics); full AST/codegen unification pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D2</th><td>Performance &amp; targets</td><td>AWS <code>x86_64</code> + Graviton3 verified, <code>wimp_lang</code> wheel (<code>pip install</code> tested), <code>wimp_runtime.wasm</code> + CI-built <code>wimp_playground.wasm</code>, C11/Python bench harness; <code>nom</code>/<code>deku</code>/Spicy/Kaitai/EverParse &amp; macOS green CI pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D3</th><td>Protocol ecosystem</td><td>27 <code>.wimp</code>/<code>.wsec</code> specs + <code>wireshark_wimp.lua</code> + <code>triage</code>/<code>dns-check</code>/<code>http-check</code> CLIs; external <code>tshark</code>/<code>hickory-dns</code>/<code>rustls</code> diff suite pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D4</th><td>Verification &amp; fuzzing</td><td>1.13B+ batch fuzz execs (<code>0</code> panics), 18/18 CVE replays, 14/14 Z3 UNSAT, <code>ASan</code>/<code>UBSan</code>/<code>TSan</code> PASS; 24/7 OSS-Fuzz, <code>MSan</code> &amp; Kani proofs on emitted Rust pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D5</th><td>Supply chain &amp; legal</td><td><code>MIT OR Apache-2.0</code>, DCO, SHA-pinned workflows, <code>permissions: read-all</code>, zero committed <code>.wasm</code> binaries, SLSA attestations, double-build hash match; Scorecard &ge;8.0, branch protection, PGP key &amp; trademark check pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
+              <tr><th>D6</th><td>Developer experience</td><td><code>fmt</code>/<code>doc</code>/<code>new</code>/<code>triage</code>/<code>dns-check</code>/<code>http-check</code>, LSP w/ hover + quick-fixes (<code>&lt;100 ms</code>), <code>install.html</code>, <code>non-goals.html</code>, real Wasm playground (<code>16/16</code>); &ge;10 beta testers &amp; VS Code publish pending</td><td><span class="tag tag-prog">IN PROGRESS</span></td></tr>
               <tr><th>D7</th><td>Independent audit</td><td>Self-tested only; needs ≥1 third-party audit &amp; ≥10 external beta reviewers</td><td><span class="tag tag-todo">NOT STARTED</span></td></tr>
-              <tr><th>D8</th><td>Adoption &amp; governance</td><td>1 author, WIMP name chosen; Zenodo DOI, ≥2 maintainers &amp; 500+ wave outreach pending</td><td><span class="tag tag-todo">NOT STARTED</span></td></tr>
+              <tr><th>D8</th><td>Adoption &amp; governance</td><td>1 author, <code>wimp</code>/<code>.wsec</code>/<code>.wimp</code> renamed; Zenodo DOI, ≥2 maintainers &amp; 500+ wave outreach pending</td><td><span class="tag tag-todo">NOT STARTED</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -395,10 +399,12 @@ cargo clippy --locked --offline --all-targets -- -D warnings
         <div>
           <h4>Learn &amp; Docs</h4>
           <ul>
-            <li><a href="https://github.com/DheelepN/wimp#readme">README</a></li>
+            <li><a href="install.html">Install Guide (Linux / macOS / Windows)</a></li>
+            <li><a href="playground.html">Live WebAssembly Playground</a></li>
+            <li><a href="reference.html">Language Reference</a></li>
+            <li><a href="non-goals.html">Honest Non-Goals</a></li>
             <li><a href="https://github.com/DheelepN/wimp/blob/main/docs/COOKBOOK_REPLACE_ONE_PARSER.md">Drop-in Cookbook</a></li>
             <li><a href="https://github.com/DheelepN/wimp/blob/main/LEVEL5_ROADMAP.md">Level 5 Roadmap</a></li>
-            <li><a href="https://github.com/DheelepN/wimp/blob/main/CHANGELOG.md">Changelog</a></li>
           </ul>
         </div>
         <div>

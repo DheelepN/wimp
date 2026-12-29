@@ -1,36 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$PATH"
-export CARGO_TARGET_DIR=/tmp/seclang-target
-cd /mnt/c/Users/dheel/Documents/Phd/Research/seclang
+export CARGO_TARGET_DIR=/tmp/wimp-target
+cd /mnt/c/Users/dheel/Documents/Phd/Research/wimp
 
 echo "=== 1. Z3 14-PROOF SMT SUITE ==="
 python3 proofs/all_kernels_z3.py
 
 echo "=== 2. CARGO TEST (CORE + RUNTIME + 18 EXTENDED PARSERS) ==="
-cargo test --manifest-path seclang-rs/Cargo.toml --release
+cargo test --manifest-path wimp-rs/Cargo.toml --release
 
 echo "=== 3. CARGO CLIPPY (STRICT) ==="
-cargo clippy --manifest-path seclang-rs/Cargo.toml --all-targets
+cargo clippy --manifest-path wimp-rs/Cargo.toml --all-targets
 
 echo "=== 4. BUILD CLI + CDYLIB ==="
-cargo build --manifest-path seclang-rs/Cargo.toml --release --workspace
+cargo build --manifest-path wimp-rs/Cargo.toml --release --workspace
 
 echo "=== 5. NATIVE RUST OPTIMIZED BENCH (STACK 512B BITMAP) ==="
-/tmp/seclang-target/release/seclang bench
+/tmp/wimp-target/release/wimp bench
 
 echo "=== 6. 24-TARGET 100M NATIVE RUST FUZZ ==="
-/tmp/seclang-target/release/seclang fuzz 100000000
+/tmp/wimp-target/release/wimp fuzz 100000000
 
 echo "=== 7. PYTHON CTYPES DROP-IN + DIFFERENTIAL PARITY VS PURE PYTHON ==="
 python3 - << 'PY'
 import struct, sys
 sys.path.insert(0, ".")
-sys.path.insert(0, "seclang-rs/bindings/python")
-from seclang_native import SeclangNative, SeclangNativeError
-from seclang.runtime import DnsMessage, Hostname, SecError
+sys.path.insert(0, "wimp-rs/bindings/python")
+from wimp_native import WimpNative, WimpNativeError
+from wimp.runtime import DnsMessage, Hostname, SecError
 
-nat = SeclangNative("/tmp/seclang-target/release/libseclang_runtime.so")
+nat = WimpNative("/tmp/wimp-target/release/libwimp_runtime.so")
 def enc(s): return bytes([len(s)]) + s
 corpus = [
     struct.pack("!HHHHHH", 1, 0x0120, 1, 0, 0, 0) + enc(b"example") + enc(b"com") + b"\x00\x00\x01\x00\x01",
@@ -54,7 +54,7 @@ for i, pkt in enumerate(corpus):
     try:
         rs_h = nat.validate_dns_query(pkt, expand_budget=4096)
         rs_ok = True
-    except SeclangNativeError:
+    except WimpNativeError:
         rs_h, rs_ok = None, False
     assert py_ok == rs_ok and py_h == rs_h, f"DIVERGENCE case {i}: py=({py_ok},{py_h}) rs=({rs_ok},{rs_h})"
     agree += 1
@@ -88,7 +88,7 @@ for ts, p in enumerate((p1, p2, p3), 1):
     out.extend(struct.pack("<IIII", ts, 0, len(p), len(p)) + p)
 Path("/tmp/sample_triage.pcap").write_bytes(out)
 PY
-/tmp/seclang-target/release/seclang triage /tmp/sample_triage.pcap
+/tmp/wimp-target/release/wimp triage /tmp/sample_triage.pcap
 
 echo "=== 9. FULL-VALIDATION C11 -O3 DNS BENCHMARK (WITH HEADER/BITMAP/BUDGET) ==="
 cat > /tmp/dns_c_full.c << 'EOF'
@@ -140,6 +140,6 @@ gcc -O3 -std=c11 -Wall -Wextra -Werror /tmp/dns_c_full.c -o /tmp/dns_c_full
 /tmp/dns_c_full
 
 echo "=== 10. CHECK FMT + IAM POLICY JSON ==="
-/tmp/seclang-target/release/seclang fmt specs/dns.sec | wc -l
+/tmp/wimp-target/release/wimp fmt specs/dns.wimp | wc -l
 python3 -m json.tool docs/aws_iam_policy_level45.json >/dev/null && echo "IAM POLICY JSON VALID"
 echo "=== DONE ==="

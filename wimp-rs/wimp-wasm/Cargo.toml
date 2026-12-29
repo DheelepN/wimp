@@ -1,0 +1,12 @@
+[package]
+name = "wimp-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wimp-core = { path = "../wimp-core" }
+wimp-runtime = { path = "../wimp-runtime" }

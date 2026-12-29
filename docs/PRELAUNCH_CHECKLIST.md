@@ -5,13 +5,13 @@ Everything below is local-only until **you** choose the permanent name, GitHub h
 ## 1. Lock Permanent Identity (`WIMP` — Wire Integrity & Memory-safe Programming)
 - [x] Selected **`WIMP` — Wire Integrity & Memory-safe Programming** (renamed off `seclang` to avoid ModSecurity `SecLang` collision; lead with full form in all outreach emails).
 - [ ] Run trademark check (IP India / USPTO / EUIPO / WIPO) for `WIMP` in software Class 9/42 before buying a standalone domain.
-- [ ] Rename internal `seclang/` / `seclang-rs/` crates (`wimp-lang`, `wimp-runtime`, `wimp` CLI) before publishing to `crates.io` / `PyPI`.
+- [ ] Rename internal `wimp/` / `wimp-rs/` crates (`wimp-lang`, `wimp-runtime`, `wimp` CLI) before publishing to `crates.io` / `PyPI`.
 - [ ] Update copyright owner line in `LICENSE-MIT` and `CITATION.cff` if desired (personal legal name vs org).
 - [ ] Create a neutral **GitHub Organization** (`github.com/wimp-lang/...` or chosen org) rather than personal-account-only URL if planning enterprise outreach.
 
 ## 2. Initialize & Push Repository (ONLY when ready)
 ```bash
-cd seclang
+cd wimp
 git init -b main
 # Confirm .gitignore excludes secrets, aws_state.json, wave_tracker.csv, suppression_list.csv
 git status

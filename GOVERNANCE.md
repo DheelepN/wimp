@@ -3,7 +3,7 @@
 ## License & Intellectual Property
 - **Dual-licensed `MIT OR Apache-2.0`** (explicit Apache-2.0 §3 patent grant + GPLv2 compatibility via MIT). Full verbatim texts live in `LICENSE-MIT` and `LICENSE-APACHE`.
 - **Contributions:** Accepted under the **Developer Certificate of Origin (DCO 1.1)** via `git commit -s` (`Signed-off-by:`), keeping contribution friction low with no CLA assignment wall.
-- **Generated code outputs:** Users retain ownership of code emitted by `seclang build` from their own `.sec` specs.
+- **Generated code outputs:** Users retain ownership of code emitted by `wimp build` from their own `.wsec`/`.wimp` specs.
 
 ## Project Guarantees
 - **Eject hatch:** Every module compiles to clean, readable, zero-dependency Rust/C/Python outputs so adopters are never locked in if maintenance slows.
