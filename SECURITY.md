@@ -26,7 +26,7 @@ See also: [LEVEL5_ROADMAP.md](https://github.com/DheelepN/wimp/blob/main/LEVEL5_
 Please do **not** open public issues for security vulnerabilities.
 
 1. Submit a private report via [GitHub Private Vulnerability Reporting](https://github.com/DheelepN/wimp/security/advisories/new) (or review existing advisories at [github.com/DheelepN/wimp/security/advisories](https://github.com/DheelepN/wimp/security/advisories)).
-2. For general project contact before a PGP-backed `security@` domain alias is published, reference the repository security advisory thread directly.
+2. Encrypt sensitive disclosures with the project OpenPGP public key: [docs/security-pgp.asc](https://dheelepn.github.io/wimp/security-pgp.asc) (`Ed25519` / `Curve25519`, expires `2028-12-28`, fingerprint: `7A39 C824 9D17 9879 7F74  2192 13B4 1341 2633 6716`).
 3. Target triage SLAs (best-effort until multi-maintainer staffing is live): acknowledgement within `72 hours`, severity assessment within `7 days`, coordinated patch/advisory disclosure within `30–90 days` depending on severity.
 
 ## Supported Versions

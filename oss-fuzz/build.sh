@@ -1,7 +1,7 @@
 #!/bin/bash -eu
-# Builds WIMP's zero-dependency native runtime as a staticlib and links the C libFuzzer harness.
-cargo build --locked --offline --manifest-path "$SRC/wimp/wimp-rs/Cargo.toml" -p wimp-runtime --lib --release
-clang $CFLAGS -fsanitize=fuzzer-no-link -c "$SRC/wimp/fuzz/dns_http_libfuzzer.c" -o /tmp/harness.o
-clang++ $CXXFLAGS $LIB_FUZZING_ENGINE /tmp/harness.o \
-  "$SRC/wimp/wimp-rs/target/release/libwimp_runtime.a" \
-  -lpthread -ldl -lm -o "$OUT/wimp_runtime_fuzzer"
+# Google OSS-Fuzz build script for WIMP (3 coverage-guided cargo-fuzz Rust targets).
+cd "$SRC/wimp"
+cargo fuzz build --fuzz-dir fuzz -O --debug-assertions
+for target in wimp_dns wimp_protocols wimp_compiler; do
+    cp "fuzz/target/x86_64-unknown-linux-gnu/release/$target" "$OUT/$target"
+done

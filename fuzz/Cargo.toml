@@ -1,0 +1,37 @@
+[package]
+name = "wimp-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace]
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+wimp-runtime = { path = "../wimp-rs/wimp-runtime" }
+wimp-core = { path = "../wimp-rs/wimp-core" }
+
+[[bin]]
+name = "wimp_dns"
+path = "fuzz_targets/wimp_dns.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "wimp_protocols"
+path = "fuzz_targets/wimp_protocols.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "wimp_compiler"
+path = "fuzz_targets/wimp_compiler.rs"
+test = false
+doc = false
+bench = false
