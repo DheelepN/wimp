@@ -1,0 +1,7 @@
+language: rust
+main_repo: "https://github.com/DheelepN/wimp.git"
+fuzzing_engines:
+  - libfuzzer
+sanitizers:
+  - address
+  - undefined

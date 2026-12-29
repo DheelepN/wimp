@@ -8,6 +8,13 @@ on:
         description: "Fuzz iterations across 24 native targets"
         default: "25000000"
         required: false
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fuzz.yml"
+      - "fuzz/**"
+      - "oss-fuzz/**"
+      - ".clusterfuzzlite/**"
 
 permissions: read-all
 
@@ -22,13 +29,21 @@ jobs:
           persist-credentials: false
       - name: Install clang, libclang-rt-dev, and Z3
         run: sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev z3
-      - name: Build native Rust CLI and runtime cdylib
+      - name: Build native Rust CLI and runtime cdylib/staticlib
         run: cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
       - name: Run 24-target native fuzz campaign + compiler fuzz
         run: |
           ITERS="${{ github.event.inputs.iterations || '25000000' }}"
           wimp-rs/target/release/wimp fuzz "$ITERS" | tee fuzz_report.json
           wimp-rs/target/release/wimp fuzz-compiler 1000000 | tee -a fuzz_report.json
+      - name: Build and run libFuzzer + ASan coverage-guided harness (10s)
+        run: |
+          clang -O1 -g -fsanitize=fuzzer-no-link -c fuzz/dns_http_libfuzzer.c -o /tmp/wimp_fuzz.o
+          clang -O1 -g -fsanitize=fuzzer,address /tmp/wimp_fuzz.o \
+            wimp-rs/target/release/libwimp_runtime.a -lpthread -ldl -lm -o /tmp/wimp_libfuzzer
+          mkdir -p /tmp/fuzz_corpus
+          printf '\x12\x34\x01\x20\x00\x01\x00\x00\x00\x00\x00\x00\x04wimp\x04test\x00\x00\x01\x00\x01' > /tmp/fuzz_corpus/dns_ok
+          /tmp/wimp_libfuzzer -max_total_time=10 -print_final_stats=1 /tmp/fuzz_corpus 2>&1 | tee libfuzzer_report.txt
       - name: Run ASan + UBSan + TSan checks against C ABI
         run: |
           cat <<'EOF' > /tmp/san_chk.c
@@ -77,4 +92,24 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fuzz-report
-          path: fuzz_report.json
+          path: |
+            fuzz_report.json
+            libfuzzer_report.txt
+
+  msan-nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install Rust nightly + rust-src for MSan -Zbuild-std
+        run: |
+          rustup toolchain install nightly --profile minimal --component rust-src
+      - name: Run wimp-runtime tests under MemorySanitizer (MSan)
+        env:
+          RUSTFLAGS: "-Zsanitizer=memory -Zsanitizer-memory-track-origins=1"
+        run: |
+          cargo +nightly test -Zbuild-std --manifest-path wimp-rs/Cargo.toml -p wimp-runtime --lib --target x86_64-unknown-linux-gnu

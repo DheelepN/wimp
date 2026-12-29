@@ -1,0 +1,11 @@
+homepage: "https://github.com/DheelepN/wimp"
+language: rust
+primary_contact: "dheelep.phd@gmail.com"
+auto_ccs:
+  - "dheelep.phd@gmail.com"
+main_repo: "https://github.com/DheelepN/wimp.git"
+fuzzing_engines:
+  - libfuzzer
+sanitizers:
+  - address
+  - undefined

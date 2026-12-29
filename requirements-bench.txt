@@ -1,0 +1,7 @@
+# Hash-pinned Python dependencies for competitor-bench.yml (OpenSSF Scorecard PinnedDependenciesID)
+dnspython==2.9.2 \
+    --hash=sha256:af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8
+scapy==2.8.0 \
+    --hash=sha256:abf855145ee829a42b2eb28983cd6a0a52b12a31d3f861cb7be36791195ed9aa
+kaitaistruct==0.11 \
+    --hash=sha256:5c6ce79177b4e193a577ecd359e26516d1d6d000a0bffd6e1010f2a46a62a561

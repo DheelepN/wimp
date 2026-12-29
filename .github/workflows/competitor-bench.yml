@@ -5,7 +5,13 @@ on:
     - cron: "41 4 * * 1"
   push:
     branches: [main]
-    paths: ["bench-ext/**", "bridges/wireshark_wimp.lua", "scripts/test_tshark_lua_bridge.py"]
+    paths:
+      - "bench-ext/**"
+      - "bridges/wireshark_wimp.lua"
+      - "scripts/test_tshark_lua_bridge.py"
+      - "scripts/bench_ext_parsers.py"
+      - "requirements-bench.txt"
+      - ".github/workflows/competitor-bench.yml"
 
 permissions: read-all
 
@@ -18,11 +24,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Install tshark, dnspython, and scapy
+      - name: Install tshark and hash-pinned Python deps
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
-          python3 -m pip install --no-cache-dir dnspython scapy
+          python3 -m pip install --require-hashes --only-binary=:all: --no-cache-dir -r requirements-bench.txt
       - name: Build and run external Rust competitor benchmark (hickory-proto, httparse, nom, deku)
         run: |
           cargo run --manifest-path bench-ext/Cargo.toml --release | tee bench_ext_report.json
@@ -62,3 +68,46 @@ jobs:
         with:
           name: competitor-bench-report
           path: bench_ext_report.json
+
+  ext-parsers-bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install hash-pinned Python runtime (kaitaistruct)
+        run: python3 -m pip install --require-hashes --only-binary=:all: --no-cache-dir -r requirements-bench.txt
+      - name: Install Kaitai Struct Compiler 0.11 (SHA-256 verified)
+        run: |
+          curl -fsSL "https://github.com/kaitai-io/kaitai_struct_compiler/releases/download/0.11/kaitai-struct-compiler_0.11_all.deb" -o /tmp/ksc.deb
+          echo "28d6b6ec917e394ed41cb6f62169a8f6b584d9a5242cbe0785b0568d95e032ea  /tmp/ksc.deb" | sha256sum -c -
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/ksc.deb
+          rm -f /tmp/ksc.deb
+      - name: Install Zeek (bundled Spicy compiler & driver)
+        run: |
+          UBUNTU_VER=$(lsb_release -rs)
+          echo "deb http://download.opensuse.org/repositories/security:/zeek/xUbuntu_${UBUNTU_VER}/ /" | sudo tee /etc/apt/sources.list.d/security:zeek.list
+          curl -fsSL "https://download.opensuse.org/repositories/security:/zeek/xUbuntu_${UBUNTU_VER}/Release.key" | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/security_zeek.gpg > /dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y zeek-core || sudo DEBIAN_FRONTEND=noninteractive apt-get install -y zeek
+      - name: Install EverParse v2026.08.21 (SHA-256 verified)
+        run: |
+          curl -fsSL "https://github.com/project-everest/everparse/releases/download/v2026.08.21/everparse_v2026.08.21_Linux_x86_64.tar.gz" -o /tmp/everparse.tar.gz
+          echo "b96f5de71df42f5ea861bd4115a892371f10dac9b1249e08a6a92bca180b46a5  /tmp/everparse.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/everparse"
+          tar -xzf /tmp/everparse.tar.gz -C "$HOME/everparse"
+          rm -f /tmp/everparse.tar.gz
+      - name: Run Kaitai Struct, Zeek Spicy & EverParse 3D benchmarks
+        env:
+          EVERPARSE_DIR: /home/runner/everparse
+        run: |
+          export PATH="/opt/zeek/bin:$PATH"
+          python3 scripts/bench_ext_parsers.py ext_parsers_report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ext-parsers-bench-report
+          path: ext_parsers_report.json
