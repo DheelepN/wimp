@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WIMP Language Reference — .wimp &amp; .wsec</title>
+  <link rel="icon" type="image/svg+xml" href="img/wimp-mark.svg?v=4" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon fill="#5b21b6" points="4.0,16.9 15.3,51.8 21.3,51.8 31.1,29.1 39.9,52.0 46.1,52.0 60.0,12.0 53.6,16.1 43.1,42.8 33.9,19.7 28.8,19.7 18.7,43.0 10.8,20.8"/>
+        </svg>
+        <span>WIMP</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="playground.html">Playground</a>
+        <a href="registry/index.json">Registry</a>
+        <a href="https://github.com/DheelepN/wimp">GitHub</a>
+      </nav>
+      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.2.0-alpha.1</a>
+    </div>
+  </header>
+
+  <main class="band">
+    <div class="wrap">
+      <h1>WIMP Language Reference</h1>
+      <p class="sec-lead">Official syntax, file extensions (<code>.wimp</code> / <code>.wsec</code>), universal wire parser, hardened package manager (<code>seclang pkg</code>), and LSP setup.</p>
+
+      <h2>1. File Extensions</h2>
+      <ul class="list-clean">
+        <li><strong><code>.wimp</code></strong> — programs, boundary <code>guard</code> functions, pipelines, and <code>sink</code> policies.</li>
+        <li><strong><code>.wsec</code></strong> — pure declarative <code>wire</code> protocol/file layouts (zero IO, mandatory expansion caps).</li>
+        <li><strong><code>.sec</code></strong> — legacy extension retained for backwards compatibility across the initial 25 specs.</li>
+      </ul>
+
+      <h2 style="margin-top:36px">2. Signature Boundary Syntax</h2>
+      <div class="code-box" style="margin-top:12px">
+        <pre><span class="cm">// .wsec layout with bracketed policy header: [endian, cap N, mode]</span>
+<span class="kw">wire</span> DnsQuery [be, cap 4096, canonical_build] {
+    id: u16
+    <span class="kw">repeat</span> { len: u8 }
+}
+
+<span class="cm">// .wimp guard function using `?T` (untrusted) and `!T` (secret) sigils</span>
+<span class="kw">guard</span> <span class="fn">lookup</span>(raw: ?bytes, api_key: !bytes) {
+    <span class="kw">let</span> host = raw |&gt; parse DnsQuery |&gt; verify Hostname
+    <span class="kw">let</span> _tok = <span class="kw">unseal</span> api_key <span class="kw">because</span> <span class="str">"outbound resolver auth header"</span>
+    <span class="kw">sink</span> exec <span class="str">"/usr/bin/dig"</span> [<span class="str">"-q"</span>, host, <span class="str">"-t"</span>, <span class="str">"A"</span>]
+}</pre>
+      </div>
+      <table class="road-table" style="margin-top:16px">
+        <thead><tr><th>Construct</th><th>Meaning</th><th>Enforced Rule</th></tr></thead>
+        <tbody>
+          <tr><th><code>?T</code></th><td>Untrusted external input (alias for <code>untrusted T</code>)</td><td>Blocked from <code>sink exec</code> / <code>sink log</code> without <code>|&gt; verify</code> (<code>SEC002</code>)</td></tr>
+          <tr><th><code>!T</code></th><td>Secret value (alias for <code>secret T</code>)</td><td>Blocked from <code>print</code>, <code>log</code>, <code>panic</code>, <code>exec</code>, <code>==</code>, <code>/</code>, <code>%</code>, and unredacted <code>@derive(Debug)</code></td></tr>
+          <tr><th><code>wire [..]</code></th><td>Pure declarative binary layout</td><td><code>repeat</code> requires <code>cap N</code> / <code>expand_budget</code> (<code>SEC024</code>)</td></tr>
+          <tr><th><code>guard</code></th><td>Boundary function handling external input</td><td>Tracks taint/secret sigils across parameters</td></tr>
+          <tr><th><code>|&gt;</code></th><td>Left-to-right taint-clearing pipeline</td><td><code>verify Hostname | ConfinedPath | LogSafeText | CsvSafeCell</code> clears taint</td></tr>
+          <tr><th><code>unseal x because "..."</code></th><td>Audited secret reveal</td><td>Empty/missing reason fails compile (<code>SEC019</code>); logged to SARIF 2.1.0</td></tr>
+          <tr><th><code>sink exec|log|print</code></th><td>Explicit boundary exit</td><td>Rejects shells (<code>SEC003</code>), unverified <code>?T</code> (<code>SEC002</code>), and <code>!T</code> leaks (<code>SEC010</code>)</td></tr>
+        </tbody>
+      </table>
+
+      <h2 style="margin-top:40px">3. Ready-to-Use Universal Wire Parser (26 Protocols)</h2>
+      <div class="install-box">
+seclang parse --list<br/>
+seclang parse dns hex:5749010000010000000000000477696d7004746573740000010001<br/>
+seclang parse http1 request.bin<br/>
+seclang parse tls client_hello.bin
+      </div>
+      <p style="margin-top:10px;color:var(--muted)">Also exported as a zero-copy Rust API (<code>seclang_runtime::parser_api::parse_to_json</code>) and panic-safe C ABI / Wasm export (<code>wimp_parse_json</code> paired with <code>seclang_free_buf</code>).</p>
+
+      <h2 style="margin-top:40px">4. Hardened Package Manager (<code>seclang pkg</code>)</h2>
+      <p style="color:var(--muted)">Pure declarative packages pinned by FIPS 180-4 SHA-256 in <code>wimp.lock</code>. <strong>Zero install-time code execution</strong> (no <code>postinstall</code> or <code>setup.py</code>). Every <code>add</code> runs static checks and refuses <code>reveal</code>/<code>unsafe</code>/<code>exec</code>/<code>ffi</code> unless explicitly opted in with <code>--allow-*</code>.</p>
+      <div class="install-box">
+seclang pkg init my_app<br/>
+seclang pkg add specs/arp.sec<br/>
+seclang pkg verify<br/>
+seclang pkg list<br/>
+seclang pkg audit<br/>
+seclang pkg index specs docs/registry/index.json
+      </div>
+      <p style="margin-top:10px;color:var(--muted)">Live static registry index: <a href="registry/index.json"><code>docs/registry/index.json</code></a>. Optional read-only Cloudflare Worker API blueprint lives in <code>workers/wimp-registry/</code>.</p>
+
+      <h2 style="margin-top:40px">5. Codegen, Scaffolding &amp; LSP Editor Setup</h2>
+      <div class="install-box">
+seclang new my_project<br/>
+seclang build specs/wimp_dns_guard.wimp --target rust -o dist_rust<br/>
+seclang build specs/wimp_dns_guard.wimp --target c-header -o dist_c<br/>
+seclang build specs/wimp_dns_guard.wimp --target python -o dist_py<br/>
+seclang doc specs/wimp_dns_guard.wimp<br/>
+seclang lsp   <span style="color:var(--muted)"># stdio JSON-RPC Language Server (diagnostics + hover)</span>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-bot" style="margin-top:0;border-top:0;padding-top:0">
+      <span>WIMP · Wire Integrity &amp; Memory-safe Programming · MIT OR Apache-2.0</span>
+      <span><a href="index.html">Back to home</a> · <a href="playground.html">Playground</a></span>
+    </div>
+  </footer>
+</body>
+</html>

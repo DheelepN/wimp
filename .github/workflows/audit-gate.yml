@@ -1,0 +1,41 @@
+name: WIMP Spec Audit Gate
+on:
+  pull_request:
+    paths: ["specs/**", "seclang-rs/**"]
+  push:
+    branches: [main]
+    paths: ["specs/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  audit-specs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native seclang checker
+        run: cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --bin seclang
+      - name: Static check, capability audit & lockfile integrity
+        run: |
+          set -e
+          mkdir -p sarif_out
+          shopt -s nullglob
+          for f in specs/*.sec specs/*.wimp specs/*.wsec; do
+            seclang-rs/target/release/seclang check "$f"
+            base=$(basename "$f")
+            seclang-rs/target/release/seclang audit "$f" --format sarif > "sarif_out/${base}.sarif"
+            # Block unexpected unsafe or ffi capabilities in core specs
+            if grep -qE '"ruleId":"seclang\.audit\.(unsafe|ffi)"' "sarif_out/${base}.sarif"; then
+              echo "FAIL: unapproved unsafe/ffi site in $f"
+              exit 1
+            fi
+          done
+      - name: Verify registry index matches specs/ SHA-256 hashes
+        run: |
+          seclang-rs/target/release/seclang pkg index specs /tmp/index_check.json
+          diff -u docs/registry/index.json /tmp/index_check.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sarif-audit-manifests
+          path: sarif_out/

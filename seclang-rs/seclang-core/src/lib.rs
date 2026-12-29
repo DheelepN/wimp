@@ -7,6 +7,8 @@
 
 use std::collections::{HashMap, HashSet};
 
+pub mod codegen;
+
 pub const MAX_SOURCE_BYTES: usize = 1_048_576;
 pub const MAX_TOKENS: usize = 100_000;
 pub const MAX_AST_DEPTH: usize = 64;
@@ -135,7 +137,7 @@ pub struct Token {
     pub span: Span,
 }
 
-const MULTI_OPS: &[&str] = &["=>", "->", "==", "!=", "<=", ">=", "&&", "||", "<<", ">>", ":=", "+=", "-=", "::"];
+const MULTI_OPS: &[&str] = &["|>", "=>", "->", "==", "!=", "<=", ">=", "&&", "||", "<<", ">>", ":=", "+=", "-=", "::"];
 
 pub fn tokenize(src: &str, file: &str) -> Result<Vec<Token>, Diagnostic> {
     if src.len() > MAX_SOURCE_BYTES {
@@ -517,8 +519,8 @@ pub fn check_source(src: &str, file: &str) -> CheckResult {
             i = (j + 1).min(toks.len() - 1);
             continue;
         }
-        // packet check (budget + duplicate fields)
-        if brace_depth == 0 && t.kind == TokKind::Ident && t.value == "packet" && i + 1 < toks.len() {
+        // packet / wire check (budget + duplicate fields)
+        if brace_depth == 0 && t.kind == TokKind::Ident && matches!(t.value.as_str(), "packet" | "wire") && i + 1 < toks.len() {
             let pname = toks[i + 1].value.clone();
             if !seen_packets.insert(pname.clone()) {
                 diags.push(Diagnostic { code: "SEC030", severity: "error", message: format!("duplicate packet `{pname}`"), span: t.span.clone(), hint: None });
@@ -527,9 +529,10 @@ pub fn check_source(src: &str, file: &str) -> CheckResult {
             audit.push(AuditEntry { kind: "packet", function: format!("packet:{pname}"), span: t.span.clone(), detail: String::new() });
             let mut j = i + 2;
             let mut has_budget = false;
-            if j < toks.len() && toks[j].value == "(" {
-                while j < toks.len() && toks[j].value != ")" {
-                    if matches!(toks[j].value.as_str(), "expand_budget" | "budget" | "max_wire_len") {
+            if j < toks.len() && matches!(toks[j].value.as_str(), "(" | "[") {
+                let close = if toks[j].value == "(" { ")" } else { "]" };
+                while j < toks.len() && toks[j].value != close {
+                    if matches!(toks[j].value.as_str(), "expand_budget" | "budget" | "max_wire_len" | "cap") {
                         has_budget = true;
                     }
                     j += 1;
@@ -566,8 +569,8 @@ pub fn check_source(src: &str, file: &str) -> CheckResult {
             i = j.min(toks.len() - 1);
             continue;
         }
-        // fn declaration
-        if brace_depth == 0 && t.kind == TokKind::Ident && t.value == "fn" && i + 1 < toks.len() {
+        // fn / guard declaration (supports `?T` untrusted and `!T` secret sigils)
+        if brace_depth == 0 && t.kind == TokKind::Ident && matches!(t.value.as_str(), "fn" | "guard") && i + 1 < toks.len() {
             cur_fn = toks[i + 1].value.clone();
             if !seen_fns.insert(cur_fn.clone()) {
                 diags.push(Diagnostic { code: "SEC030", severity: "error", message: format!("duplicate function `{cur_fn}`"), span: t.span.clone(), hint: None });
@@ -582,9 +585,9 @@ pub fn check_source(src: &str, file: &str) -> CheckResult {
                     let mut is_u = false;
                     let mut is_s = false;
                     let mut k = j + 2;
-                    while k < toks.len() && matches!(toks[k].value.as_str(), "untrusted" | "secret") {
-                        if toks[k].value == "untrusted" { is_u = true; }
-                        if toks[k].value == "secret" { is_s = true; }
+                    while k < toks.len() && matches!(toks[k].value.as_str(), "untrusted" | "secret" | "?" | "!") {
+                        if matches!(toks[k].value.as_str(), "untrusted" | "?") { is_u = true; }
+                        if matches!(toks[k].value.as_str(), "secret" | "!") { is_s = true; }
                         k += 1;
                     }
                     let base = toks.get(k).map(|x| x.value.clone()).unwrap_or_default();
@@ -631,10 +634,20 @@ pub fn check_source(src: &str, file: &str) -> CheckResult {
                 }
                 if toks[j].value == "secret" && j > i + 1 { secret_rhs = true; }
                 if toks[j].value == "untrusted" { is_u = true; }
+                if toks[j].value == "!" && toks.get(j + 1).map(|x| x.kind == TokKind::Ident).unwrap_or(false) && j == i + 2 { secret_rhs = true; }
+                if toks[j].value == "?" && toks.get(j + 1).map(|x| x.kind == TokKind::Ident).unwrap_or(false) && j == i + 2 { is_u = true; }
                 if ENDIAN_TYPES.contains(&toks[j].value.as_str()) { base = toks[j].value.clone(); }
                 if matches!(toks[j].value.as_str(), "Hostname" | "ConfinedPath" | "LogSafeText" | "CsvSafeCell") {
                     base = toks[j].value.clone();
                     is_u = false;
+                }
+                if toks[j].value == "verify" {
+                    if let Some(v) = toks.get(j + 1) {
+                        if matches!(v.value.as_str(), "Hostname" | "ConfinedPath" | "LogSafeText" | "CsvSafeCell") {
+                            base = v.value.clone();
+                            is_u = false;
+                        }
+                    }
                 }
                 if toks[j].value == "==" || toks[j].value == "!=" || toks[j].value == "<" || toks[j].value == ">" || toks[j].value == "/" || toks[j].value == "%" {
                     let prev_sec = j > 0 && env.get(&toks[j - 1].value).map(|s| s.secret).unwrap_or(false);
@@ -707,6 +720,104 @@ pub fn check_source(src: &str, file: &str) -> CheckResult {
             }
             audit.push(AuditEntry { kind: "reveal", function: cur_fn.clone(), span: t.span.clone(), detail: reason });
         }
+        // WIMP native syntax: `unseal <expr> because "reason"`
+        if t.kind == TokKind::Ident && t.value == "unseal" {
+            let mut reason = String::new();
+            let mut found_because = false;
+            if let Some(next_kw) = toks.get(i + 2) {
+                if next_kw.value == "because" {
+                    found_because = true;
+                    if let Some(rt) = toks.get(i + 3) {
+                        if rt.kind == TokKind::Str && !rt.value.trim().is_empty() {
+                            reason = rt.value.clone();
+                        }
+                    }
+                }
+            }
+            if !found_because || reason.is_empty() {
+                diags.push(Diagnostic {
+                    code: "SEC019",
+                    severity: "error",
+                    message: "`unseal` requires `because \"non-empty reason\"`".into(),
+                    span: t.span.clone(),
+                    hint: Some("example: unseal api_key because \"outbound auth header\""),
+                });
+            }
+            audit.push(AuditEntry { kind: "reveal", function: cur_fn.clone(), span: t.span.clone(), detail: reason });
+        }
+        // WIMP native syntax: `sink exec "/abs/bin" [...]` | `sink log arg` | `sink print arg`
+        if t.kind == TokKind::Ident && t.value == "sink" {
+            if let Some(kind_tok) = toks.get(i + 1) {
+                match kind_tok.value.as_str() {
+                    "exec" => {
+                        audit.push(AuditEntry { kind: "exec", function: cur_fn.clone(), span: t.span.clone(), detail: "sink".into() });
+                        if let Some(arg0) = toks.get(i + 2) {
+                            if arg0.kind != TokKind::Str || SHELLS.contains(&arg0.value.as_str()) {
+                                diags.push(Diagnostic {
+                                    code: "SEC003",
+                                    severity: "error",
+                                    message: "`sink exec` requires a non-shell string literal binary path".into(),
+                                    span: arg0.span.clone(),
+                                    hint: Some("example: sink exec \"/usr/bin/dig\" [\"-q\", host]"),
+                                });
+                            }
+                        }
+                        // Reject untrusted variables passed directly inside the arg list
+                        let mut k = i + 3;
+                        while k < toks.len() && toks[k].value != "]" && toks[k].value != "}" && toks[k].value != "\n" && toks[k].span.line == t.span.line {
+                            if toks[k].kind == TokKind::Ident {
+                                if let Some(sym) = env.get(&toks[k].value) {
+                                    if sym.untrusted {
+                                        diags.push(Diagnostic {
+                                            code: "SEC002",
+                                            severity: "error",
+                                            message: format!("untrusted `{}` cannot reach `sink exec` without `|> verify ...`", toks[k].value),
+                                            span: toks[k].span.clone(),
+                                            hint: Some("pipe through `|> verify Hostname` first"),
+                                        });
+                                    }
+                                    if sym.secret {
+                                        diags.push(Diagnostic {
+                                            code: "SEC010",
+                                            severity: "error",
+                                            message: format!("secret `{}` cannot reach `sink exec`", toks[k].value),
+                                            span: toks[k].span.clone(),
+                                            hint: Some("never pass secrets in argv"),
+                                        });
+                                    }
+                                }
+                            }
+                            k += 1;
+                        }
+                    }
+                    "log" | "print" => {
+                        if let Some(arg) = toks.get(i + 2) {
+                            if let Some(sym) = env.get(&arg.value) {
+                                if sym.secret {
+                                    diags.push(Diagnostic {
+                                        code: "SEC010",
+                                        severity: "error",
+                                        message: format!("cannot pass `secret` `{}` to `sink {}`", arg.value, kind_tok.value),
+                                        span: arg.span.clone(),
+                                        hint: Some("remove secret or explicitly `unseal` with a reason"),
+                                    });
+                                }
+                                if sym.untrusted && kind_tok.value == "log" {
+                                    diags.push(Diagnostic {
+                                        code: "SEC002",
+                                        severity: "error",
+                                        message: format!("untrusted `{}` cannot reach `sink log` without `|> verify LogSafeText`", arg.value),
+                                        span: arg.span.clone(),
+                                        hint: None,
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
         if t.kind == TokKind::Ident && t.value == "ffi" && toks.get(i + 1).map(|x| x.value.as_str()) == Some(".") {
             audit.push(AuditEntry { kind: "ffi", function: cur_fn.clone(), span: t.span.clone(), detail: String::new() });
             if unsafe_depth == 0 {
@@ -751,5 +862,51 @@ mod tests {
         let s = r.to_sarif();
         assert!(s.contains("\"version\":\"2.1.0\""));
         assert!(s.contains("seclang.audit.unsafe"));
+    }
+
+    #[test]
+    fn wimp_unique_syntax_pass_and_fail() {
+        // Must pass: `wire [...]`, `guard`, `?bytes`, `|> parse |> verify`, `unseal ... because`, `sink exec`
+        let ok_src = r#"
+wire DnsQuery [be, cap 4096, strict] {
+    id: u16
+    repeat { tag: u8 }
+}
+guard lookup(raw: ?bytes, token: !bytes) {
+    let host = raw |> parse DnsQuery |> verify Hostname
+    let _tok = unseal token because "outbound auth header"
+    sink exec "/usr/bin/dig" ["-q", host, "-t", "A"]
+}
+"#;
+        let ok_res = check_source(ok_src, "wimp_ok.wimp");
+        assert!(ok_res.is_ok(), "unexpected errors: {:?}", ok_res.diagnostics);
+        assert_eq!(ok_res.packets, vec!["DnsQuery"]);
+        assert_eq!(ok_res.functions, vec!["lookup"]);
+        assert!(ok_res.audit.iter().any(|e| e.kind == "reveal" && e.detail == "outbound auth header"));
+        assert!(ok_res.audit.iter().any(|e| e.kind == "exec"));
+
+        // Must fail: unverified `?bytes` reaching `sink exec` (SEC002)
+        let bad_taint = check_source("guard g(raw: ?bytes) { sink exec \"/usr/bin/dig\" [\"-q\", raw] }", "t.wimp");
+        assert!(bad_taint.diagnostics.iter().any(|d| d.code == "SEC002"));
+
+        // Must fail: `!bytes` secret reaching `sink log` / `sink print` / `sink exec` (SEC010)
+        let bad_sec = check_source("guard g(k: !bytes) { sink log k }", "t.wimp");
+        assert!(bad_sec.diagnostics.iter().any(|d| d.code == "SEC010"));
+
+        // Must fail: `unseal` without `because "..."` (SEC019)
+        let bad_unseal = check_source("guard g(k: !bytes) { unseal k }", "t.wimp");
+        assert!(bad_unseal.diagnostics.iter().any(|d| d.code == "SEC019"));
+
+        // Must fail: `wire` with `repeat` and no `cap` (SEC024)
+        let bad_wire = check_source("wire W [be] { repeat { a: u8 } }", "t.wimp");
+        assert!(bad_wire.diagnostics.iter().any(|d| d.code == "SEC024"));
+
+        // Must fail: `sink exec` with shell (SEC003)
+        let bad_shell = check_source("guard g() { sink exec \"/bin/sh\" [\"-c\", \"id\"] }", "t.wimp");
+        assert!(bad_shell.diagnostics.iter().any(|d| d.code == "SEC003"));
+
+        // Must fail: unverified `?bytes` reaching `sink log` (SEC002)
+        let bad_log = check_source("guard g(raw: ?bytes) { sink log raw }", "t.wimp");
+        assert!(bad_log.diagnostics.iter().any(|d| d.code == "SEC002"));
     }
 }

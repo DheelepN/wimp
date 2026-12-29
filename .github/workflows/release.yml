@@ -1,0 +1,90 @@
+name: Release & Provenance
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build-targets:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            ext: ""
+            lib: libseclang_runtime.so
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            ext: ""
+            lib: libseclang_runtime.so
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: ".exe"
+            lib: seclang_runtime.dll
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            ext: ""
+            lib: libseclang_runtime.dylib
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build locked offline release binary and shared library
+        run: cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --workspace
+      - name: Package target bundle
+        shell: bash
+        run: |
+          mkdir -p dist_bundle
+          cp "seclang-rs/target/release/seclang${{ matrix.ext }}" dist_bundle/
+          cp "seclang-rs/target/release/${{ matrix.lib }}" dist_bundle/
+          cp dist_c/seclang_gen.h dist_bundle/
+          tar -czf "wimp-${{ matrix.target }}.tar.gz" -C dist_bundle .
+          sha256sum "wimp-${{ matrix.target }}.tar.gz" > "wimp-${{ matrix.target }}.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.target }}
+          path: |
+            wimp-${{ matrix.target }}.tar.gz
+            wimp-${{ matrix.target }}.tar.gz.sha256
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: wimp-${{ matrix.target }}.tar.gz
+
+  build-wasm32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add wasm32-unknown-unknown target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Build zero-dep Wasm runtime module
+        run: |
+          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml -p seclang-runtime --lib --release --target wasm32-unknown-unknown
+          cp seclang-rs/target/wasm32-unknown-unknown/release/seclang_runtime.wasm wimp_runtime.wasm
+          sha256sum wimp_runtime.wasm > wimp_runtime.wasm.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-wasm32
+          path: |
+            wimp_runtime.wasm
+            wimp_runtime.wasm.sha256
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: wimp_runtime.wasm
+
+  reproducibility-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify double-build determinism (same source & locked toolchain)
+        run: |
+          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --target-dir /tmp/repro_a --bin seclang
+          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --target-dir /tmp/repro_b --bin seclang
+          H1=$(sha256sum /tmp/repro_a/release/seclang | awk '{print $1}')
+          H2=$(sha256sum /tmp/repro_b/release/seclang | awk '{print $1}')
+          echo "build_a=$H1"
+          echo "build_b=$H2"
+          test "$H1" = "$H2"

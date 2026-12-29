@@ -120,7 +120,11 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .hero-meta a { font-weight: 600; }
 .hero-fig { margin: 0; }
-.hero-fig img { width: 100%; max-width: 440px; margin: 0 auto; border-radius: 8px; }
+.hero-fig img {
+  width: 100%; max-width: 440px; margin: 0 auto; border-radius: 8px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 72%, transparent 100%);
+}
 .hero-fig figcaption {
   text-align: center;
   margin-top: 8px;
@@ -265,12 +269,14 @@ h2 {
   font-family: var(--mono); font-size: 0.82rem; font-weight: 600;
 }
 .sw-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.sec-lead code { white-space: nowrap; }
 .panel {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 18px;
   overflow-x: auto;
+  max-width: 100%;
 }
 .panel[hidden] { display: none; }
 .panel table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }

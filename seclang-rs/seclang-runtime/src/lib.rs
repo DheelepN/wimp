@@ -18,6 +18,7 @@
 use std::panic::catch_unwind;
 use std::slice;
 
+pub mod parser_api;
 pub mod protocols;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Flagship WIMP v0.3 syntax showcase:
+//   wire   - declarative binary layout with bracketed [endian, cap N, mode] policy
+//   guard  - boundary function accepting ?T (untrusted) and !T (secret) sigils
+//   |>     - left-to-right taint-clearing pipeline (parse |> verify)
+//   unseal - explicit audited secret reveal with mandatory `because "..."`
+//   sink   - explicit boundary exit (checked for taint, secret leaks, and shells)
+
+wire DnsHeader [be, cap 4096, strict] {
+    id:      u16
+    flags:   u16
+    qdcount: u16
+    ancount: u16
+    nscount: u16
+    arcount: u16
+}
+
+wire DnsQuery [be, cap 4096, canonical_build] {
+    header: DnsHeader
+    repeat {
+        len: u8
+    }
+}
+
+guard lookup_host(raw: ?bytes, api_key: !bytes) {
+    let host = raw |> parse DnsQuery |> verify Hostname
+    let _hdr = unseal api_key because "outbound resolver auth token"
+    sink exec "/usr/bin/dig" ["-q", host, "-t", "A"]
+}

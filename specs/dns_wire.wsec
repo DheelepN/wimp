@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Example .wsec declarative wire-protocol spec (RFC 1035/6895 DNS subset)
+// Extension convention:
+//   .wsec - declarative binary wire/protocol specifications (zero IO)
+//   .wimp - programs, boundary guards, sinks, and policies
+
+wire DnsWireHeader [be, cap 4096, strict] {
+    id:      u16
+    flags:   u16
+    qdcount: u16
+    ancount: u16
+    nscount: u16
+    arcount: u16
+}
+
+wire DnsWireQuery [be, cap 4096, canonical_build] {
+    header: DnsWireHeader
+    repeat {
+        len: u8
+    }
+}

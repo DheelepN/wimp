@@ -1,0 +1,6 @@
+name = "wimp-registry"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+REGISTRY_INDEX_URL = "https://dheelepn.github.io/wimp/registry/index.json"

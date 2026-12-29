@@ -1,0 +1,62 @@
+name: Continuous Fuzzing & Sanitizers
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: "Fuzz iterations across 24 native targets"
+        default: "25000000"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz-and-asan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang, libclang-rt-dev, and Z3
+        run: sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev z3
+      - name: Build native Rust CLI and runtime cdylib
+        run: cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml --release --workspace
+      - name: Run 24-target native fuzz campaign
+        run: |
+          ITERS="${{ github.event.inputs.iterations || '25000000' }}"
+          seclang-rs/target/release/seclang fuzz "$ITERS" | tee fuzz_report.json
+      - name: Run ASan + UBSan check against C ABI
+        run: |
+          cat <<'EOF' > /tmp/asan_chk.c
+          #include <assert.h>
+          #include <stdint.h>
+          #include <stddef.h>
+          typedef struct SecBuf { uint8_t *ptr; size_t len; size_t cap; } SecBuf;
+          int32_t seclang_dns_validate_query(const uint8_t *ptr, size_t len, size_t budget, SecBuf *out);
+          int32_t wimp_parse_json(const uint8_t *pp, size_t pl, const uint8_t *dp, size_t dl, SecBuf *out);
+          void seclang_free_buf(SecBuf buf);
+          int main(void) {
+            const uint8_t pkt[] = {0x57,0x49,0x01,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x04,'w','i','m','p',0x04,'t','e','s','t',0x00,0x00,0x01,0x00,0x01};
+            SecBuf out = {0,0,0};
+            assert(seclang_dns_validate_query(pkt, sizeof(pkt), 4096, &out) == 0);
+            seclang_free_buf(out);
+            const uint8_t proto[] = "dns";
+            SecBuf jout = {0,0,0};
+            assert(wimp_parse_json(proto, 3, pkt, sizeof(pkt), &jout) == 0);
+            seclang_free_buf(jout);
+            const uint8_t loop[] = {0x57,0x49,0x01,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0xC0,0x0C,0x00,0x01,0x00,0x01};
+            assert(seclang_dns_validate_query(loop, sizeof(loop), 4096, &out) == -2);
+            return 0;
+          }
+          EOF
+          clang -fsanitize=address,undefined -fno-omit-frame-pointer -O1 /tmp/asan_chk.c \
+            -Lseclang-rs/target/release -lseclang_runtime -Wl,-rpath,seclang-rs/target/release -o /tmp/asan_chk
+          /tmp/asan_chk
+      - name: Run 14 Z3 SMT proofs and 18 CVE-class replays
+        run: |
+          python3 proofs/all_kernels_z3.py
+          python3 -m unittest discover -s tests -p test_cve_replays.py -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-report
+          path: fuzz_report.json

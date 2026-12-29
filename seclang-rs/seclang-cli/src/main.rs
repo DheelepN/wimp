@@ -4,7 +4,12 @@ use std::fs;
 use std::process;
 use std::time::Instant;
 
+use seclang_core::codegen::{emit_c_header, emit_python_wrapper, emit_rust_crate};
 use seclang_core::check_source;
+use seclang_runtime::parser_api::{decode_hex, parse_to_json, SUPPORTED_PROTOCOLS};
+
+mod lsp;
+mod pkg;
 use seclang_runtime::protocols::{
     parse_pcap, parse_pcapng, ArpPacket, Asn1DerTlv, BgpHeader, DhcpHeader, Dnp3LinkHeader,
     Elf64Header, Http2Frame, IPv6Header, IcmpHeader, ModbusTcp, MqttPacket, NtpHeader,
@@ -297,10 +302,120 @@ fn run_fmt(path: &str) {
     }
 }
 
+fn run_build(args: &[String]) -> i32 {
+    if args.len() < 3 {
+        eprintln!("usage: seclang build <file> --target <rust|c-header|python> [-o <dir>]");
+        return 2;
+    }
+    let file = &args[2];
+    let target = args.iter().position(|a| a == "--target").and_then(|i| args.get(i + 1)).map(|s| s.as_str()).unwrap_or("rust");
+    let out_dir = args.iter().position(|a| a == "-o").and_then(|i| args.get(i + 1)).map(|s| s.as_str()).unwrap_or("dist_wimp");
+    let src = match fs::read_to_string(file) {
+        Ok(s) => s,
+        Err(e) => { eprintln!("read error: {e}"); return 1; }
+    };
+    let res = check_source(&src, file);
+    for d in &res.diagnostics { eprintln!("{}", d.format()); }
+    if !res.is_ok() { return 1; }
+    let stem = std::path::Path::new(file).file_stem().and_then(|s| s.to_str()).unwrap_or("module");
+    if let Err(e) = fs::create_dir_all(out_dir) { eprintln!("mkdir error: {e}"); return 1; }
+    let base = std::path::Path::new(out_dir);
+    let _ = fs::write(base.join("audit.json"), res.to_audit_json(file));
+    let _ = fs::write(base.join("audit.sarif"), res.to_sarif());
+    match target {
+        "rust" => {
+            let (cargo, lib) = emit_rust_crate(&res, stem);
+            let _ = fs::create_dir_all(base.join("src"));
+            if fs::write(base.join("Cargo.toml"), cargo).is_err() || fs::write(base.join("src/lib.rs"), lib).is_err() {
+                eprintln!("failed writing generated Rust crate");
+                return 1;
+            }
+        }
+        "c-header" => {
+            if fs::write(base.join("seclang_gen.h"), emit_c_header(&res, stem)).is_err() {
+                eprintln!("failed writing generated C header");
+                return 1;
+            }
+        }
+        "python" => {
+            if fs::write(base.join("seclang_gen.py"), emit_python_wrapper(&res, stem)).is_err() {
+                eprintln!("failed writing generated Python wrapper");
+                return 1;
+            }
+        }
+        other => {
+            eprintln!("unknown target `{other}` (expected rust|c-header|python)");
+            return 2;
+        }
+    }
+    println!("Built `{target}` output for {file} in {out_dir}/");
+    0
+}
+
+fn run_parse(args: &[String]) -> i32 {
+    if args.get(2).map(|s| s.as_str()) == Some("--list") {
+        println!("{}", SUPPORTED_PROTOCOLS.join("\n"));
+        return 0;
+    }
+    if args.len() < 4 {
+        eprintln!("usage: seclang parse <proto> <file|hex:...>  (or `seclang parse --list`)");
+        return 2;
+    }
+    let proto = &args[2];
+    let src = &args[3];
+    let bytes = if let Some(h) = src.strip_prefix("hex:") {
+        match decode_hex(h) {
+            Ok(b) => b,
+            Err(e) => { println!("{{\"status\":\"error\",\"error\":\"{e}\"}}"); return 1; }
+        }
+    } else {
+        match fs::read(src) {
+            Ok(b) => b,
+            Err(e) => { eprintln!("read error: {e}"); return 1; }
+        }
+    };
+    match parse_to_json(proto, &bytes) {
+        Ok(json) => { println!("{json}"); 0 }
+        Err(e) => { println!("{{\"proto\":\"{proto}\",\"status\":\"rejected\",\"error\":\"{e}\"}}"); 1 }
+    }
+}
+
+fn run_new(dir: &str) -> i32 {
+    let name = std::path::Path::new(dir).file_name().and_then(|s| s.to_str()).unwrap_or("wimp_app");
+    let root = std::path::Path::new(dir);
+    let _ = fs::create_dir_all(root.join("src"));
+    let _ = fs::create_dir_all(root.join("wimp_packages"));
+    let manifest = format!(
+        "[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nlicense = \"MIT OR Apache-2.0\"\ninstall_scripts = false\n\n[dependencies]\n"
+    );
+    let main_wimp = "wire Greeting [be, cap 1024, strict] {\n    version: u8\n    len: u16\n}\n\nguard handle(raw: ?bytes, key: !bytes) {\n    let host = raw |> parse Greeting |> verify Hostname\n    let _tok = unseal key because \"demo outbound header\"\n    sink exec \"/usr/bin/dig\" [\"-q\", host, \"-t\", \"A\"]\n}\n";
+    if fs::write(root.join("wimp.toml"), manifest).is_err() || fs::write(root.join("src/main.wimp"), main_wimp).is_err() {
+        eprintln!("failed scaffolding project in {dir}");
+        return 1;
+    }
+    println!("Created WIMP project at {dir}/ (wimp.toml + src/main.wimp + wimp_packages/)");
+    0
+}
+
+fn run_doc(file: &str) -> i32 {
+    let src = match fs::read_to_string(file) {
+        Ok(s) => s,
+        Err(e) => { eprintln!("read error: {e}"); return 1; }
+    };
+    let res = check_source(&src, file);
+    println!("# WIMP Spec Reference: `{file}`\n");
+    println!("- Static status: **{}**", if res.is_ok() { "PASS" } else { "FAIL" });
+    println!("- Wire/packet layouts ({}): {}", res.packets.len(), if res.packets.is_empty() { "none".into() } else { res.packets.join(", ") });
+    println!("- Structs ({}): {}", res.structs.len(), if res.structs.is_empty() { "none".into() } else { res.structs.join(", ") });
+    println!("- Functions/guards ({}): {}", res.functions.len(), if res.functions.is_empty() { "none".into() } else { res.functions.join(", ") });
+    println!("- Audit sites: `{}`", res.to_audit_json(file));
+    if res.is_ok() { 0 } else { 1 }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: seclang <check|audit|fmt|triage|bench|fuzz> ...");
+        eprintln!("usage: seclang <check|audit|build|parse|fmt|doc|new|triage|bench|fuzz|lsp|pkg> ...");
         process::exit(2);
     }
     match args[1].as_str() {
@@ -324,9 +439,20 @@ fn main() {
             if args[1] == "check" {
                 println!("OK: {file} ({} packets, {} structs, {} functions)", res.packets.len(), res.structs.len(), res.functions.len());
             } else {
-                let sarif = args.iter().any(|a| a == "sarif");
+                let sarif = args.iter().any(|a| a == "sarif" || a == "--format=sarif")
+                    || args.windows(2).any(|w| w[0] == "--format" && w[1] == "sarif");
                 println!("{}", if sarif { res.to_sarif() } else { res.to_audit_json(file) });
             }
+        }
+        "build" => process::exit(run_build(&args)),
+        "parse" => process::exit(run_parse(&args)),
+        "new" => {
+            if args.len() < 3 { eprintln!("usage: seclang new <dir>"); process::exit(2); }
+            process::exit(run_new(&args[2]));
+        }
+        "doc" => {
+            if args.len() < 3 { eprintln!("usage: seclang doc <file>"); process::exit(2); }
+            process::exit(run_doc(&args[2]));
         }
         "fmt" => {
             if args.len() < 3 { process::exit(2); }
@@ -341,6 +467,8 @@ fn main() {
             let iters: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(1_000_000);
             run_fuzz(iters);
         }
+        "lsp" => process::exit(lsp::run_lsp()),
+        "pkg" => process::exit(pkg::run_pkg(&args[2..])),
         other => {
             eprintln!("unknown subcommand `{other}`");
             process::exit(2);
