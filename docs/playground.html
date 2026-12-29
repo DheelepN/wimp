@@ -3,23 +3,83 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WIMP Playground — Interactive Boundary Checker</title>
-  <link rel="icon" type="image/svg+xml" href="img/wimp-mark.svg?v=4" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <title>WIMP Playground — Live WebAssembly Compiler &amp; Parser</title>
+  <link rel="icon" type="image/svg+xml" href="img/wimp-mark.svg?v=5" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <style>
-    .pg-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; margin-top: 20px; }
-    .pg-box { background: var(--code-bg); border: 1px solid #2b2440; border-radius: 8px; overflow: hidden; }
-    .pg-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; background: var(--code-bar); border-bottom: 1px solid #2b2440; }
-    .pg-bar button { appearance: none; border: 1px solid #3c3254; background: transparent; color: #ddd6fe; font-family: var(--mono); font-size: 0.78rem; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+    .pg-status {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 14px; border-radius: 8px; margin: 16px 0 14px;
+      font-family: var(--mono); font-size: 0.82rem;
+      border: 1px solid var(--line); background: var(--band-soft); color: var(--ink);
+    }
+    .pg-status.ok { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .pg-status.err { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+    .pg-status a { color: inherit; text-decoration: underline; font-weight: 700; }
+    .pg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .pg-tab {
+      appearance: none; border: 1px solid #c4b5fd; background: #fff; color: #2e1065;
+      font-family: var(--sans); font-size: 0.9rem; font-weight: 650;
+      padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    }
+    .pg-tab.active { background: #5b21b6; color: #fff; border-color: #5b21b6; }
+    .pg-tab:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pg-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 10px 12px; background: var(--code-bar); border-bottom: 1px solid #2b2440;
+    }
+    .pg-bar.pg-select {
+      background: var(--band-soft); border: 1px solid var(--line); border-radius: 8px;
+    }
+    .pg-bar button {
+      appearance: none; border: 1px solid #3c3254; background: transparent; color: #ddd6fe;
+      font-family: var(--mono); font-size: 0.78rem; padding: 5px 10px; border-radius: 5px; cursor: pointer;
+    }
     .pg-bar button.active { background: #a78bfa; color: #140a26; border-color: #a78bfa; font-weight: 700; }
-    .pg-area { width: 100%; min-height: 290px; padding: 16px; border: 0; outline: 0; resize: vertical; background: var(--code-bg); color: #f3f0fa; font-family: var(--mono); font-size: 0.86rem; line-height: 1.55; }
-    .pg-out { padding: 16px; min-height: 290px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.6; color: #d8efeb; white-space: pre-wrap; overflow-x: auto; }
-    .pg-err { color: #fca5a5; }
-    .pg-ok { color: #86efac; }
-    .pg-note { font-size: 0.84rem; color: var(--muted); margin-top: 12px; }
-    @media (max-width: 900px) { .pg-grid { grid-template-columns: 1fr; } }
+    .pg-bar button:disabled { opacity: 0.45; cursor: not-allowed; }
     .pg-bar.pg-select button { color: #2e1065; border-color: #c4b5fd; background: #fff; }
     .pg-bar.pg-select button.active { background: #5b21b6; color: #fff; border-color: #5b21b6; }
+    .pg-bar.pg-select button.pg-primary { background: #5b21b6; color: #fff; border-color: #5b21b6; font-weight: 700; margin-left: auto; }
+    .pg-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px; margin-top: 14px; }
+    .pg-box { background: var(--code-bg); border: 1px solid #2b2440; border-radius: 8px; overflow: hidden; }
+    .pg-label { font-family: var(--mono); font-size: 0.78rem; color: #c4b5fd; }
+    .pg-fname {
+      margin-left: auto; background: #0f0d16; color: #e9d5ff; border: 1px solid #3c3254;
+      border-radius: 4px; padding: 3px 8px; font-family: var(--mono); font-size: 0.78rem; width: 190px;
+    }
+    .pg-area {
+      width: 100%; min-height: 360px; padding: 14px 16px; border: 0; outline: 0; resize: vertical;
+      background: var(--code-bg); color: #f3f0fa; font-family: var(--mono); font-size: 0.84rem; line-height: 1.55;
+    }
+    .pg-area.pg-hex { min-height: 140px; }
+    .pg-out {
+      padding: 14px 16px; min-height: 360px; max-height: 520px; overflow: auto;
+      font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #d8efeb; white-space: pre-wrap; margin: 0;
+    }
+    .pg-out.pg-hex-out { min-height: 180px; }
+    .pg-ok { color: #86efac; font-weight: 700; }
+    .pg-err { color: #fca5a5; font-weight: 700; }
+    .pg-muted { color: #a8a2b8; }
+    .pg-field-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .pg-input, .pg-select-el {
+      font-family: var(--mono); font-size: 0.84rem; padding: 7px 10px; border-radius: 6px;
+      border: 1px solid #c4b5fd; background: #fff; color: var(--ink);
+    }
+    .pg-card {
+      border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: #fff; margin-top: 14px;
+    }
+    .pg-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.86rem; }
+    .pg-table th, .pg-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    .pg-table th { background: var(--band-soft); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    .pg-badge {
+      display: inline-block; padding: 2px 7px; border-radius: 4px;
+      font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+    }
+    .pg-badge.pass { background: #dcfce7; color: #166534; }
+    .pg-badge.fail { background: #fee2e2; color: #991b1b; }
+    .pg-note { font-size: 0.84rem; color: var(--muted); margin-top: 16px; }
+    .pg-panel[hidden] { display: none; }
+    @media (max-width: 900px) { .pg-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -44,132 +104,546 @@
   <main class="band">
     <div class="wrap">
       <h1>WIMP Playground</h1>
-      <p class="sec-lead">Try WIMP’s <code>.wimp</code> / <code>.wsec</code> boundary syntax directly in your browser across 5 real vulnerability classes. Zero backend calls, zero trackers.</p>
+      <p class="sec-lead">Runs the real zero-dependency Rust compiler (<code>seclang-core</code>), code generator, 26-protocol wire parser, Thompson NFA regex engine, and a 16-case live self-test suite compiled to WebAssembly (<code>wasm/wimp_playground.wasm</code>) — directly in your browser. Zero backend calls, zero JavaScript mock fallback.</p>
 
-      <div class="pg-bar pg-select" style="background: var(--band-soft); border: 1px solid var(--line); border-radius: 8px;">
-        <button type="button" class="active" data-demo="dig">1. dig -f Option Injection</button>
-        <button type="button" data-demo="bomb">2. DNS Compression Bomb</button>
-        <button type="button" data-demo="http">3. HTTP CL.TE Smuggling</button>
-        <button type="button" data-demo="secret">4. Secret Leak (!bytes)</button>
-        <button type="button" data-demo="redos">5. ReDoS (a+)+</button>
-        <button type="button" id="run-btn" style="margin-left:auto;background:#5b21b6;color:#fff;border-color:#5b21b6;font-weight:700;">Run Check</button>
+      <div id="wasm-status" class="pg-status" role="status">Loading real Rust WebAssembly compiler (<code>wasm/wimp_playground.wasm</code>)...</div>
+
+      <div class="pg-tabs" role="tablist" aria-label="Playground tools">
+        <button type="button" class="pg-tab active" role="tab" aria-selected="true" data-mode="compiler">Compiler (.wimp / .wsec / .sec)</button>
+        <button type="button" class="pg-tab" role="tab" aria-selected="false" data-mode="parser">Wire Parser (26 protocols)</button>
+        <button type="button" class="pg-tab" role="tab" aria-selected="false" data-mode="selftest">Real Test Suite &amp; ReDoS</button>
       </div>
 
-      <div class="pg-grid">
-        <div class="pg-box">
-          <div class="pg-bar"><span style="font-family:var(--mono);font-size:0.78rem;color:#c4b5fd;">editor.wimp</span></div>
-          <textarea id="pg-src" class="pg-area" spellcheck="false"></textarea>
+      <!-- ==================================================== COMPILER -->
+      <section id="panel-compiler" class="pg-panel" role="tabpanel">
+        <div class="pg-bar pg-select">
+          <button type="button" class="active" data-demo="guard">1. wimp_dns_guard.wimp</button>
+          <button type="button" data-demo="sec002">2. Missing verify (SEC002)</button>
+          <button type="button" data-demo="secret">3. Secret Leak (SEC010)</button>
+          <button type="button" data-demo="repeat">4. Unbounded Repeat (SEC024)</button>
+          <button type="button" data-demo="empty">Clear Editor</button>
+          <button type="button" id="run-compile" class="pg-primary" disabled>Compile &amp; Audit</button>
         </div>
-        <div class="pg-box">
-          <div class="pg-bar"><span style="font-family:var(--mono);font-size:0.78rem;color:#c4b5fd;">diagnostics &amp; audit</span></div>
-          <div id="pg-out" class="pg-out"></div>
+
+        <div class="pg-grid">
+          <div class="pg-box">
+            <div class="pg-bar">
+              <span class="pg-label">Source Input</span>
+              <input id="pg-file" class="pg-fname" type="text" value="wimp_dns_guard.wimp" aria-label="Virtual filename" />
+            </div>
+            <textarea id="pg-src" class="pg-area" spellcheck="false" aria-label="WIMP source code"></textarea>
+          </div>
+          <div class="pg-box">
+            <div class="pg-bar">
+              <button type="button" class="active" data-out="diags">Diagnostics &amp; Audit</button>
+              <button type="button" data-out="rust">Generated Rust</button>
+              <button type="button" data-out="sarif">SARIF 2.1.0</button>
+              <button type="button" data-out="audit">Audit JSON</button>
+            </div>
+            <pre id="pg-out" class="pg-out">Waiting for WebAssembly module...</pre>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <!-- ================================================= WIRE PARSER -->
+      <section id="panel-parser" class="pg-panel" role="tabpanel" hidden>
+        <div class="pg-bar pg-select">
+          <button type="button" data-preset="dns_ok">DNS: wimp.test</button>
+          <button type="button" data-preset="dns_loop">DNS: Loop (c0 0c)</button>
+          <button type="button" data-preset="dns_spoof">DNS: Mid-Label (c0 0d)</button>
+          <button type="button" data-preset="dns_hdr">DNS: Header Jump (c0 00)</button>
+          <button type="button" data-preset="http_ok">HTTP: Valid GET</button>
+          <button type="button" data-preset="http_clte">HTTP: CL.TE Smuggling</button>
+          <button type="button" data-preset="http_part">HTTP: Partial (NeedMore)</button>
+          <button type="button" data-preset="pcap_bomb">PCAP: incl_len Bomb</button>
+          <button type="button" id="run-parse" class="pg-primary" disabled>Parse Hex</button>
+        </div>
+
+        <div class="pg-card" style="margin-top:12px">
+          <div class="pg-field-row">
+            <label for="parse-proto"><strong>Protocol:</strong></label>
+            <select id="parse-proto" class="pg-select-el" disabled>
+              <option value="dns">loading...</option>
+            </select>
+            <span id="parse-proto-count" class="pg-muted" style="font-size:0.84rem"></span>
+          </div>
+          <div class="pg-grid" style="margin-top:8px">
+            <div class="pg-box">
+              <div class="pg-bar"><span class="pg-label">Wire Bytes (hex, spaces/colons allowed)</span></div>
+              <textarea id="parse-hex" class="pg-area pg-hex" spellcheck="false" aria-label="Hex payload"></textarea>
+            </div>
+            <div class="pg-box">
+              <div class="pg-bar"><span class="pg-label">Parser Output (seclang_runtime::parser_api)</span></div>
+              <pre id="parse-out" class="pg-out pg-hex-out">Waiting for WebAssembly module...</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== SELFTEST & LIVE REGEX -->
+      <section id="panel-selftest" class="pg-panel" role="tabpanel" hidden>
+        <div class="pg-card">
+          <div class="pg-field-row" style="justify-content:space-between">
+            <div>
+              <h2 style="font-size:1.35rem;margin:0 0 4px">Live In-Wasm Self-Test Suite (16 cases)</h2>
+              <p style="margin:0;font-size:0.9rem;color:var(--muted)">Executes real compiler checks (<code>SEC001</code>–<code>SEC024</code>), Rust codegen, DNS/HTTP attacks, <code>LinearRegex</code>, and input validators inside WebAssembly.</p>
+            </div>
+            <button type="button" id="run-selftest" class="btn btn-primary" disabled>Run 16 Wasm Tests</button>
+          </div>
+          <div id="selftest-summary" class="pg-muted" style="margin-top:10px;font-family:var(--mono);font-size:0.84rem">Not run yet.</div>
+          <div style="overflow-x:auto">
+            <table class="pg-table" id="selftest-table" hidden>
+              <thead>
+                <tr><th>Status</th><th>Test Case</th><th>Actual Wasm Result</th></tr>
+              </thead>
+              <tbody id="selftest-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pg-card">
+          <h2 style="font-size:1.35rem;margin:0 0 6px">Live Thompson NFA <code>LinearRegex</code> Tester</h2>
+          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--muted)">Runs <code>seclang_runtime::LinearRegex::compile(pattern).fullmatch(text)</code> inside Wasm in guaranteed O(|P|·|T|) time with zero backtracking.</p>
+          <div class="pg-field-row">
+            <label for="rx-pat"><strong>Pattern:</strong></label>
+            <input id="rx-pat" class="pg-input" type="text" value="(a+)+" style="width:180px" />
+            <button type="button" id="rx-fill-500" class="pg-tab" style="padding:6px 10px;font-size:0.8rem">Fill 500×'a' + '!'</button>
+            <button type="button" id="rx-fill-12" class="pg-tab" style="padding:6px 10px;font-size:0.8rem">Fill 12×'a'</button>
+            <button type="button" id="run-rx" class="btn btn-primary" style="margin-left:auto;padding:8px 16px" disabled>Run LinearRegex</button>
+          </div>
+          <div class="pg-grid" style="margin-top:8px">
+            <div class="pg-box">
+              <div class="pg-bar"><span class="pg-label">Test Text (real input passed to Wasm)</span></div>
+              <textarea id="rx-text" class="pg-area pg-hex" spellcheck="false" aria-label="Regex test text"></textarea>
+            </div>
+            <div class="pg-box">
+              <div class="pg-bar"><span class="pg-label">LinearRegex Result</span></div>
+              <pre id="rx-out" class="pg-out pg-hex-out">Waiting for WebAssembly module...</pre>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <p class="pg-note">
-        <strong>Honest runtime note:</strong> This browser preview runs a deterministic JavaScript mirror of WIMP’s static rule checks (<code>SEC001</code>–<code>SEC024</code>) + DNS/HTTP/ReDoS validators right on your device. For full native enforcement and compiled <code>wasm32-unknown-unknown</code> / <code>cdylib</code> binaries, use <code>seclang check</code> or the <code>release.yml</code> <code>wimp_runtime.wasm</code> artifact.
+        <strong>Runtime transparency:</strong> This page compiles and executes the actual <code>seclang-wasm</code> Rust crate (wrapping <code>seclang-core</code> and <code>seclang-runtime</code>, compiled with <code>--target wasm32-unknown-unknown --release</code> and <code>overflow-checks = true</code>). No JavaScript substitute exists: if the <code>.wasm</code> binary cannot load, execution stops with an explicit error. Full native CLI: <code>seclang check</code>, <code>seclang build</code>, <code>seclang parse</code>, <code>seclang pkg</code>.
       </p>
     </div>
   </main>
 
   <script>
   (function () {
+    const WASM_URL = 'wasm/wimp_playground.wasm?v=5';
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder('utf-8');
+
     const DEMOS = {
-      dig: `wire DnsQuery [be, cap 4096, strict] {\n    id: u16\n    repeat { len: u8 }\n}\n\n// Change verify Hostname -> remove it to trigger SEC002!\nguard lookup(raw: ?bytes) {\n    let host = raw |> parse DnsQuery |> verify Hostname\n    sink exec "/usr/bin/dig" ["-q", host, "-t", "A"]\n}`,
-      bomb: `// Remove \`cap 4096\` to trigger SEC024 (unbounded expansion DoS)\nwire DnsName [be, cap 4096, canonical_build] {\n    repeat {\n        len: u8\n    }\n}\n\n// Test sample: 2,143-byte bomb rejected at expand_budget=4096\n// Native Rust: 63.3 us (x86_64) / 61.7 us (ARM64)`,
-      http: `// RFC 9112 smuggling check preview:\n// POST / HTTP/1.1\\r\\nHost: a\\r\\nContent-Length: 4\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\n0\\r\\n\\r\\n\nwire HttpReq [be, cap 16384, strict] {\n    method: u8\n    repeat { hdr: u8 }\n}\nguard handle(raw: ?bytes) {\n    let safe = raw |> parse HttpReq |> verify LogSafeText\n    sink log safe\n}`,
-      secret: `// Secret sigil \`!bytes\` cannot reach sink log/print/exec!\nguard auth(api_key: !bytes) {\n    sink log api_key\n    unseal api_key\n}`,
-      redos: `// Built-in LinearRegex uses Thompson NFA (no backtracking)\n// Pattern: (a+)+ against "a".repeat(500) + "!"\n// Python re (n=24): 1,043.029 ms\n// WIMP LinearRegex (n=500): 18.7 us (Rust x86_64)\nguard match_line(raw: ?bytes) {\n    let clean = raw |> verify LogSafeText\n    sink log clean\n}`
+      guard: {
+        file: 'wimp_dns_guard.wimp',
+        code: `wire DnsHeader [be, cap 4096, strict] {
+    id:      u16
+    flags:   u16
+    qdcount: u16
+    ancount: u16
+    nscount: u16
+    arcount: u16
+}
+
+wire DnsQuery [be, cap 4096, canonical_build] {
+    header: DnsHeader
+    repeat {
+        len: u8
+    }
+}
+
+guard lookup_host(raw: ?bytes, api_key: !bytes) {
+    let host = raw |> parse DnsQuery |> verify Hostname
+    let _hdr = unseal api_key because "outbound resolver auth token"
+    sink exec "/usr/bin/dig" ["-q", host, "-t", "A"]
+}`
+      },
+      sec002: {
+        file: 'missing_verify.wimp',
+        code: `wire DnsQuery [be, cap 4096, strict] {
+    id: u16
+}
+
+// No \`|> verify Hostname\` — real Rust compiler emits SEC002
+guard lookup(raw: ?bytes) {
+    let host = raw |> parse DnsQuery
+    sink exec "/usr/bin/dig" ["-q", host, "-t", "A"]
+}`
+      },
+      secret: {
+        file: 'secret_leak.wimp',
+        code: `// \`!bytes\` secret cannot reach sink log/print/exec,
+// and \`unseal\` without \`because "..."\` emits SEC019
+guard auth(api_key: !bytes) {
+    sink log api_key
+    unseal api_key
+}`
+      },
+      repeat: {
+        file: 'unbounded.wsec',
+        code: `// Missing \`cap N\` on a wire layout with \`repeat\` triggers SEC024
+wire UnboundedMsg [be] {
+    id: u16
+    repeat {
+        len: u8
+    }
+}`
+      },
+      empty: { file: 'empty.wimp', code: '' }
     };
 
+    function asciiToHex(str) {
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        out += str.charCodeAt(i).toString(16).padStart(2, '0');
+      }
+      return out;
+    }
+
+    const PRESETS = {
+      dns_ok: { proto: 'dns', hex: '1234010000010000000000000477696d7004746573740000010001' },
+      dns_loop: { proto: 'dns', hex: '123401000001000000000000c00c00010001' },
+      dns_spoof: { proto: 'dns', hex: '12340100000100000000000003616263c00d00010001' },
+      dns_hdr: { proto: 'dns', hex: '123401000001000000000000c00000010001' },
+      http_ok: { proto: 'http1', hex: asciiToHex('GET /health HTTP/1.1\r\nHost: example.com\r\n\r\n') },
+      http_clte: { proto: 'http1', hex: asciiToHex('POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 4\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n') },
+      http_part: { proto: 'http1', hex: asciiToHex('GET / HTTP/1.1\r\nHost: a\r\n') },
+      pcap_bomb: { proto: 'pcap', hex: 'd4c3b2a1020004000000000000000000ffff0000010000000000000000000000ffffffffffffffff' }
+    };
+
+    const statusEl = document.getElementById('wasm-status');
     const srcEl = document.getElementById('pg-src');
+    const fileEl = document.getElementById('pg-file');
     const outEl = document.getElementById('pg-out');
+    const protoEl = document.getElementById('parse-proto');
+    const protoCountEl = document.getElementById('parse-proto-count');
+    const hexEl = document.getElementById('parse-hex');
+    const parseOutEl = document.getElementById('parse-out');
+    const stSummaryEl = document.getElementById('selftest-summary');
+    const stTableEl = document.getElementById('selftest-table');
+    const stBodyEl = document.getElementById('selftest-body');
+    const rxPatEl = document.getElementById('rx-pat');
+    const rxTextEl = document.getElementById('rx-text');
+    const rxOutEl = document.getElementById('rx-out');
 
-    function analyze(code) {
-      const lines = code.split('\n');
-      const diags = [];
-      const audits = [];
-      const untrusted = new Set();
-      const secrets = new Set();
+    let wasm = null;
+    let lastCompile = null;
+    let lastCompileMs = 0;
+    let activeOutTab = 'diags';
 
-      // Track params in guard/fn headers
-      for (const m of code.matchAll(/(\w+)\s*:\s*(\?|!|untrusted\s+|secret\s+)/g)) {
-        const name = m[1];
-        const sig = m[2].trim();
-        if (sig === '?' || sig === 'untrusted') untrusted.add(name);
-        if (sig === '!' || sig === 'secret') secrets.add(name);
+    function withUtf8(str, fn) {
+      const bytes = encoder.encode(str);
+      const ptr = wasm.wimp_alloc(bytes.length);
+      if (bytes.length > 0 && ptr === 0) {
+        throw new Error('Wasm allocation failed (input too large)');
       }
-
-      // Track wire/packet repeat budget
-      const wireRe = /\b(wire|packet)\s+(\w+)\s*[\[(]([^\])]+)[\])]\s*\{([^}]*)\}/g;
-      for (const wm of code.matchAll(wireRe)) {
-        const [, kw, pname, hdr, body] = wm;
-        audits.push(`audit[packet] ${kw}:${pname}`);
-        if (/\brepeat\b/.test(body) && !/\b(cap|budget|expand_budget|max_wire_len)\b/.test(hdr)) {
-          diags.push(`error[SEC024]: ${kw} \`${pname}\` uses \`repeat\` without \`cap N\` or \`expand_budget\``);
-        }
+      if (bytes.length > 0) {
+        new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
       }
-
-      lines.forEach((ln, idx) => {
-        const t = ln.trim();
-        if (t.startsWith('//')) return;
-        const lm = t.match(/^let\s+(\w+)\s*=\s*(.+)$/);
-        if (lm) {
-          const [, lhs, rhs] = lm;
-          if (/verify\s+(Hostname|ConfinedPath|LogSafeText|CsvSafeCell)/.test(rhs)) {
-            untrusted.delete(lhs);
-          } else {
-            for (const u of untrusted) if (new RegExp(`\\b${u}\\b`).test(rhs)) untrusted.add(lhs);
-          }
-          for (const s of secrets) if (new RegExp(`\\b${s}\\b`).test(rhs) && !/\bunseal\b/.test(rhs)) secrets.add(lhs);
-        }
-        if (/\btrust\s*\(/.test(t)) diags.push(`error[SEC001] line ${idx + 1}: no general \`trust()\` cast`);
-        if (/\bexec_shell\b/.test(t) || /sink\s+exec\s+"\/bin\/(sh|bash)"/.test(t)) {
-          diags.push(`error[SEC003] line ${idx + 1}: shell execution forbidden`);
-        }
-        if (/\bunseal\b/.test(t)) {
-          const ok = /unseal\s+\w+\s+because\s+"[^"]+"/.test(t);
-          if (!ok) diags.push(`error[SEC019] line ${idx + 1}: \`unseal\` requires \`because "non-empty reason"\``);
-          else audits.push(`audit[reveal] line ${idx + 1}`);
-        }
-        if (/sink\s+exec\b/.test(t)) {
-          audits.push(`audit[exec] line ${idx + 1}`);
-          for (const u of untrusted) if (new RegExp(`\\b${u}\\b`).test(t)) diags.push(`error[SEC002] line ${idx + 1}: untrusted \`${u}\` reaches \`sink exec\` without \`|> verify\``);
-          for (const s of secrets) if (new RegExp(`\\b${s}\\b`).test(t)) diags.push(`error[SEC010] line ${idx + 1}: secret \`${s}\` cannot reach \`sink exec\``);
-        }
-        if (/sink\s+(log|print)\b/.test(t)) {
-          for (const s of secrets) if (new RegExp(`\\b${s}\\b`).test(t)) diags.push(`error[SEC010] line ${idx + 1}: secret \`${s}\` cannot reach \`sink log/print\``);
-          if (/sink\s+log\b/.test(t)) {
-            for (const u of untrusted) if (new RegExp(`\\b${u}\\b`).test(t)) diags.push(`error[SEC002] line ${idx + 1}: untrusted \`${u}\` reaches \`sink log\` without \`|> verify LogSafeText\``);
-          }
-        }
-      });
-
-      const active = document.querySelector('[data-demo].active')?.dataset.demo;
-      let extra = '';
-      if (active === 'http') extra = '\n\n[HTTP/1.1 replay] CL+TE smuggling packet -> REJECTED (RFC 9112 §6.3)';
-      if (active === 'bomb') extra = '\n\n[DNS bomb replay] 2,143 B wire -> REJECTED ("message expansion budget exceeded")';
-      if (active === 'redos') extra = '\n\n[ReDoS check] Thompson NFA O(|P|*|T|) linear scan -> false (no catastrophic backtracking)';
-      if (active === 'dig') extra = '\n\n[Hostname check] "-f/etc/passwd" -> REJECTED (leading option character)';
-
-      if (diags.length) {
-        outEl.innerHTML = `<span class="pg-err">FAIL (${diags.length} diagnostic${diags.length > 1 ? 's' : ''})</span>\n\n` + diags.join('\n') + (audits.length ? `\n\nAudit sites:\n` + audits.join('\n') : '') + extra;
-      } else {
-        outEl.innerHTML = `<span class="pg-ok">OK — 0 boundary errors</span>\n\nAudit sites:\n` + (audits.join('\n') || '(none)') + extra;
+      try {
+        return fn(ptr, bytes.length);
+      } finally {
+        wasm.wimp_free(ptr, bytes.length);
       }
     }
 
-    document.querySelectorAll('[data-demo]').forEach(btn => {
+    function readLastJson() {
+      const ptr = wasm.wimp_last_ptr();
+      const len = wasm.wimp_last_len();
+      const view = new Uint8Array(wasm.memory.buffer, ptr, len);
+      return JSON.parse(decoder.decode(view));
+    }
+
+    function callCompile(src, filename) {
+      const t0 = performance.now();
+      const res = withUtf8(src, (sp, sl) =>
+        withUtf8(filename, (fp, fl) => {
+          wasm.wimp_compile_json(sp, sl, fp, fl);
+          return readLastJson();
+        })
+      );
+      return { res, ms: performance.now() - t0 };
+    }
+
+    function callParseHex(proto, hex) {
+      const t0 = performance.now();
+      const res = withUtf8(proto, (pp, pl) =>
+        withUtf8(hex, (hp, hl) => {
+          wasm.wimp_parse_hex_json(pp, pl, hp, hl);
+          return readLastJson();
+        })
+      );
+      return { res, ms: performance.now() - t0 };
+    }
+
+    function callRegex(pat, text) {
+      const t0 = performance.now();
+      const res = withUtf8(pat, (pp, pl) =>
+        withUtf8(text, (tp, tl) => {
+          wasm.wimp_test_regex_json(pp, pl, tp, tl);
+          return readLastJson();
+        })
+      );
+      return { res, ms: performance.now() - t0 };
+    }
+
+    function setLine(parent, cls, text) {
+      const span = document.createElement('span');
+      if (cls) span.className = cls;
+      span.textContent = text;
+      parent.appendChild(span);
+    }
+
+    function renderCompile() {
+      if (!lastCompile) return;
+      outEl.textContent = '';
+      if (activeOutTab === 'rust') {
+        outEl.textContent = lastCompile.generated_rust || '// No generated Rust emitted';
+        return;
+      }
+      if (activeOutTab === 'sarif') {
+        outEl.textContent = JSON.stringify(lastCompile.sarif, null, 2);
+        return;
+      }
+      if (activeOutTab === 'audit') {
+        outEl.textContent = JSON.stringify(lastCompile.audit, null, 2);
+        return;
+      }
+
+      const d = lastCompile;
+      if (d.error) {
+        setLine(outEl, 'pg-err', `ERROR: ${d.error}\n`);
+        return;
+      }
+      if (d.ok) {
+        setLine(outEl, 'pg-ok', `OK — 0 errors (source: ${d.source_bytes} B, ${lastCompileMs.toFixed(2)} ms in Wasm)\n`);
+      } else {
+        setLine(outEl, 'pg-err', `FAIL — ${d.diagnostics.length} diagnostic(s) (source: ${d.source_bytes} B, ${lastCompileMs.toFixed(2)} ms in Wasm)\n`);
+      }
+
+      if (d.diagnostics.length > 0) {
+        setLine(outEl, '', '\n');
+        for (const diag of d.diagnostics) {
+          setLine(outEl, 'pg-err', `${diag.severity}[${diag.code}]: `);
+          setLine(outEl, '', `${diag.message}\n  --> ${diag.file}:${diag.line}:${diag.col}\n`);
+          if (diag.hint) setLine(outEl, 'pg-muted', `   = help: ${diag.hint}\n`);
+        }
+      }
+
+      setLine(outEl, 'pg-muted', `\nDeclarations: packets=[${d.packets.join(', ')}] structs=[${d.structs.join(', ')}] functions=[${d.functions.join(', ')}]\n`);
+      setLine(outEl, 'pg-muted', 'Audit entries:\n');
+      if (d.audit_entries.length === 0) {
+        setLine(outEl, '', '  (none)\n');
+      } else {
+        for (const a of d.audit_entries) {
+          const det = a.detail ? ` — "${a.detail}"` : '';
+          setLine(outEl, '', `  audit[${a.kind}] ${a.function} @ ${a.line}:${a.col}${det}\n`);
+        }
+      }
+    }
+
+    function runCompile() {
+      if (!wasm) return;
+      const { res, ms } = callCompile(srcEl.value, fileEl.value || 'editor.wimp');
+      lastCompile = res;
+      lastCompileMs = ms;
+      renderCompile();
+    }
+
+    function runParse() {
+      if (!wasm) return;
+      const { res, ms } = callParseHex(protoEl.value, hexEl.value);
+      parseOutEl.textContent = '';
+      if (res.ok) {
+        setLine(parseOutEl, 'pg-ok', `OK (${res.byte_len} bytes, ${ms.toFixed(2)} ms in Wasm)\n\n`);
+        setLine(parseOutEl, '', JSON.stringify(res.result, null, 2));
+      } else {
+        setLine(parseOutEl, 'pg-err', `REJECTED (${ms.toFixed(2)} ms in Wasm)\n\n`);
+        setLine(parseOutEl, '', JSON.stringify(res, null, 2));
+      }
+    }
+
+    function runSelftest() {
+      if (!wasm) return;
+      const t0 = performance.now();
+      wasm.wimp_run_selftest_json();
+      const res = readLastJson();
+      const ms = performance.now() - t0;
+      const allPass = res.passed === res.total;
+      stSummaryEl.textContent = `${res.passed} / ${res.total} PASSED in ${ms.toFixed(2)} ms inside Wasm (seclang-wasm v${res.version})`;
+      stSummaryEl.style.color = allPass ? '#166534' : '#991b1b';
+      stSummaryEl.style.fontWeight = '700';
+
+      stBodyEl.textContent = '';
+      for (const item of res.results) {
+        const tr = document.createElement('tr');
+        const tdStatus = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = `pg-badge ${item.ok ? 'pass' : 'fail'}`;
+        badge.textContent = item.ok ? 'PASS' : 'FAIL';
+        tdStatus.appendChild(badge);
+
+        const tdName = document.createElement('td');
+        const codeEl = document.createElement('code');
+        codeEl.textContent = item.name;
+        tdName.appendChild(codeEl);
+
+        const tdDetail = document.createElement('td');
+        tdDetail.style.fontFamily = 'var(--mono)';
+        tdDetail.style.fontSize = '0.8rem';
+        tdDetail.textContent = item.detail;
+
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdName);
+        tr.appendChild(tdDetail);
+        stBodyEl.appendChild(tr);
+      }
+      stTableEl.hidden = false;
+    }
+
+    function runRegex() {
+      if (!wasm) return;
+      const { res, ms } = callRegex(rxPatEl.value, rxTextEl.value);
+      rxOutEl.textContent = '';
+      if (res.ok) {
+        setLine(rxOutEl, 'pg-ok', `MATCH = ${res.matched} (${res.text_len} bytes, ${ms.toFixed(2)} ms in Wasm)\n\n`);
+      } else {
+        setLine(rxOutEl, 'pg-err', `ERROR (${ms.toFixed(2)} ms in Wasm)\n\n`);
+      }
+      setLine(rxOutEl, '', JSON.stringify(res, null, 2));
+    }
+
+    // Wire UI tabs & buttons
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-demo]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        srcEl.value = DEMOS[btn.dataset.demo];
-        analyze(srcEl.value);
+        const mode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        document.getElementById('panel-compiler').hidden = mode !== 'compiler';
+        document.getElementById('panel-parser').hidden = mode !== 'parser';
+        document.getElementById('panel-selftest').hidden = mode !== 'selftest';
       });
     });
-    document.getElementById('run-btn').addEventListener('click', () => analyze(srcEl.value));
-    srcEl.value = DEMOS.dig;
-    analyze(srcEl.value);
+
+    document.querySelectorAll('[data-demo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-demo]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const demo = DEMOS[btn.dataset.demo];
+        fileEl.value = demo.file;
+        srcEl.value = demo.code;
+        runCompile();
+      });
+    });
+
+    document.querySelectorAll('[data-out]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-out]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeOutTab = btn.dataset.out;
+        renderCompile();
+      });
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        protoEl.value = p.proto;
+        hexEl.value = p.hex;
+        runParse();
+      });
+    });
+
+    document.getElementById('run-compile').addEventListener('click', runCompile);
+    document.getElementById('run-parse').addEventListener('click', runParse);
+    document.getElementById('run-selftest').addEventListener('click', runSelftest);
+    document.getElementById('run-rx').addEventListener('click', runRegex);
+    document.getElementById('rx-fill-500').addEventListener('click', () => {
+      rxPatEl.value = '(a+)+';
+      rxTextEl.value = 'a'.repeat(500) + '!';
+      runRegex();
+    });
+    document.getElementById('rx-fill-12').addEventListener('click', () => {
+      rxPatEl.value = '(a+)+';
+      rxTextEl.value = 'a'.repeat(12);
+      runRegex();
+    });
+
+    // Seed initial inputs (no fake outputs!)
+    fileEl.value = DEMOS.guard.file;
+    srcEl.value = DEMOS.guard.code;
+    hexEl.value = PRESETS.dns_ok.hex;
+    rxTextEl.value = 'a'.repeat(500) + '!';
+
+    function showWasmError(message, showCorsHint) {
+      statusEl.className = 'pg-status err';
+      statusEl.textContent = '';
+      setLine(statusEl, '', `Wasm load failed: ${message}. `);
+      if (showCorsHint) {
+        setLine(statusEl, '', 'Browsers block fetch("wasm/...") on file:// URLs. Open ');
+        const a = document.createElement('a');
+        a.href = 'https://dheelepn.github.io/wimp/playground.html';
+        a.textContent = 'https://dheelepn.github.io/wimp/playground.html';
+        statusEl.appendChild(a);
+        setLine(statusEl, '', ' or run `python -m http.server 8000` inside docs/. No JS mock fallback is used.');
+      }
+      outEl.textContent = 'Compiler unavailable until Wasm loads.';
+      parseOutEl.textContent = 'Wire parser unavailable until Wasm loads.';
+      rxOutEl.textContent = 'LinearRegex unavailable until Wasm loads.';
+    }
+
+    async function boot() {
+      if (location.protocol === 'file:') {
+        showWasmError('opened via file:// protocol', true);
+        return;
+      }
+      try {
+        const t0 = performance.now();
+        const resp = await fetch(WASM_URL);
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status} fetching ${WASM_URL}`);
+        }
+        const bytes = await resp.arrayBuffer();
+        const { instance } = await WebAssembly.instantiate(bytes, {});
+        wasm = instance.exports;
+        const loadMs = performance.now() - t0;
+
+        wasm.wimp_protocols_json();
+        const protoInfo = readLastJson();
+        protoEl.textContent = '';
+        for (const p of protoInfo.protocols) {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = p;
+          protoEl.appendChild(opt);
+        }
+        protoEl.value = 'dns';
+        protoCountEl.textContent = `${protoInfo.count} protocols exported directly from Rust`;
+
+        document.getElementById('run-compile').disabled = false;
+        document.getElementById('run-parse').disabled = false;
+        document.getElementById('run-selftest').disabled = false;
+        document.getElementById('run-rx').disabled = false;
+        protoEl.disabled = false;
+
+        statusEl.className = 'pg-status ok';
+        statusEl.textContent = `Ready — real seclang-wasm v${protoInfo.version} (${(bytes.byteLength / 1024).toFixed(1)} KB, loaded in ${loadMs.toFixed(0)} ms, ${protoInfo.count} parsers, zero backend).`;
+
+        runCompile();
+        runParse();
+        runRegex();
+      } catch (err) {
+        showWasmError(err && err.message ? err.message : String(err), false);
+      }
+    }
+
+    boot();
   })();
   </script>
 </body>

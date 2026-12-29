@@ -60,17 +60,22 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Add wasm32-unknown-unknown target
         run: rustup target add wasm32-unknown-unknown
-      - name: Build zero-dep Wasm runtime module
+      - name: Build zero-dep Wasm runtime & playground modules
         run: |
           cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml -p seclang-runtime --lib --release --target wasm32-unknown-unknown
+          cargo build --locked --offline --manifest-path seclang-rs/Cargo.toml -p seclang-wasm --lib --release --target wasm32-unknown-unknown
           cp seclang-rs/target/wasm32-unknown-unknown/release/seclang_runtime.wasm wimp_runtime.wasm
+          cp seclang-rs/target/wasm32-unknown-unknown/release/seclang_wasm.wasm wimp_playground.wasm
           sha256sum wimp_runtime.wasm > wimp_runtime.wasm.sha256
+          sha256sum wimp_playground.wasm > wimp_playground.wasm.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: bundle-wasm32
           path: |
             wimp_runtime.wasm
             wimp_runtime.wasm.sha256
+            wimp_playground.wasm
+            wimp_playground.wasm.sha256
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: wimp_runtime.wasm

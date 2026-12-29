@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["seclang-runtime", "seclang-core", "seclang-cli"]
+members = ["seclang-runtime", "seclang-core", "seclang-cli", "seclang-wasm"]
 
 [workspace.package]
 version = "0.2.0-alpha.1"
