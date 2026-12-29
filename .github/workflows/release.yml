@@ -41,10 +41,12 @@ jobs:
       - name: Package target bundle
         shell: bash
         run: |
-          mkdir -p dist_bundle
+          mkdir -p dist_bundle/editors
           cp "wimp-rs/target/release/wimp${{ matrix.ext }}" dist_bundle/
           cp "wimp-rs/target/release/${{ matrix.lib }}" dist_bundle/
           cp dist_c/wimp_gen.h dist_bundle/
+          cp -r editors/vscode dist_bundle/editors/vscode
+          cp -r editors/windows dist_bundle/editors/windows
           tar -czf "wimp-${{ matrix.target }}.tar.gz" -C dist_bundle .
           sha256sum "wimp-${{ matrix.target }}.tar.gz" > "wimp-${{ matrix.target }}.tar.gz.sha256"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
