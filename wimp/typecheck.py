@@ -239,8 +239,16 @@ class TypeChecker:
         seen_fields: set[str] = set()
         has_repeat = self._contains_repeat(p.body)
         has_budget = ("expand_budget" in p.options) or ("budget" in p.options) or ("max_wire_len" in p.options)
-        mode_val = p.options.get("mode", "strict")
-        if isinstance(mode_val, str) and mode_val not in VALID_CANONICAL_MODES:
+        raw_mode = p.options.get("mode", "strict")
+        if isinstance(raw_mode, str):
+            mode_val = raw_mode
+        elif isinstance(raw_mode, Ident):
+            mode_val = raw_mode.name
+        elif isinstance(raw_mode, StrLit):
+            mode_val = raw_mode.value
+        else:
+            mode_val = "<invalid>"
+        if mode_val not in VALID_CANONICAL_MODES:
             self._err("SEC026", f"invalid canonical mode `{mode_val}`", p.span)
         reject_trailing = p.options.get("reject_trailing", True)
         if isinstance(reject_trailing, BoolLit):

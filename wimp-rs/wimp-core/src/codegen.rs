@@ -1,89 +1,67 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Zero-dependency native code generator for WIMP (`wimp-core::codegen`).
+//! Zero-dependency native IR-driven code generator for WIMP (`wimp-core::codegen`).
 //!
-//! Emits field-by-field typed Rust parsers directly from `wire`/`packet` declarations
-//! alongside `Secret<T>`, `Hostname`, `dns_parse_name`, and panic-safe `extern "C"` ABI.
+//! Emits field-by-field typed Rust parsers directly from lowered [`IrProgram`] layouts
+//! (no token scraping!) alongside `Secret<T>`, `Hostname`, `dns_parse_name`, and
+//! panic-safe `extern "C"` ABI.
 
-use crate::{tokenize, CheckResult, TokKind};
+use crate::ast::Endianness;
+use crate::ir::{IrLayout, IrProgram};
+use crate::{compile_to_ir_lossy, CheckResult};
 
-#[derive(Debug, Clone)]
-struct FieldSpec {
-    name: String,
-    ty: String,
-}
-
-#[derive(Debug, Clone)]
-struct LayoutSpec {
-    name: String,
-    little_endian: bool,
-    fields: Vec<FieldSpec>,
-}
-
-fn extract_layouts(src: &str, file: &str) -> Vec<LayoutSpec> {
-    let Ok(toks) = tokenize(src, file) else { return Vec::new() };
-    let mut out = Vec::new();
-    let mut i = 0usize;
-    while i < toks.len() {
-        if toks[i].kind == TokKind::Ident && matches!(toks[i].value.as_str(), "packet" | "wire") && i + 1 < toks.len() {
-            let name = toks[i + 1].value.clone();
-            let mut j = i + 2;
-            let mut little_endian = false;
-            if j < toks.len() && matches!(toks[j].value.as_str(), "(" | "[") {
-                let close = if toks[j].value == "(" { ")" } else { "]" };
-                while j < toks.len() && toks[j].value != close {
-                    if matches!(toks[j].value.as_str(), "little_endian" | "le") {
-                        little_endian = true;
-                    }
-                    j += 1;
-                }
-                j += 1;
-            }
-            let mut fields = Vec::new();
-            if j < toks.len() && toks[j].value == "{" {
-                let mut depth = 0usize;
-                while j < toks.len() {
-                    if toks[j].value == "{" {
-                        depth += 1;
-                    } else if toks[j].value == "}" {
-                        depth = depth.saturating_sub(1);
-                        if depth == 0 {
-                            j += 1;
-                            break;
-                        }
-                    } else if depth == 1
-                        && toks[j].kind == TokKind::Ident
-                        && toks.get(j + 1).map(|t| t.value.as_str()) == Some(":")
-                    {
-                        let fname = toks[j].value.clone();
-                        let fty = toks.get(j + 2).map(|t| t.value.clone()).unwrap_or_default();
-                        if matches!(fty.as_str(), "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64" | "be16" | "be32" | "le16" | "le32") {
-                            fields.push(FieldSpec { name: fname, ty: fty });
-                        }
-                    }
-                    j += 1;
-                }
-            }
-            out.push(LayoutSpec { name, little_endian, fields });
-            i = j;
-            continue;
-        }
-        i += 1;
-    }
-    out
-}
-
-fn emit_layout_structs(src: &str, file: &str) -> String {
-    let layouts = extract_layouts(src, file);
+fn emit_layout_structs_from_ir(layouts: &[IrLayout]) -> String {
     let mut out = String::new();
-    for l in &layouts {
-        if l.fields.is_empty() {
+    for l in layouts {
+        let scalar_fields: Vec<_> = l
+            .fields
+            .iter()
+            .filter(|f| {
+                !f.is_array
+                    && matches!(
+                        f.type_name.as_str(),
+                        "u8" | "u16"
+                            | "u32"
+                            | "u64"
+                            | "i8"
+                            | "i16"
+                            | "i32"
+                            | "i64"
+                            | "be16"
+                            | "be32"
+                            | "be64"
+                            | "le16"
+                            | "le32"
+                            | "le64"
+                    )
+            })
+            .collect();
+        if scalar_fields.is_empty() {
             continue;
         }
-        out.push_str(&format!("#[derive(Debug, Clone, PartialEq, Eq)]\npub struct {} {{\n", l.name));
-        for f in &l.fields {
-            let rust_ty = match f.ty.as_str() {
+        let little_endian = l.endian == Endianness::Little;
+        let endian_label = match l.endian {
+            Endianness::Big => "big",
+            Endianness::Little => "little",
+            Endianness::Unspecified => "unspecified",
+        };
+        let budget_comment = match l.expand_budget {
+            Some(b) => format!(" | budget={b}"),
+            None => String::new(),
+        };
+        out.push_str(&format!(
+            "// Layout `{}`: mode={} | endian={endian_label}{budget_comment}\n",
+            l.name,
+            l.mode.as_str()
+        ));
+        out.push_str(&format!(
+            "#[derive(Debug, Clone, PartialEq, Eq)]\npub struct {} {{\n",
+            l.name
+        ));
+        for f in &scalar_fields {
+            let rust_ty = match f.type_name.as_str() {
                 "be16" | "le16" => "u16",
                 "be32" | "le32" => "u32",
+                "be64" | "le64" => "u64",
                 other => other,
             };
             out.push_str(&format!("    pub {}: {rust_ty},\n", f.name));
@@ -93,23 +71,28 @@ fn emit_layout_structs(src: &str, file: &str) -> String {
             "impl {} {{\n    pub fn parse(data: &[u8]) -> Result<(Self, usize), &'static str> {{\n        let mut off: usize = 0;\n",
             l.name
         ));
-        for f in &l.fields {
-            let (rust_ty, width, is_le) = match f.ty.as_str() {
-                "u8" => ("u8", 1usize, l.little_endian),
-                "i8" => ("i8", 1usize, l.little_endian),
-                "u16" => ("u16", 2usize, l.little_endian),
-                "i16" => ("i16", 2usize, l.little_endian),
+        for f in &scalar_fields {
+            let (rust_ty, width, is_le) = match f.type_name.as_str() {
+                "u8" => ("u8", 1usize, little_endian),
+                "i8" => ("i8", 1usize, little_endian),
+                "u16" => ("u16", 2usize, little_endian),
+                "i16" => ("i16", 2usize, little_endian),
                 "be16" => ("u16", 2usize, false),
                 "le16" => ("u16", 2usize, true),
-                "u32" => ("u32", 4usize, l.little_endian),
-                "i32" => ("i32", 4usize, l.little_endian),
+                "u32" => ("u32", 4usize, little_endian),
+                "i32" => ("i32", 4usize, little_endian),
                 "be32" => ("u32", 4usize, false),
                 "le32" => ("u32", 4usize, true),
-                "u64" => ("u64", 8usize, l.little_endian),
-                "i64" => ("i64", 8usize, l.little_endian),
+                "u64" => ("u64", 8usize, little_endian),
+                "i64" => ("i64", 8usize, little_endian),
+                "be64" => ("u64", 8usize, false),
+                "le64" => ("u64", 8usize, true),
                 _ => continue,
             };
-            let end_expr = format!("let end = off.checked_add({width}).ok_or(\"length overflow\")?; if end > data.len() {{ return Err(\"truncated {}\"); }}", f.name);
+            let end_expr = format!(
+                "let end = off.checked_add({width}).ok_or(\"length overflow\")?; if end > data.len() {{ return Err(\"truncated {}\"); }}",
+                f.name
+            );
             let read_expr = if width == 1 {
                 format!("data[off] as {rust_ty}")
             } else {
@@ -117,10 +100,16 @@ fn emit_layout_structs(src: &str, file: &str) -> String {
                 let arr: Vec<String> = (0..width).map(|k| format!("data[off + {k}]")).collect();
                 format!("{rust_ty}::{fn_nm}([{}])", arr.join(", "))
             };
-            out.push_str(&format!("        {end_expr}\n        let {} = {read_expr};\n        off = end;\n", f.name));
+            out.push_str(&format!(
+                "        {end_expr}\n        let {} = {read_expr};\n        off = end;\n",
+                f.name
+            ));
         }
-        let field_names: Vec<&str> = l.fields.iter().map(|f| f.name.as_str()).collect();
-        out.push_str(&format!("        Ok((Self {{ {} }}, off))\n    }}\n}}\n\n", field_names.join(", ")));
+        let field_names: Vec<&str> = scalar_fields.iter().map(|f| f.name.as_str()).collect();
+        out.push_str(&format!(
+            "        Ok((Self {{ {} }}, off))\n    }}\n}}\n\n",
+            field_names.join(", ")
+        ));
     }
     out
 }
@@ -130,13 +119,37 @@ fn count_audit(res: &CheckResult, kind: &str) -> usize {
 }
 
 pub fn emit_rust_crate(res: &CheckResult, module_name: &str) -> (String, String) {
-    emit_rust_crate_from_source(res, module_name, "")
+    emit_rust_crate_inner(res, module_name, &[])
 }
 
-pub fn emit_rust_crate_from_source(res: &CheckResult, module_name: &str, src: &str) -> (String, String) {
+pub fn emit_rust_crate_from_ir(ir: &IrProgram, module_name: &str) -> (String, String) {
+    let res = ir.to_check_result();
+    emit_rust_crate_inner(&res, module_name, &ir.layouts)
+}
+
+pub fn emit_rust_crate_from_source(
+    res: &CheckResult,
+    module_name: &str,
+    src: &str,
+) -> (String, String) {
+    let ir = compile_to_ir_lossy(src, module_name, None);
+    emit_rust_crate_inner(res, module_name, &ir.layouts)
+}
+
+fn emit_rust_crate_inner(
+    res: &CheckResult,
+    module_name: &str,
+    layouts: &[IrLayout],
+) -> (String, String) {
     let safe_name: String = module_name
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || c == '_' { c.to_ascii_lowercase() } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '_' {
+                c.to_ascii_lowercase()
+            } else {
+                '_'
+            }
+        })
         .collect();
     let cargo = format!(
         "[package]\nname = \"wimp_gen_{safe_name}\"\nversion = \"0.1.0\"\nedition = \"2021\"\nlicense = \"MIT OR Apache-2.0\"\n\n[lib]\ncrate-type = [\"rlib\", \"cdylib\"]\n\n[profile.release]\nopt-level = 3\noverflow-checks = true\n"
@@ -144,10 +157,10 @@ pub fn emit_rust_crate_from_source(res: &CheckResult, module_name: &str, src: &s
 
     let packets = res.packets.join(", ");
     let funcs = res.functions.join(", ");
-    let generated_layouts = emit_layout_structs(src, module_name);
+    let generated_layouts = emit_layout_structs_from_ir(layouts);
     let lib = format!(
         r#"// SPDX-License-Identifier: MIT OR Apache-2.0
-// Generated natively by WIMP (wimp-rs v0.2.0-alpha.1).
+// Generated natively by WIMP (wimp-rs v0.2.0-alpha.1) from typed AST/IR.
 // User-owned output — no runtime copyleft contamination.
 // Source packets: [{packets}]
 // Source functions: [{funcs}]
@@ -303,6 +316,10 @@ pub unsafe extern "C" fn wimp_free_buf(buf: SecBuf) {{
     (cargo, lib)
 }
 
+pub fn emit_c_header_from_ir(ir: &IrProgram, module_name: &str) -> String {
+    emit_c_header(&ir.to_check_result(), module_name)
+}
+
 pub fn emit_c_header(res: &CheckResult, module_name: &str) -> String {
     format!(
         r#"/* SPDX-License-Identifier: MIT OR Apache-2.0
@@ -349,6 +366,10 @@ void wimp_free_buf(SecBuf buf);
         x = count_audit(res, "exec"),
         f = count_audit(res, "ffi"),
     )
+}
+
+pub fn emit_python_wrapper_from_ir(ir: &IrProgram, module_name: &str) -> String {
+    emit_python_wrapper(&ir.to_check_result(), module_name)
 }
 
 pub fn emit_python_wrapper(res: &CheckResult, module_name: &str) -> String {
@@ -404,19 +425,25 @@ class WimpNative:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::check_source;
+    use crate::{check_source, compile_to_ir};
 
     #[test]
-    fn emits_field_by_field_rust_struct_and_parser() {
-        let src = "wire DnsHdr [be, cap 4096, strict] {\n  id: u16\n  flags: u16\n  tag: u8\n}\nguard f() { let x = 1 }";
-        let res = check_source(src, "hdr.wsec");
-        assert!(res.is_ok());
-        let (cargo, lib) = emit_rust_crate_from_source(&res, "hdr-spec", src);
+    fn emits_field_by_field_rust_struct_and_parser_from_ir() {
+        let src = "wire DnsHdr [be, cap 4096, strict] {\n  id: u16\n  flags: u16\n  tag: u8\n  big: be64\n}\nguard f() { let x = 1 }";
+        let ir = compile_to_ir(src, "hdr.wsec").expect("valid IR");
+        assert_eq!(ir.layouts.len(), 1);
+        assert_eq!(ir.layouts[0].expand_budget, Some(4096));
+        assert_eq!(ir.layouts[0].endian, Endianness::Big);
+        let (cargo, lib) = emit_rust_crate_from_ir(&ir, "hdr-spec");
         assert!(cargo.contains("wimp_gen_hdr_spec"));
+        assert!(lib.contains("mode=strict | endian=big | budget=4096"));
         assert!(lib.contains("pub struct DnsHdr"));
         assert!(lib.contains("pub id: u16"));
+        assert!(lib.contains("pub big: u64"));
         assert!(lib.contains("u16::from_be_bytes"));
+        assert!(lib.contains("u64::from_be_bytes"));
         assert!(lib.contains("checked_add(2)"));
+        let res = check_source(src, "hdr.wsec");
         assert!(emit_c_header(&res, "hdr").contains("#ifndef WIMP_GEN_H"));
         assert!(emit_python_wrapper(&res, "hdr").contains("type(raw) is not bytes"));
     }
