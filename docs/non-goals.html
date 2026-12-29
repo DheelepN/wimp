@@ -23,7 +23,7 @@
         <a href="reference.html">Reference</a>
         <a href="https://github.com/DheelepN/wimp">GitHub</a>
       </nav>
-      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.2.0-alpha.1</a>
+      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.2.0-alpha.2</a>
     </div>
   </header>
 
@@ -35,9 +35,9 @@
         <li><strong>No constant-time execution guarantee:</strong> <code>explicit_eq()</code> emits warning <code>SEC017</code>; compilers and CPUs can still introduce timing variation across microarchitectures.</li>
         <li><strong>No RAM/swap zeroization guarantee:</strong> Rust/Python allocators, CPU registers, and OS swap may retain copies of revealed bytes.</li>
         <li><strong>No completed independent security audit yet:</strong> Self-tested, fuzzed, sanitizer-checked, and Z3-checked only. External third-party audit (D7) has not started.</li>
-        <li><strong>Not a formal proof of the whole compiler:</strong> Z3 proofs (<code>14/14 UNSAT</code>) verify bounded arithmetic/pointer invariants on core parser kernels; Kani proofs on emitted Rust and full AST proofs are not yet complete.</li>
+        <li><strong>Not a formal proof of the whole compiler:</strong> Z3 proofs (<code>14/14 UNSAT</code>) and Kani harnesses (<code>5/5 VERIFICATION:- SUCCESSFUL</code>) verify bounded invariants on core runtime parser kernels; full emitted-Rust and whole-AST compiler proofs are not yet complete.</li>
         <li><strong>Not a replacement for production cryptography:</strong> Use vetted libraries for TLS encryption, signatures, and constant-time primitives; WIMP targets framing, bounds, taint, and process-boundary hygiene.</li>
-        <li><strong>Not Level 5 yet:</strong> External trust (D7), adoption/governance (D8), 24/7 OSS-Fuzz acceptance, <code>&ge;10</code> human beta testers, PGP key, branch protection, and trademark clearance remain open.</li>
+        <li><strong>Not Level 5 yet:</strong> External trust (D7), adoption/governance (D8), Google OSS-Fuzz acceptance, <code>&ge;10</code> human beta testers, <code>&ge;2</code> reviewers, repo age <code>&ge;90</code> days, OpenSSF badge <code>91%&rarr;100%</code>, and trademark clearance (deferred) remain open.</li>
       </ul>
       <p style="margin-top:24px"><a href="index.html">&larr; Back to WIMP home</a> · <a href="reference.html">Language Reference</a> · <a href="playground.html">Live Wasm Playground</a></p>
     </div>

@@ -34,7 +34,7 @@
         <a href="#specs">Specs</a>
         <a href="https://github.com/DheelepN/wimp">Source</a>
       </nav>
-      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.2.0-alpha.1</a>
+      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.2.0-alpha.2</a>
     </div>
   </header>
 
@@ -174,7 +174,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
         <p class="sec-lead">Verified AWS dual-architecture burst on 29 Dec 2026 (<code>c6i.xlarge</code> Xeon Platinum 8375C &amp; <code>c7g.xlarge</code> Graviton3, <code>rustc 1.101.0</code>, <code>overflow-checks = true</code>) plus Kaggle v5 Python results. All temporary AWS instances, security group, and S3 bucket were deleted and verified gone (<code>404</code> / <code>InvalidGroup.NotFound</code>).</p>
 
         <div class="kpis">
-          <div class="kpi"><strong>1.10B+</strong><span>Cumulative fuzz execs (1B AWS x86_64+ARM64 · 100M WSL2 · 600k Kaggle) · 0 panics</span></div>
+          <div class="kpi"><strong>1.18B+</strong><span>Cumulative fuzz execs (1B AWS · 100M WSL2 · 45M+ CI/libFuzzer · 10M AST/IR · 600k Kaggle) · 0 panics</span></div>
           <div class="kpi"><strong>52.5M pps</strong><span>Zero-alloc Rust DNS on x86_64 (50.1M on Graviton3 ARM64)</span></div>
           <div class="kpi"><strong>14 / 14</strong><span>Z3 QF_BV SMT proofs verified UNSAT on both arches</span></div>
           <div class="kpi"><strong>1,568 / 1,568</strong><span>Python matrix tests · 27/27 .wimp/.wsec specs · 0 clippy warnings</span></div>
@@ -182,6 +182,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
 
         <div class="sw-row" role="group" aria-label="Benchmark dataset">
           <button class="sw-btn active" type="button" aria-pressed="true" data-bench="aws">AWS Rust Native</button>
+          <button class="sw-btn" type="button" aria-pressed="false" data-bench="ext">External Parsers (CI)</button>
           <button class="sw-btn" type="button" aria-pressed="false" data-bench="kaggle">Kaggle v5 Python</button>
           <button class="sw-btn" type="button" aria-pressed="false" data-bench="redos">ReDoS (a+)+</button>
         </div>
@@ -255,6 +256,26 @@ cargo clippy --locked --offline --all-targets -- -D warnings
             <span><i style="background:#5b21b6"></i>x86_64 (c6i.xlarge)</span>
             <span><i style="background:#1d5bd6"></i>ARM64 (c7g.xlarge)</span>
           </div>
+        </div>
+
+        <div class="panel" data-bench-panel="ext" hidden>
+          <table>
+            <thead>
+              <tr><th>Parser / Engine (GitHub CI <code>ubuntu-latest</code>)</th><th>Throughput</th><th>Scope (honest label)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th><code>nom</code> (Rust)</th><td class="mono">1,350.51M pps</td><td>12B DNS header only</td></tr>
+              <tr><th><code>EverParse 3D v2026.08.21</code> (C <code>-O3</code>)</th><td class="mono">301.15M pps (3.32 ns)</td><td>12B DNS header only</td></tr>
+              <tr><th><code>deku</code> (Rust)</th><td class="mono">223.73M pps</td><td>12B DNS header only</td></tr>
+              <tr><th><strong><code>wimp_dns_zeroalloc</code></strong> (Rust)</th><td class="mono"><strong>68.92M pps</strong></td><td>Full QNAME + pointers + budget + trailing</td></tr>
+              <tr><th><strong><code>wimp_dns_message</code></strong> (Rust)</th><td class="mono">19.54M pps</td><td>Full allocating AST parse + checks</td></tr>
+              <tr><th><code>hickory-proto</code> (Rust)</th><td class="mono">7.36M pps</td><td>Full DNS message parse</td></tr>
+              <tr><th><code>Zeek Spicy v1.17.1</code> (<code>spicy-driver</code>)</th><td class="mono">744.2k pps (1,343.7 ns)</td><td>12B hdr stream (20k; incl. CLI startup)</td></tr>
+              <tr><th><code>Kaitai Struct 0.11</code> (Python)</th><td class="mono">501.1k pps (1,995.8 ns)</td><td>12B DNS header only</td></tr>
+              <tr><th><code>httparse</code> (Rust) vs <strong><code>wimp_http1</code></strong></th><td class="mono">19.32M vs 4.65M pps</td><td>Header-only vs full RFC 9112 §6.3 smuggling checks</td></tr>
+            </tbody>
+          </table>
+          <p style="margin:12px 0 0;font-size:0.86rem;color:#4b5563">Raw JSON: <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/ext_parsers_report.json">benchmarks/ext_parsers_report.json</a> (CI runs <code>52539203133</code> &amp; <code>52538198298</code>).</p>
         </div>
 
         <div class="panel" data-bench-panel="kaggle" hidden>
@@ -376,10 +397,10 @@ cargo clippy --locked --offline --all-targets -- -D warnings
               <tr><th>D2</th><td>Performance &amp; targets</td><td>AWS <code>x86_64</code> + Graviton3, <code>Release</code> 7/7 GREEN, wheel, <strong>full bench suite</strong>: C11, Py, <code>hickory-proto</code> (7.36M), <code>httparse</code> (19.32M), <code>nom</code> (1.35B), <code>deku</code> (223.73M), <strong><code>EverParse 3D</code> (301.15M)</strong>, <strong><code>Zeek Spicy</code> (744.2k)</strong>, <strong><code>Kaitai</code> (501.1k)</strong> vs <code>wimp_dns_zeroalloc</code> (68.92M)</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D3</th><td>Protocol ecosystem</td><td>27/27 specs (zero <code>.sec</code>), 26-protocol API, <code>wireshark_wimp.lua</code> passed under <code>tshark</code>, <strong>1,000-pkt <code>tshark</code>/<code>dnspython</code> diff corpus PASS</strong> (<code>800</code> valid / <code>200</code> rejected), <code>triage</code>/<code>dns-check</code>/<code>http-check</code> CLIs</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D4</th><td>Verification &amp; fuzzing</td><td>1.18B+ batch/libFuzzer execs (<code>0</code> panics, incl. <code>11.9M</code> <code>libFuzzer+ASan</code>), 18/18 CVE replays, <strong><code>Kani 5/5 SUCCESSFUL</code></strong>, 14/14 Z3 UNSAT, <strong><code>ASan</code>/<code>UBSan</code>/<code>TSan</code>/<code>MSan</code> nightly PASS</strong>, 1,568 Py + 19 Rust tests, <code>.clusterfuzzlite/</code> + <strong>3-target <code>cargo-fuzz</code> / Google OSS-Fuzz bundle</strong></td><td>External <code>google/oss-fuzz</code> acceptance</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">1 EXT</span></td></tr>
-              <tr><th>D5</th><td>Supply chain &amp; legal</td><td><code>MIT OR Apache-2.0</code>, DCO, <strong>OpenPGP public key</strong> (<code>security-pgp.asc</code>), <strong><code>main</code> branch protection</strong>, SHA-pinned workflows/Docker/pip, <code>permissions: read-all</code>, zero <code>.wasm</code>, <strong>CodeQL v4 3/3</strong>, SLSA attestations, <strong>2-VM repro match</strong>, SARIF gate</td><td>OpenSSF badge, age &ge;90d, &ge;2 reviewers <em>(trademarks deferred)</em></td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">EXT/TIME</span></td></tr>
+              <tr><th>D5</th><td>Supply chain &amp; legal</td><td><code>MIT OR Apache-2.0</code> (+ root <code>LICENSE</code>), DCO, <strong>OpenPGP public key</strong> (<code>security-pgp.asc</code>), <strong><code>main</code> branch protection</strong>, <strong>OpenSSF badge #19014 (91%, <code>InProgress</code>)</strong>, SHA-pinned workflows/Docker/pip, <code>permissions: read-all</code>, zero <code>.wasm</code>, <strong>CodeQL v4 3/3</strong>, <strong>Scorecard 10 &rarr; 3 repo alerts</strong>, SLSA, 2-VM repro, SARIF gate</td><td>Age &ge;90d, &ge;2 reviewers, badge 91%&rarr;100% <em>(trademarks deferred)</em></td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">EXT/TIME</span></td></tr>
               <tr><th>D6</th><td>Developer experience</td><td><code>fmt</code>/<code>doc</code>/<code>new</code>/<code>triage</code>/<code>dns-check</code>/<code>http-check</code>/<code>pkg</code>, LSP hover + quick-fixes (<code>&lt;100 ms</code>), <code>install.html</code>, <code>non-goals.html</code>, CI Wasm playground (<code>16/16</code>)</td><td>&ge;10 beta testers survey, VS Code publish</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">2 OPEN</span></td></tr>
               <tr><th>D7</th><td>Independent audit</td><td>Outreach audit pitch templates prepared</td><td>&ge;1 third-party audit, &ge;10 external reviewers</td><td><span class="tag tag-todo">OPEN (EXT)</span></td></tr>
-              <tr><th>D8</th><td>Adoption &amp; governance</td><td><code>WIMP</code>/<code>.wsec</code>/<code>.wimp</code> identity, public repo, live Pages + Worker registry, <code>GOVERNANCE.md</code>, <code>CITATION.cff</code>, 5 Gmail drafts</td><td>Zenodo DOI, &ge;2 maintainers, &ge;3 external integrations, 500+ waves</td><td><span class="tag tag-prog">PARTIAL</span></td></tr>
+              <tr><th>D8</th><td>Adoption &amp; governance</td><td><code>WIMP</code>/<code>.wsec</code>/<code>.wimp</code> identity, public repo (<strong>100% Community Profile</strong>, Discussions, <code>CODE_OF_CONDUCT.md</code>), <code>v0.2.0-alpha.2</code> released for Zenodo, live Pages + Worker registry, <code>GOVERNANCE.md</code>, <code>CITATION.cff</code>, 5 Gmail drafts</td><td>Verify Zenodo DOI, &ge;2 maintainers, &ge;3 external integrations, 500+ waves</td><td><span class="tag tag-prog">PARTIAL</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -420,6 +441,10 @@ cargo clippy --locked --offline --all-targets -- -D warnings
           <h4>Project &amp; Security</h4>
           <ul>
             <li><a href="https://github.com/DheelepN/wimp/security/advisories/new">Report a Vulnerability</a></li>
+            <li><a href="security-pgp.asc">OpenPGP Public Key</a></li>
+            <li><a href="https://www.bestpractices.dev/projects/19014">OpenSSF Best Practices (91%)</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/discussions">GitHub Discussions</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/CODE_OF_CONDUCT.md">CODE_OF_CONDUCT.md</a></li>
             <li><a href="https://github.com/DheelepN/wimp/blob/main/SECURITY.md">SECURITY.md</a></li>
             <li><a href="https://github.com/DheelepN/wimp/blob/main/GOVERNANCE.md">GOVERNANCE.md</a></li>
             <li><a href="https://github.com/DheelepN/wimp/blob/main/CITATION.cff">CITATION.cff</a></li>
