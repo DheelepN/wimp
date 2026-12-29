@@ -91,8 +91,8 @@ def main() -> int:
             wire_ok = True
             host_ok = True
             try:
-                Hostname.parse_labels(dm.questions[0].labels)
-            except SecError:
+                Hostname.parse(b".".join(dm.questions[0].labels).decode("ascii"))
+            except (SecError, UnicodeDecodeError):
                 host_ok = False
         except SecError:
             wire_ok = False
