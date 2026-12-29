@@ -119,7 +119,7 @@ class Parser:
             elif tok.kind == "KW" and tok.value == "struct":
                 self._advance()
                 prog.structs.append(self._parse_struct([]))
-            elif tok.kind == "KW" and tok.value == "fn":
+            elif (tok.kind == "KW" and tok.value == "fn") or (tok.kind == "IDENT" and tok.value == "guard"):
                 prog.functions.append(self._parse_fn())
             else:
                 raise CompileError([Diagnostic(
@@ -201,7 +201,7 @@ class Parser:
             self._leave()
 
     def _parse_fn(self) -> FnDecl:
-        kw = self._expect("KW", "fn")
+        kw = self._advance()
         self._enter(kw.span)
         try:
             name_tok = self._expect("IDENT", msg="expected function name")
@@ -228,9 +228,11 @@ class Parser:
         span = self._cur().span
         is_secret = False
         is_untrusted = False
-        while self._cur().kind == "KW" and self._cur().value in ("secret", "untrusted"):
+        while (self._cur().kind == "KW" and self._cur().value in ("secret", "untrusted")) or (
+            self._cur().kind == "OP" and self._cur().value in ("!", "?")
+        ):
             kw = self._advance().value
-            if kw == "secret":
+            if kw in ("secret", "!"):
                 is_secret = True
             else:
                 is_untrusted = True
@@ -311,6 +313,21 @@ class Parser:
 
             if tok.kind == "KW" and tok.value == "match":
                 return self._parse_match(in_packet=in_packet)
+
+            if tok.kind == "IDENT" and tok.value == "sink":
+                self._advance()
+                kind_tok = self._expect("IDENT", msg="expected sink target (exec|log|print)")
+                if kind_tok.value == "exec":
+                    prog_expr = self._parse_primary()
+                    argv_expr = self._parse_expr()
+                    return ExprStmt(tok.span, CallExpr(tok.span, Ident(tok.span, "exec"), [prog_expr, argv_expr], {}))
+                if kind_tok.value == "log":
+                    arg_expr = self._parse_expr()
+                    return ExprStmt(tok.span, CallExpr(tok.span, FieldAccess(tok.span, Ident(tok.span, "log"), "info"), [arg_expr], {}))
+                if kind_tok.value == "print":
+                    arg_expr = self._parse_expr()
+                    return ExprStmt(tok.span, CallExpr(tok.span, Ident(tok.span, "print"), [arg_expr], {}))
+                raise CompileError([Diagnostic("SEC911", "error", f"unknown sink kind {kind_tok.value!r}", kind_tok.span)])
 
             if in_packet and tok.kind == "KW" and tok.value in (
                 "end", "reject", "require", "charge", "record_label_start", "jump", "seek"
@@ -494,6 +511,13 @@ class Parser:
                 expr = CallExpr(expr.span, expr, args, kwargs)
             elif self._match("OP", "?"):
                 expr = TryExpr(expr.span, expr)
+            elif self._match("OP", "|>"):
+                stage = self._expect("IDENT", msg="expected `parse` or `verify` after '|>'")
+                target = self._expect("IDENT", msg="expected layout or validator name after pipeline stage")
+                if stage.value in ("parse", "verify"):
+                    expr = CallExpr(stage.span, FieldAccess(stage.span, Ident(target.span, target.value), "parse"), [expr], {})
+                else:
+                    raise CompileError([Diagnostic("SEC911", "error", f"unknown pipeline stage {stage.value!r}", stage.span)])
             else:
                 break
         return expr
@@ -518,6 +542,15 @@ class Parser:
             if tok.kind == "KW" and tok.value == "none":
                 self._advance()
                 return NoneLit(tok.span)
+            if tok.kind == "IDENT" and tok.value == "unseal":
+                self._advance()
+                val = self._parse_expr()
+                if self._cur().kind == "IDENT" and self._cur().value == "because":
+                    self._advance()
+                    reason = self._parse_expr()
+                else:
+                    reason = StrLit(tok.span, "")
+                return RevealExpr(tok.span, val, reason)
             if tok.kind == "KW" and tok.value == "reveal":
                 self._advance()
                 self._expect("OP", "(")

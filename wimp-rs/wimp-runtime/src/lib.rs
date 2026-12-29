@@ -1509,3 +1509,48 @@ mod tests {
         }
     }
 }
+
+#[cfg(kani)]
+mod kani_proofs {
+    use super::*;
+
+    #[kani::proof]
+    #[kani::unwind(18)]
+    fn prove_eth_frame_no_panic() {
+        let buf: [u8; 20] = kani::any();
+        let len: usize = kani::any();
+        kani::assume(len <= buf.len());
+        let _ = EthFrame::parse(&buf[..len]);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn prove_ipv4_header_no_panic_and_bounds() {
+        let buf: [u8; 24] = kani::any();
+        let len: usize = kani::any();
+        kani::assume(len <= buf.len());
+        if let Ok((hdr, consumed)) = IPv4Header::parse(&buf[..len], false) {
+            assert!(consumed >= 20 && consumed <= 60);
+            assert!(consumed <= len);
+            assert!(hdr.ihl >= 5 && hdr.ihl <= 15);
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn prove_tcp_header_no_panic() {
+        let buf: [u8; 24] = kani::any();
+        let len: usize = kani::any();
+        kani::assume(len <= buf.len());
+        let _ = TcpHeader::parse(&buf[..len]);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(20)]
+    fn prove_dns_zeroalloc_bounded_no_panic() {
+        let buf: [u8; 20] = kani::any();
+        let len: usize = kani::any();
+        kani::assume(len <= buf.len());
+        let _ = dns_validate_message_zeroalloc(&buf[..len], CanonicalMode::CanonicalBuild, 64, true, 4);
+    }
+}

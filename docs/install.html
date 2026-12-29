@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css?v=5" />
   <style>
     .doc-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; align-items: start; }
+    .doc-grid > div { min-width: 0; }
     .toc { position: sticky; top: 88px; font-size: 0.88rem; }
     .toc h4 { margin: 0 0 10px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
     .toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; border-left: 2px solid var(--line); padding-left: 12px; }
@@ -32,13 +33,14 @@
     }
     .use-card h3 { margin: 0 0 6px; font-size: 1.02rem; }
     .use-card p { margin: 0; font-size: 0.91rem; color: var(--muted); }
-    .prereq { font-size: 0.88rem; color: var(--muted); margin: 0 0 10px; }
-    .cmd-box { position: relative; margin-top: 10px; }
+    .prereq { font-size: 0.88rem; color: var(--muted); margin: 0 0 10px; overflow-wrap: anywhere; }
+    .caveat { overflow-wrap: anywhere; }
+    .cmd-box { position: relative; margin-top: 10px; max-width: 100%; }
     .cmd-box pre {
       margin: 0; padding: 14px 16px; border-radius: 6px;
       background: var(--code-bg); color: #f3f0fa;
       font-family: var(--mono); font-size: 0.82rem; line-height: 1.58;
-      overflow-x: auto; border: 1px solid #2b2440;
+      overflow-x: auto; max-width: 100%; border: 1px solid #2b2440;
     }
     .cmd-copy {
       position: absolute; top: 8px; right: 8px;

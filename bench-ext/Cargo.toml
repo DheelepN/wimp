@@ -1,0 +1,14 @@
+[package]
+name = "wimp-bench-ext"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Kept OUTSIDE wimp-rs/ so the WIMP compiler and runtime remain 0 external crates.
+[dependencies]
+wimp-runtime = { path = "../wimp-rs/wimp-runtime" }
+httparse = "1.9"
+nom = "7.1"
+hickory-proto = { version = "0.24", default-features = false }
+deku = "0.18"

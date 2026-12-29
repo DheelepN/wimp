@@ -1,0 +1,62 @@
+name: Competitor Benchmarks & External Diff Suite
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * 1"
+  push:
+    branches: [main]
+    paths: ["bench-ext/**", "bridges/wireshark_wimp.lua", "scripts/test_tshark_lua_bridge.py"]
+
+permissions: read-all
+
+jobs:
+  bench-and-diff:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install tshark, dnspython, and scapy
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
+          python3 -m pip install --no-cache-dir dnspython scapy
+      - name: Build and run external Rust competitor benchmark (hickory-proto, httparse, nom, deku)
+        run: |
+          cargo run --manifest-path bench-ext/Cargo.toml --release | tee bench_ext_report.json
+      - name: Verify Wireshark Lua bridge under real tshark
+        run: python3 scripts/test_tshark_lua_bridge.py
+      - name: Differential DNS parity check vs dnspython
+        run: |
+          python3 - <<'EOF'
+          import dns.message
+          from wimp.runtime import DnsMessage, SecError
+          cases = [
+              ("valid_example", bytes.fromhex("123401200001000000000000076578616d706c6503636f6d0000010001")),
+              ("self_loop", bytes.fromhex("123401000001000000000000c00c00010001")),
+              ("header_ptr", bytes.fromhex("123401000001000000000000c00000010001")),
+              ("mid_label", bytes.fromhex("12340100000100000000000003616263c00d00010001")),
+          ]
+          for name, pkt in cases:
+              try:
+                  DnsMessage.parse(pkt, expand_budget=4096)
+                  wimp_ok = True
+              except SecError:
+                  wimp_ok = False
+              try:
+                  dns.message.from_wire(pkt)
+                  dns_ok = True
+              except Exception:
+                  dns_ok = False
+              print(f"{name}: wimp_ok={wimp_ok} dnspython_ok={dns_ok}")
+              if name == "valid_example":
+                  assert wimp_ok and dns_ok
+              else:
+                  assert not wimp_ok
+          EOF
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: competitor-bench-report
+          path: bench_ext_report.json

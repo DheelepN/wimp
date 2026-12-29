@@ -71,8 +71,8 @@ def _sni_ext(host: bytes, *, dup: bool = False) -> bytes:
 
 class TestExpandedEdgeCases(unittest.TestCase):
     def test_all_core_sec_specs_check_clean(self):
-        spec_files = sorted((ROOT / "specs").glob("*.wsec"))
-        self.assertGreaterEqual(len(spec_files), 6)
+        spec_files = sorted(list((ROOT / "specs").glob("*.wsec")) + list((ROOT / "specs").glob("*.wimp")))
+        self.assertGreaterEqual(len(spec_files), 27)
         for sf in spec_files:
             res = check_source(sf.read_text(encoding="utf-8"), str(sf))
             self.assertTrue(res.ok, f"{sf.name} failed:\n" + "\n".join(d.format() for d in res.diagnostics))

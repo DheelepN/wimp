@@ -1,0 +1,29 @@
+name: Formal Proofs (Z3 & Kani)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "11 5 * * 1"
+  push:
+    branches: [main]
+    paths: ["proofs/**", ".github/workflows/formal-proofs.yml"]
+
+permissions: read-all
+
+jobs:
+  z3-and-kani:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install Z3 and run 14/14 SMT proofs
+        run: |
+          sudo apt-get update && sudo apt-get install -y z3
+          python3 proofs/all_kernels_z3.py
+      - name: Install Kani verifier and prove wimp-runtime kernels
+        run: |
+          cargo install --locked kani-verifier
+          cargo kani setup
+          cargo kani --manifest-path wimp-rs/Cargo.toml -p wimp-runtime --lib
