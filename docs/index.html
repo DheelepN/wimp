@@ -5,15 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WIMP — Wire Integrity &amp; Memory-safe Programming</title>
   <meta name="description" content="WIMP is a security-first protocol and boundary programming language: budgeted binary layouts, untrusted-by-default taint tracking, non-leaking secrets, and zero-dependency Rust/C/Python codegen." />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/svg+xml" href="img/wimp-mark.svg?v=3" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <header class="nav">
     <div class="wrap nav-in">
       <a class="brand" href="#top" aria-label="WIMP home">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#2c3947" stroke="#0b6359" stroke-width="2"/>
-          <path d="M9.5,11.5 L12.8,21.5 L16,14.2 L19.2,21.5 L22.5,11.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="navSlash" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1e0a3c"/>
+              <stop offset="52%" stop-color="#5b21b6"/>
+              <stop offset="100%" stop-color="#9333ea"/>
+            </linearGradient>
+          </defs>
+          <polygon fill="url(#navSlash)" points="4.0,16.9 15.3,51.8 21.3,51.8 31.1,29.1 39.9,52.0 46.1,52.0 60.0,12.0 53.6,16.1 43.1,42.8 33.9,19.7 28.8,19.7 18.7,43.0 10.8,20.8"/>
         </svg>
         <span>WIMP</span>
       </a>
@@ -50,11 +57,11 @@
         </div>
         <figure class="hero-fig">
           <picture>
-            <source type="image/avif" srcset="img/wimp_emblem-800.avif 800w, img/wimp_emblem-1200.avif 1200w" sizes="(max-width: 960px) 440px, 440px" />
-            <source type="image/webp" srcset="img/wimp_emblem-800.webp 800w, img/wimp_emblem-1200.webp 1200w" sizes="(max-width: 960px) 440px, 440px" />
-            <img src="img/wimp_emblem-1200.webp" width="1200" height="960" alt="Machined dark-slate titanium and brushed-steel hexagonal WIMP emblem with an ocean-teal W monogram, rendered in Blender Cycles on a white studio floor." />
+            <source type="image/avif" srcset="img/wimp_slash-800.avif?v=3 800w, img/wimp_slash-1200.avif?v=3 1200w" sizes="(max-width: 960px) 440px, 440px" />
+            <source type="image/webp" srcset="img/wimp_slash-800.webp?v=3 800w, img/wimp_slash-1200.webp?v=3 1200w" sizes="(max-width: 960px) 440px, 440px" />
+            <img src="img/wimp_slash-1200.webp?v=3" width="1200" height="960" alt="Sculpted 3D vibranium-purple metallic WIMP Slash W emblem, rendered in Blender Cycles on a seamless white studio floor." />
           </picture>
-          <figcaption>Machined WIMP emblem · rendered in Blender Cycles</figcaption>
+          <figcaption>The Slash · WIMP emblem rendered in Blender Cycles</figcaption>
         </figure>
       </div>
     </section>
@@ -242,7 +249,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
             </tbody>
           </table>
           <div class="legend">
-            <span><i style="background:#0b6359"></i>x86_64 (c6i.xlarge)</span>
+            <span><i style="background:#5b21b6"></i>x86_64 (c6i.xlarge)</span>
             <span><i style="background:#1d5bd6"></i>ARM64 (c7g.xlarge)</span>
           </div>
         </div>
@@ -419,6 +426,6 @@ cargo clippy --locked --offline --all-targets -- -D warnings
     </div>
   </footer>
 
-  <script src="site.js" defer></script>
+  <script src="site.js?v=3" defer></script>
 </body>
 </html>

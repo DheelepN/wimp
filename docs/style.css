@@ -1,18 +1,18 @@
-/* WIMP — Official-PL-style design system (light canvas + flat color bands, Rust/Zig/Go inspired) */
+/* WIMP — Official-PL-style design system (light canvas + flat Vibranium-purple bands) */
 :root {
   --bg: #ffffff;
-  --band-soft: #f4f6f8;
-  --band-teal: #0b6359;
-  --band-slate: #1d2733;
-  --band-footer: #182029;
-  --code-bg: #12171e;
-  --code-bar: #1a212b;
-  --ink: #161b22;
-  --muted: #4b5563;
-  --line: #d8dee6;
-  --teal: #0b6359;
-  --teal-dark: #084c44;
-  --amber: #e69d00;
+  --band-soft: #f6f4fa;
+  --band-teal: #2e1065;
+  --band-slate: #1b1726;
+  --band-footer: #15121d;
+  --code-bg: #12101a;
+  --code-bar: #1c1828;
+  --ink: #17141f;
+  --muted: #4e4a5d;
+  --line: #dbd6e6;
+  --teal: #5b21b6;
+  --teal-dark: #4c1d95;
+  --amber: #a78bfa;
   --blue: #1d5bd6;
   --warn-bg: #fff8e6;
   --warn-border: #d99b00;
@@ -68,8 +68,8 @@ img { display: block; max-width: 100%; height: auto; }
 .ver-pill {
   font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
   padding: 4px 10px; border-radius: 999px;
-  background: #eef7f5; color: var(--teal);
-  border: 1px solid #b8dcd6;
+  background: #f5f2fc; color: var(--teal);
+  border: 1px solid #d8cff0;
 }
 
 /* ----------------------------------------------------------------- hero */
@@ -131,14 +131,14 @@ img { display: block; max-width: 100%; height: auto; }
 /* ----------------------------------------------------------- flat bands */
 .band { padding: 62px 0; }
 .band-soft { background: var(--band-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.band-teal { background: var(--band-teal); color: #f4faf9; }
+.band-teal { background: var(--band-teal); color: #f5f3ff; }
 .band-teal h2, .band-teal h3 { color: #fff; }
-.band-teal p { color: #d8efeb; }
+.band-teal p { color: #ddd6fe; }
 .band-teal code { background: rgba(255, 255, 255, 0.14); color: #fff; }
-.band-slate { background: var(--band-slate); color: #eef2f6; }
+.band-slate { background: var(--band-slate); color: #f1eef8; }
 .band-slate h2, .band-slate h3 { color: #fff; }
-.band-slate p { color: #c7d2de; }
-.band-slate code { background: rgba(255, 255, 255, 0.1); color: #f3f4f6; }
+.band-slate p { color: #cbc3dc; }
+.band-slate code { background: rgba(255, 255, 255, 0.1); color: #f3f0fa; }
 
 h2 {
   margin: 0 0 12px;
@@ -148,8 +148,8 @@ h2 {
   line-height: 1.18;
 }
 .sec-lead { margin: 0 0 28px; max-width: 68ch; color: var(--muted); font-size: 1.02rem; }
-.band-teal .sec-lead { color: #d8efeb; }
-.band-slate .sec-lead { color: #c7d2de; }
+.band-teal .sec-lead { color: #ddd6fe; }
+.band-slate .sec-lead { color: #cbc3dc; }
 
 .cols-3 {
   display: grid;
@@ -194,14 +194,14 @@ h2 {
   padding: 6px 11px; border-radius: 5px; white-space: nowrap;
 }
 .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
-.tab-btn.active { color: #12171e; background: #f3c14b; }
+.tab-btn.active { color: #140a26; background: #a78bfa; }
 .copy-btn {
   appearance: none; cursor: pointer;
-  border: 1px solid #3c4b5e; background: transparent; color: #e6edf3;
+  border: 1px solid #3c3254; background: transparent; color: #e6edf3;
   font-family: var(--mono); font-size: 0.75rem; font-weight: 600;
   padding: 5px 10px; border-radius: 5px;
 }
-.copy-btn:hover { border-color: #f3c14b; color: #f3c14b; }
+.copy-btn:hover { border-color: #a78bfa; color: #a78bfa; }
 .code-box pre {
   margin: 0; padding: 18px 20px;
   font-family: var(--mono); font-size: 0.84rem; line-height: 1.62;
@@ -222,7 +222,7 @@ h2 {
   overflow-x: auto;
   border: 1px solid #263140;
 }
-.term .prompt { color: #f3c14b; user-select: none; }
+.term .prompt { color: #a78bfa; user-select: none; }
 .term .muted-out { color: #9fb1c7; }
 .side-note h3 { margin: 0 0 8px; font-size: 1.15rem; }
 .side-note p { margin: 0 0 12px; color: var(--muted); font-size: 0.95rem; }
@@ -317,15 +317,15 @@ h2 {
 }
 .spec-chip {
   display: block; padding: 11px 12px;
-  background: #273444;
-  border: 1px solid #38495e;
+  background: #272038;
+  border: 1px solid #3c3254;
   border-radius: 6px;
   color: #fff;
 }
 .spec-chip:hover { border-color: var(--amber); text-decoration: none; }
 .spec-chip[hidden] { display: none; }
 .spec-chip strong { display: block; font-family: var(--mono); font-size: 0.84rem; }
-.spec-chip span { display: block; margin-top: 2px; font-size: 0.75rem; color: #aab8c7; }
+.spec-chip span { display: block; margin-top: 2px; font-size: 0.75rem; color: #b5aac9; }
 
 /* ------------------------------------------------------- proofs & road */
 .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
@@ -358,7 +358,7 @@ footer {
 footer h4 { margin: 0 0 10px; color: #fff; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.06em; }
 footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 footer a { color: #cbd5e1; }
-footer a:hover { color: #f3c14b; }
+footer a:hover { color: #c4b5fd; }
 footer code { background: rgba(255, 255, 255, 0.1); color: #fff; }
 .foot-bot {
   margin-top: 32px; padding-top: 16px;
