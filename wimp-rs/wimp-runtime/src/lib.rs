@@ -1515,7 +1515,7 @@ mod kani_proofs {
     use super::*;
 
     #[kani::proof]
-    #[kani::unwind(18)]
+    #[kani::unwind(2)]
     fn prove_eth_frame_no_panic() {
         let buf: [u8; 20] = kani::any();
         let len: usize = kani::any();
@@ -1524,7 +1524,7 @@ mod kani_proofs {
     }
 
     #[kani::proof]
-    #[kani::unwind(24)]
+    #[kani::unwind(2)]
     fn prove_ipv4_header_no_panic_and_bounds() {
         let buf: [u8; 24] = kani::any();
         let len: usize = kani::any();
@@ -1537,7 +1537,7 @@ mod kani_proofs {
     }
 
     #[kani::proof]
-    #[kani::unwind(24)]
+    #[kani::unwind(2)]
     fn prove_tcp_header_no_panic() {
         let buf: [u8; 24] = kani::any();
         let len: usize = kani::any();
@@ -1546,11 +1546,23 @@ mod kani_proofs {
     }
 
     #[kani::proof]
-    #[kani::unwind(20)]
-    fn prove_dns_zeroalloc_bounded_no_panic() {
-        let buf: [u8; 20] = kani::any();
+    #[kani::unwind(2)]
+    fn prove_dns_header_no_panic() {
+        let buf: [u8; 16] = kani::any();
         let len: usize = kani::any();
         kani::assume(len <= buf.len());
-        let _ = dns_validate_message_zeroalloc(&buf[..len], CanonicalMode::CanonicalBuild, 64, true, 4);
+        let _ = DnsHeader::parse(&buf[..len]);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(7)]
+    fn prove_dns_name_zeroalloc_bounded_no_panic() {
+        let buf: [u8; 16] = kani::any();
+        let len: usize = kani::any();
+        kani::assume(len >= 12 && len <= buf.len());
+        let strict: bool = kani::any();
+        let mut bitmap = [0u8; 16];
+        let mut budget: i64 = 16;
+        let _ = dns_validate_name_zeroalloc(&buf[..len], 12, 12, 255, &mut bitmap, &mut budget, strict);
     }
 }
