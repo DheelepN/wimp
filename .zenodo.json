@@ -1,7 +1,7 @@
 {
   "title": "WIMP — Wire Integrity & Memory-safe Programming (v0.2.0-alpha.1)",
   "upload_type": "software",
-  "description": "Dual-licensed MIT OR Apache-2.0. WIMP (Wire Integrity & Memory-safe Programming; formerly prototyped internally as wimp) provides a zero-dependency native Rust runtime/checker (v0.2.0-alpha.1, 25 checked .sec specs, NeedMore TCP streaming, zero-alloc DNS validator, 14/14 Z3 SMT proofs UNSAT, 1.1B+ cumulative fuzz execs) alongside v0.1.0a1 Python compiler, SARIF 2.1.0 audit tool, and Rust/C/Python code generators. Makes NO constant-time or memory-erasure claims and has NOT had an external security audit yet.",
+  "description": "Dual-licensed MIT OR Apache-2.0. WIMP (Wire Integrity & Memory-safe Programming; renamed from provisional seclang) provides a zero-dependency native Rust compiler frontend (AST -> Parser -> IR -> flow-sensitive typechecker -> IR-driven codegen), runtime, LSP, and Wasm playground (v0.2.0-alpha.1, 27 checked .wsec/.wimp specs, NeedMore TCP streaming, zero-alloc DNS validator, 14/14 Z3 SMT proofs UNSAT, 5/5 Kani harnesses verified, ASan/UBSan/TSan/MSan nightly PASS, 1.18B+ cumulative fuzz/libFuzzer execs, CodeQL v4 3/3) alongside the v0.1.0a1 Python reference compiler, SARIF 2.1.0 audit tool, and Rust/C/Python code generators. Makes NO constant-time or memory-erasure claims and has NOT had an external security audit yet.",
   "license": "MIT",
   "keywords": ["cybersecurity", "programming-language", "langsec", "fuzzing", "protocol-parser", "taint-analysis", "sarif", "rust"],
   "version": "0.2.0-alpha.1"

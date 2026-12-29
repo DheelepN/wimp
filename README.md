@@ -9,14 +9,17 @@
 <p align="center">
   <a href="https://github.com/DheelepN/wimp/actions/workflows/ci.yml"><img src="https://github.com/DheelepN/wimp/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/DheelepN/wimp/actions/workflows/scorecard.yml"><img src="https://github.com/DheelepN/wimp/actions/workflows/scorecard.yml/badge.svg" alt="OpenSSF Scorecard" /></a>
+  <a href="https://www.bestpractices.dev/projects/19014"><img src="https://www.bestpractices.dev/projects/19014/badge" alt="OpenSSF Best Practices" /></a>
+  <a href="https://github.com/DheelepN/wimp/actions/workflows/codeql.yml"><img src="https://github.com/DheelepN/wimp/actions/workflows/codeql.yml/badge.svg" alt="CodeQL SAST" /></a>
   <a href="https://github.com/DheelepN/wimp/actions/workflows/pages.yml"><img src="https://github.com/DheelepN/wimp/actions/workflows/pages.yml/badge.svg" alt="GitHub Pages" /></a>
   <a href="https://github.com/DheelepN/wimp/releases"><img src="https://img.shields.io/github/v/release/DheelepN/wimp?include_prereleases&amp;style=flat&amp;color=52e0a5&amp;label=release" alt="Release" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-38bdf8?style=flat" alt="License: MIT OR Apache-2.0" /></a>
 </p>
 
 <p align="center">
-  <a href="#benchmarks"><img src="https://img.shields.io/badge/fuzz-1.10B%2B%20execs%20%7C%200%20panics-52e0a5?style=flat-square" alt="Fuzz executions" /></a>
+  <a href="#benchmarks"><img src="https://img.shields.io/badge/fuzz-1.18B%2B%20execs%20%7C%200%20panics-52e0a5?style=flat-square" alt="Fuzz executions" /></a>
   <a href="proofs/all_kernels_z3.py"><img src="https://img.shields.io/badge/Z3%20SMT-14%2F14%20UNSAT-38bdf8?style=flat-square" alt="Z3 proofs" /></a>
+  <a href="https://github.com/DheelepN/wimp/actions/workflows/formal-proofs.yml"><img src="https://img.shields.io/badge/Kani-5%2F5%20verified-52e0a5?style=flat-square" alt="Kani proofs" /></a>
   <a href="#protocol-specs"><img src="https://img.shields.io/badge/specs-27%20.wimp%2F.wsec-b7d7ff?style=flat-square" alt="27 .wimp/.wsec specs" /></a>
   <a href="wimp-rs/Cargo.toml"><img src="https://img.shields.io/badge/Rust%20deps-0%20crates-52e0a5?style=flat-square" alt="Zero external Rust crates" /></a>
   <a href="tests/"><img src="https://img.shields.io/badge/Python%20matrix-1%2C568%2F1%2C568-52e0a5?style=flat-square" alt="Python matrix tests" /></a>
