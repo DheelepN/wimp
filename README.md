@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/assets/wimp-banner.svg" alt="WIMP — Wire Integrity &amp; Memory-safe Programming" width="100%" />
+  <img src="docs/assets/wimp-banner.svg" alt="WIMP™ — Wire Integrity &amp; Memory-safe Programming" width="100%" />
 </p>
 
 <h3 align="center">
-  Safe defaults at the parser &amp; process boundary — without rewriting your host application.
+  Strict boundary safety where mainstream tools stay permissive — or can't protect themselves.
 </h3>
 
 <p align="center">
@@ -33,6 +33,7 @@
   <a href="LEVEL5_ROADMAP.md">Roadmap</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="GOVERNANCE.md">Governance</a> ·
+  <a href="TRADEMARK.md">Trademark</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="https://github.com/DheelepN/wimp/releases">Releases</a>
 </p>
@@ -54,7 +55,15 @@
 
 ---
 
-## Why WIMP? *Avoiding a shell is not enough.*
+## Why WIMP™? *Not a replacement for Nginx — protection for the gaps tools leave open.*
+
+> [!IMPORTANT]
+> **Upfront honesty:** **WIMP™ is NOT a replacement for latest standalone `Nginx 1.27.5` or `HAProxy 3.1.17`** — both blocked our `pipeline_te_cl_desync` probe on their own. WIMP™ exists for the **5 real boundaries** where mainstream tools stay permissive, disagree across layers, or can't be embedded:
+> 1. **Wrapping CLI tools (`dig`, `Nmap`):** Even current `DiG 9.18.39` & `Nmap 7.80` leaked local file lines via `-f`/`-iL` (no shell). WIMP™ sitting in front blocked **`7/7` (`dig`)** & **`5/5` (`nmap`)** before exec.
+> 2. **App, API & AI-agent/MCP boundaries:** Python's own `json.loads` silently accepted **`9/9`** duplicate-key/`NaN`/surrogate tricks WIMP™ rejected — and WIMP™'s zero-dep `ctypes` drop-in ran SSRF/IP/JSON checks **`2.8×–14.5×` faster** (`0` leaks, `0 KB` RSS delta).
+> 3. **Cross-layer proxy disagreement:** Even latest `Nginx 1.27.5` and `HAProxy 3.1.17` disagree on the same requests (`Nginx` rejects `cl_te`/`te_cl`/`dup_cl_same`, `HAProxy` rewrites them; both rewrite bare `\n`→`\r\n` and forward `X-Smug: 1`). WIMP™ rejects ambiguous input instead of guessing.
+> 4. **IDS, packet & DER blind spots:** Default `Suricata 8.0.9` flagged `3/10`, latest `Zeek 9.0.2` flagged `5/10`, `tshark 3.6.2` flagged `2/12`, `OpenSSL 3.3.7` accepted `2/6` non-DER inputs. WIMP™ caught **`9/10`**, **`11/12`**, and **`6/6`**.
+> 5. **Legacy LTS & tiny embedded targets:** `Nginx 1.20` and `HAProxy 2.4.36` still forwarded `XGET /victim` — and you cannot embed Nginx inside a `360 KB` browser/edge Wasm check or a C11 OT/ICS Modbus gateway.
 
 Verified live on Kaggle (`DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu`): passing an unvalidated argument starting with `-f` (even concatenated with no space, `-f/tmp/.../priv.txt`) directly to `dig` without a shell caused `dig` to read the local file and emit its lines (`line-one-private.test`, `line-two-private.test`) as DNS queries (`flags=0x120`, `Z=0`, `AD=1`, `CD=0`). Passing `-q` treated the exact same string as a literal query name.
 

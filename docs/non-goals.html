@@ -30,14 +30,14 @@
   <main class="band">
     <div class="wrap">
       <h1>Honest Non-Goals</h1>
-      <p class="sec-lead">WIMP (<strong>Wire Integrity &amp; Memory-safe Programming</strong>) explicitly documents what this alpha release does <strong>not</strong> guarantee or claim.</p>
+      <p class="sec-lead">WIMP&trade; (<strong>Wire Integrity &amp; Memory-safe Programming</strong>) explicitly documents what this alpha release does <strong>not</strong> guarantee or claim.</p>
       <ul class="list-clean">
         <li><strong>No constant-time execution guarantee:</strong> <code>explicit_eq()</code> emits warning <code>SEC017</code>; compilers and CPUs can still introduce timing variation across microarchitectures.</li>
         <li><strong>No RAM/swap zeroization guarantee:</strong> Rust/Python allocators, CPU registers, and OS swap may retain copies of revealed bytes.</li>
         <li><strong>No completed independent security audit yet:</strong> Self-tested, fuzzed, sanitizer-checked, and Z3-checked only. External third-party audit (D7) has not started.</li>
-        <li><strong>Not a formal proof of the whole compiler:</strong> Z3 proofs (<code>14/14 UNSAT</code>) and Kani harnesses (<code>5/5 VERIFICATION:- SUCCESSFUL</code>) verify bounded invariants on core runtime parser kernels; full emitted-Rust and whole-AST compiler proofs are not yet complete.</li>
-        <li><strong>Not a replacement for production cryptography:</strong> Use vetted libraries for TLS encryption, signatures, and constant-time primitives; WIMP targets framing, bounds, taint, and process-boundary hygiene.</li>
-        <li><strong>Not Level 5 yet:</strong> External trust (D7), adoption/governance (D8), Google OSS-Fuzz acceptance, <code>&ge;10</code> human beta testers, <code>&ge;2</code> reviewers, repo age <code>&ge;90</code> days, OpenSSF badge <code>91%&rarr;100%</code>, and trademark clearance (deferred) remain open.</li>
+        <li><strong>Not a formal proof of the whole compiler:</strong> Z3 proofs (<code>21/21 UNSAT</code>: <code>14</code> core + <code>7</code> extended) and Kani harnesses (<code>5/5 VERIFICATION:- SUCCESSFUL</code>) verify bounded/bit-vector invariants on core runtime kernels and extended validators; full emitted-Rust and whole-AST compiler proofs are not yet complete.</li>
+        <li><strong>Not a replacement for Nginx, HAProxy, or production cryptography:</strong> Latest standalone <code>Nginx 1.27.5</code> and <code>HAProxy 3.1.17</code> blocked our basic <code>pipeline_te_cl_desync</code> probe on their own. WIMP&trade; is for wrapping CLI/agent tools, stopping silent cross-layer normalization mismatches, hardening custom parsers, and embedding in tiny C11/Python/Wasm targets &mdash; and never replaces vetted TLS/crypto libraries.</li>
+        <li><strong>Not Level 5 yet:</strong> External trust (D7), adoption/governance (D8), Google OSS-Fuzz acceptance, <code>&ge;10</code> human beta testers, <code>&ge;2</code> reviewers, repo age <code>&ge;90</code> days, OpenSSF badge <code>91%&rarr;100%</code>, and formal trademark registration (<code>WIMP&trade;</code> currently uses unregistered common-law rights &mdash; see <a href="https://github.com/DheelepN/wimp/blob/main/TRADEMARK.md">TRADEMARK.md</a>) remain open.</li>
       </ul>
       <p style="margin-top:24px"><a href="index.html">&larr; Back to WIMP home</a> · <a href="reference.html">Language Reference</a> · <a href="playground.html">Live Wasm Playground</a></p>
     </div>

@@ -2,7 +2,7 @@
 
 Reproducible, strictly local/loopback evaluations comparing **WIMP `v0.3.0-alpha.1`** (`wimp-rs` + `libwimp_runtime.so` + `.wimp` guards) against **9 mainstream open-source security tools** across **20+ pinned versions**.
 
-> **Scope honesty:** WIMP validates **framing, header bounds, RFC 1035/9112/8446 strict rules, DER length rules, and sink sanitization (`Hostname`, `LogSafeText`, `CsvSafeCell`)** — it is a strict boundary rejector and pre-filter, **not** a full replacement for stateful IDS reassembly, TLS crypto, or Wireshark dissection. Observed discrepancies are logged in [`POTENTIAL_FINDINGS.md`](POTENTIAL_FINDINGS.md) and are **not** claimed as new CVEs prior to manual triage.
+> **Scope & framing honesty:** **WIMP™ is NOT a replacement for latest standalone `Nginx 1.27.5` or `HAProxy 3.1.17`** — both blocked our `pipeline_te_cl_desync` probe on their own via upstream patches. Seven tools (`tshark`, `tcpdump`, `Suricata`, `Zeek`, `Nginx`, `HAProxy`, `OpenSSL`) were tested **side-by-side** against WIMP™; only **`dig` and `Nmap`** were tested **wrapped behind** WIMP™ (`7/7` and `5/5` blocked before exec). Observed discrepancies are logged in [`POTENTIAL_FINDINGS.md`](POTENTIAL_FINDINGS.md) and are **not** claimed as new CVEs. WIMP™'s value is strict rejection by default where tools stay permissive (`dig`, `Nmap`, `json.loads`, `Suricata`, `Zeek`, `tshark`, `OpenSSL`, older LTS proxies), preventing silent cross-layer normalization mismatches (`Nginx 1.27.5` ↔ `HAProxy 3.1.17`), and embedding cleanly as a zero-dep C11/Python/Wasm guard.
 
 ## Summary Results
 

@@ -43,10 +43,10 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <h1>WIMP</h1>
+          <h1>WIMP<sup style="font-size:0.32em;vertical-align:super;font-weight:600;color:#5b21b6;margin-left:2px">&trade;</sup></h1>
           <p class="hero-sub">Wire Integrity &amp; Memory-safe Programming</p>
           <p class="hero-lead">
-            A security-first protocol and process-boundary language built for reliable parsing without rewriting your host application. Dual-licensed <code>MIT OR Apache-2.0</code> with a zero-dependency Rust runtime.
+            A security-first protocol and process-boundary language enforcing strict rejection where mainstream tools stay permissive, disagree across layers, or can&rsquo;t be embedded. Dual-licensed <code>MIT OR Apache-2.0</code> with a zero-dependency Rust runtime.
           </p>
           <div class="btn-row">
             <a class="btn btn-primary" href="install.html">Install WIMP</a>
@@ -64,7 +64,7 @@
             <source type="image/webp" srcset="img/wimp_slash-800.webp?v=3 800w, img/wimp_slash-1200.webp?v=3 1200w" sizes="(max-width: 960px) 440px, 440px" />
             <img src="img/wimp_slash-1200.webp?v=3" width="1200" height="960" alt="Sculpted 3D vibranium-purple metallic WIMP Slash W emblem, rendered in Blender Cycles on a seamless white studio floor." />
           </picture>
-          <figcaption>The Slash · WIMP emblem rendered in Blender Cycles</figcaption>
+          <figcaption>The Slash W · WIMP&trade; emblem rendered in Blender Cycles</figcaption>
         </figure>
       </div>
     </section>
@@ -72,20 +72,20 @@
     <!-- ================================================ WHY WIMP (TEAL) -->
     <section id="why" class="band band-teal">
       <div class="wrap">
-        <h2>Why WIMP?</h2>
-        <p class="sec-lead">Most boundary bugs happen after the shell is removed: option injection, compression bombs, smuggling, log spoofing, and accidental secret leaks. WIMP makes those classes reject at the type boundary.</p>
+        <h2>Where WIMP&trade; protects you (and where you don&rsquo;t need it)</h2>
+        <p class="sec-lead"><strong>Honest upfront:</strong> WIMP&trade; is <strong>not</strong> a replacement for latest standalone <code>Nginx 1.27.5</code> or <code>HAProxy 3.1.17</code> &mdash; both blocked our <code>pipeline_te_cl_desync</code> probe on their own. WIMP&trade; covers the boundaries those fixes do not.</p>
         <div class="cols-3">
           <div>
-            <h3>Boundary-Safe</h3>
-            <p>Every external slice starts <code>?T</code> (untrusted). Budgeted binary layouts (<code>wire [be|le, cap N, strict|canonical_build]</code>) and <code>|&gt; verify</code> validators block unvalidated data from reaching <code>sink exec|log|print|csv</code>.</p>
+            <h3>Wrapping CLI &amp; Agent Tools</h3>
+            <p>Even current <code>DiG 9.18.39</code> &amp; <code>Nmap 7.80</code> leaked local file lines via <code>-f</code>/<code>-iL</code> with no shell; WIMP&trade; blocked <strong>7/7</strong> and <strong>5/5</strong> before exec. Python&rsquo;s <code>json.loads</code> accepted <strong>9/9</strong> smuggling/<code>NaN</code>/surrogate tricks WIMP&trade; rejected &mdash; and WIMP&trade; ran SSRF/IP/JSON checks <strong>2.8&times;&ndash;14.5&times; faster</strong> via <code>ctypes</code>.</p>
           </div>
           <div>
-            <h3>Auditable</h3>
-            <p><code>!T</code> (secret) types cannot reach <code>sink</code> exits or accidental logs. Every <code>unseal x because "..."</code> requires an explicit reason recorded in deterministic JSON and SARIF 2.1.0 audit manifests, paired with <code>14/14</code> Z3 <code>QF_BV</code> bounded safety proofs.</p>
+            <h3>Stopping Silent Disagreement</h3>
+            <p>Even latest <code>Nginx 1.27.5</code> and <code>HAProxy 3.1.17</code> disagree on <code>cl_te</code>, <code>te_cl</code>, and <code>dup_cl_same</code>, and both quietly rewrite bare <code>\n</code> to <code>\r\n</code> forwarding <code>X-Smug: 1</code>. Default <code>Suricata 8.0.9</code> (<code>3/10</code>), <code>Zeek 9.0.2</code> (<code>5/10</code>), <code>tshark</code> (<code>2/12</code>), and <code>OpenSSL 3.3.7</code> (<code>4/6</code>) also stayed permissive where WIMP&trade; rejected (<code>9/10</code>, <code>11/12</code>, <code>6/6</code>).</p>
           </div>
           <div>
-            <h3>Zero Lock-In</h3>
-            <p>Replace one hostile parser at a time via panic-safe C11/C++17 headers or immutable-<code>bytes</code> Python <code>ctypes</code>. Codegen emits readable standalone Rust, C, and Python owned by you.</p>
+            <h3>Legacy LTS &amp; Tiny Targets</h3>
+            <p>Older deployed proxies (<code>Nginx 1.20</code>, <code>HAProxy 2.4.36</code>) still forwarded <code>XGET /victim</code>. You cannot embed Nginx inside an AI-agent/MCP tool firewall, a <code>360 KB</code> browser/edge Wasm check, or a strict <code>C11 -Werror</code> OT/ICS Modbus gateway &mdash; WIMP&trade; fits there with <strong>0 external crates</strong> and <strong>21/21 Z3 proofs</strong>.</p>
           </div>
         </div>
       </div>
@@ -412,7 +412,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
               <tr><th>D2</th><td>Performance &amp; targets</td><td>AWS <code>x86_64</code> + Graviton3, <code>Release</code> 7/7 GREEN, wheel, <strong>full bench suite</strong>: C11, Py, <code>hickory-proto</code> (7.36M), <code>httparse</code> (19.32M), <code>nom</code> (1.35B), <code>deku</code> (223.73M), <strong><code>EverParse 3D</code> (301.15M)</strong>, <strong><code>Zeek Spicy</code> (744.2k)</strong>, <strong><code>Kaitai</code> (501.1k)</strong> vs <code>wimp_dns_zeroalloc</code> (68.92M)</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D3</th><td>Protocol ecosystem</td><td>27/27 specs (zero <code>.sec</code>), 26-protocol API, <code>wireshark_wimp.lua</code> passed under <code>tshark</code>, <strong>1,000-pkt <code>tshark</code>/<code>dnspython</code> diff corpus PASS</strong> (<code>800</code> valid / <code>200</code> rejected), <code>triage</code>/<code>dns-check</code>/<code>http-check</code> CLIs</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D4</th><td>Verification &amp; fuzzing</td><td>1.18B+ batch/libFuzzer execs (<code>0</code> panics, incl. <code>11.9M</code> <code>libFuzzer+ASan</code>), 18/18 CVE replays, <strong><code>Kani 5/5 SUCCESSFUL</code></strong>, 14/14 Z3 UNSAT, <strong><code>ASan</code>/<code>UBSan</code>/<code>TSan</code>/<code>MSan</code> nightly PASS</strong>, 1,569 Py + 22 Rust tests, <code>.clusterfuzzlite/</code> + <strong>3-target <code>cargo-fuzz</code> / Google OSS-Fuzz bundle</strong></td><td>External <code>google/oss-fuzz</code> acceptance</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">1 EXT</span></td></tr>
-              <tr><th>D5</th><td>Supply chain &amp; legal</td><td><code>MIT OR Apache-2.0</code> (+ root <code>LICENSE</code>), DCO, <strong>OpenPGP public key</strong> (<code>security-pgp.asc</code>), <strong><code>main</code> branch protection</strong>, <strong>OpenSSF badge #19014 (91%, <code>InProgress</code>)</strong>, SHA-pinned workflows/Docker/pip, <code>permissions: read-all</code>, zero <code>.wasm</code>, <strong>CodeQL v4 3/3</strong>, <strong>Scorecard 10 &rarr; 3 repo alerts</strong>, SLSA, 2-VM repro, SARIF gate</td><td>Age &ge;90d, &ge;2 reviewers, badge 91%&rarr;100% <em>(trademarks deferred)</em></td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">EXT/TIME</span></td></tr>
+              <tr><th>D5</th><td>Supply chain &amp; legal</td><td><code>MIT OR Apache-2.0</code> (+ root <code>LICENSE</code>), DCO, <strong>OpenPGP public key</strong> (<code>security-pgp.asc</code>), <strong><code>main</code> branch protection</strong>, <strong>OpenSSF badge #19014 (91%, <code>InProgress</code>)</strong>, SHA-pinned workflows/Docker/pip, <code>permissions: read-all</code>, zero <code>.wasm</code>, <strong>CodeQL v4 3/3</strong>, <strong>Scorecard 10 &rarr; 3 repo alerts</strong>, SLSA, 2-VM repro, SARIF gate</td><td>Age &ge;90d, &ge;2 reviewers, badge 91%&rarr;100% <em>(<code>WIMP&trade;</code> + <code>TRADEMARK.md</code> live; formal reg deferred)</em></td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">EXT/TIME</span></td></tr>
               <tr><th>D6</th><td>Developer experience</td><td><code>fmt</code>/<code>doc</code>/<code>new</code>/<code>triage</code>/<code>dns-check</code>/<code>http-check</code>/<code>pkg</code> (live Cloudflare Worker HTTPS installs), distinct <code>.wimp</code>/<code>.wsec</code> icons, LSP hover + quick-fixes (<code>&lt;100 ms</code>), <code>GRAMMAR.ebnf</code>, <code>install.html</code>, <code>non-goals.html</code>, CI Wasm playground (<code>16/16</code>)</td><td>&ge;10 beta testers survey, VS Code publish</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">2 OPEN</span></td></tr>
               <tr><th>D7</th><td>Independent audit</td><td>Outreach audit pitch templates prepared</td><td>&ge;1 third-party audit, &ge;10 external reviewers</td><td><span class="tag tag-todo">OPEN (EXT)</span></td></tr>
               <tr><th>D8</th><td>Adoption &amp; governance</td><td><code>WIMP</code>/<code>.wsec</code>/<code>.wimp</code> identity, unified v0.3 syntax, public repo (<strong>100% Community Profile</strong>, Discussions, <code>CODE_OF_CONDUCT.md</code>), <code>v0.3.0-alpha.1</code> release, live Pages + Worker registry, <code>GOVERNANCE.md</code>, <code>CITATION.cff</code>, 5 Gmail drafts</td><td>Verify Zenodo DOI, &ge;2 maintainers, &ge;3 external integrations, 500+ waves</td><td><span class="tag tag-prog">PARTIAL</span></td></tr>
@@ -428,9 +428,9 @@ cargo clippy --locked --offline --all-targets -- -D warnings
     <div class="wrap">
       <div class="foot-grid">
         <div>
-          <h4>WIMP</h4>
+          <h4>WIMP&trade;</h4>
           <p style="margin:0 0 8px;color:#cbd5e1">Wire Integrity &amp; Memory-safe Programming.</p>
-          <p style="margin:0;color:#94a3b8;font-size:0.84rem">Dual-licensed <code>MIT OR Apache-2.0</code> · Contributions under DCO (<code>Signed-off-by:</code>).</p>
+          <p style="margin:0;color:#94a3b8;font-size:0.84rem">Code dual-licensed <code>MIT OR Apache-2.0</code> (DCO). <code>WIMP&trade;</code> &amp; the Slash W emblem are trademarks of Dheelep N (<a href="https://github.com/DheelepN/wimp/blob/main/TRADEMARK.md">TRADEMARK.md</a>).</p>
         </div>
         <div>
           <h4>Learn &amp; Docs</h4>
@@ -462,6 +462,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
             <li><a href="https://github.com/DheelepN/wimp/blob/main/CODE_OF_CONDUCT.md">CODE_OF_CONDUCT.md</a></li>
             <li><a href="https://github.com/DheelepN/wimp/blob/main/SECURITY.md">SECURITY.md</a></li>
             <li><a href="https://github.com/DheelepN/wimp/blob/main/GOVERNANCE.md">GOVERNANCE.md</a></li>
+            <li><a href="https://github.com/DheelepN/wimp/blob/main/TRADEMARK.md">TRADEMARK.md</a></li>
             <li><a href="https://github.com/DheelepN/wimp/blob/main/CITATION.cff">CITATION.cff</a></li>
           </ul>
         </div>
