@@ -74,7 +74,7 @@ fn main() {
     let t = Instant::now();
     for _ in 0..n {
         if let Ok(m) = HickoryMessage::from_bytes(black_box(dns_b)) {
-            sink = sink.wrapping_add(black_box(m.query_count() as usize));
+            sink = sink.wrapping_add(black_box(m.queries.len()));
         }
     }
     let hickory_dns_pps = n as f64 / t.elapsed().as_secs_f64();

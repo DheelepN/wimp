@@ -10,5 +10,5 @@ publish = false
 wimp-runtime = { path = "../wimp-rs/wimp-runtime" }
 httparse = "1.9"
 nom = "7.1"
-hickory-proto = { version = "0.24", default-features = false }
+hickory-proto = { version = "0.26.1", default-features = false }
 deku = "0.18"
