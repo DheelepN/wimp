@@ -3,6 +3,12 @@ name = "wimp-runtime"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Zero-dependency Rust protocol-boundary runtime and Z3/Kani-checked validators (DNS, HTTP/1.1, TLS, SafeUrl, StrictJson, Cidr)."
+repository = "https://github.com/DheelepN/wimp"
+homepage = "https://dheelepn.github.io/wimp/"
+readme = "../../README.md"
+keywords = ["security", "langsec", "parser", "ssrf", "protocol"]
+categories = ["network-programming", "parser-implementations"]
 
 [lib]
 crate-type = ["rlib", "cdylib", "staticlib"]

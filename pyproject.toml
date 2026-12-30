@@ -5,12 +5,28 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wimp-lang"
 version = "0.1.0a1"
-description = "Provisional v0.1 compiler, audit tool, and hardened runtime for a cybersecurity programming language."
+description = "Wire Integrity & Memory-safe Programming (WIMP): zero-dependency boundary-validation oracle, taint/secret checker, and codegen."
 readme = "README.md"
 license = { text = "MIT OR Apache-2.0" }
 requires-python = ">=3.11"
-authors = [{ name = "wimp contributors" }]
+authors = [{ name = "N. Dheelep Sai Gupthaa" }]
+keywords = ["security", "langsec", "protocol-parser", "ssrf", "taint-analysis", "mcp", "fuzzing"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://dheelepn.github.io/wimp/"
+Repository = "https://github.com/DheelepN/wimp"
+Documentation = "https://dheelepn.github.io/wimp/reference.html"
+Issues = "https://github.com/DheelepN/wimp/issues"
 
 [project.scripts]
 wimp = "wimp.cli:main"

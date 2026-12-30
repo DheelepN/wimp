@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WIMP — MCP, CLI &amp; Protocol Boundary Study (v0.3.0-alpha.1)</title>
+  <link rel="icon" type="image/svg+xml" href="img/wimp-mark.svg?v=5" />
+  <link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon fill="#5b21b6" points="4.0,16.9 15.3,51.8 21.3,51.8 31.1,29.1 39.9,52.0 46.1,52.0 60.0,12.0 53.6,16.1 43.1,42.8 33.9,19.7 28.8,19.7 18.7,43.0 10.8,20.8"/>
+        </svg>
+        <span>WIMP</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="install.html">Install</a>
+        <a href="playground.html">Playground</a>
+        <a href="reference.html">Reference</a>
+        <a href="https://github.com/DheelepN/wimp">GitHub</a>
+      </nav>
+      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.3.0-alpha.1</a>
+    </div>
+  </header>
+
+  <main class="band">
+    <div class="wrap">
+      <h1>MCP, CLI &amp; Protocol Boundary Study</h1>
+      <p class="sec-lead">Empirical boundary-validation notes from building <strong>WIMP&trade; v0.3.0-alpha.1</strong> (zero-dependency Rust runtime + Python reference oracle, <code>MIT OR Apache-2.0</code>), published <strong>30 Dec 2026</strong>. Every claim below is reproducible locally in under 5 minutes; unpatched third-party repos inspected read-only are kept anonymised.</p>
+
+      <h2>Summary of Verified Findings</h2>
+      <ul class="list-clean">
+        <li><strong>1. Shell-free <code>exec()</code> is not enough for CLI-backed MCP tools:</strong> On live <code>DiG 9.18.39</code> and <code>Nmap 7.80</code>, passing untrusted values starting with <code>-f</code> / <code>-iL</code> (no shell, no spaces) read local dummy files and emitted their lines as DNS queries / scan targets. Putting typed <code>Hostname</code> validation in front blocked <strong>7/7</strong> (<code>dig</code>) and <strong>5/5</strong> (<code>nmap</code>) before <code>exec()</code>.</li>
+        <li><strong>2. Python <code>json.loads()</code> silently accepts ambiguous agent payloads:</strong> In our differential test suite, <code>StrictJson</code> rejected <strong>9/9</strong> duplicate-key, <code>NaN</code>/<code>Infinity</code>, BOM, and surrogate-escape cases that stdlib <code>json.loads()</code> accepted. Duplicate keys let an MCP validator check one key value while a downstream handler reads the second.</li>
+        <li><strong>3. Denylist SSRF checks + <code>follow_redirects=True</code> leave gaps in small MCP fetchers:</strong> In a read-only audit of three active small MIT-licensed MCP/CLI tools (Dec 2026), two implemented strong defenses (one checks <code>ip.is_global</code>, embedded IPv4 translation ranges, <code>inet_aton</code>, and ambiguous characters; another rejects <code>-</code> option prefixes and shell splits at its API layer). One URL-fetch MCP server (anonymised pending maintainer fix) validated URLs only <em>before</em> calling <code>httpx.Client(follow_redirects=True)</code> and used a partial IP denylist omitting <code>0.0.0.0/8</code>, <code>100.64.0.0/10</code>, <code>::/128</code>, <code>::ffff:0:0/96</code>, <code>64:ff9b::/96</code>, <code>2002::/16</code>, and <code>2001::/32</code>. WIMP&trade;&rsquo;s <code>SafeUrl</code> instead enforces a strict IANA <code>2000::/3</code> global-unicast IPv6 allowlist verified exhaustively across 2<sup>32</sup> IPv4 and 2<sup>128</sup> IPv6 bit-vectors in Z3 <code>QF_BV</code> (<code>UNSAT</code>).</li>
+        <li><strong>4. Cross-layer HTTP/1.1 normalization still diverges across current proxies:</strong> Latest standalone <code>Nginx 1.27.5</code> and <code>HAProxy 3.1.17</code> both blocked our <code>pipeline_te_cl_desync</code> probe (WIMP&trade; is <strong>not</strong> a replacement for them). However, <code>Nginx 1.27.5</code> rejected <code>cl_te</code>/<code>te_cl</code>/<code>dup_cl_same</code> while <code>HAProxy 3.1.17</code> rewrote them, and both normalized bare <code>\n</code> to <code>\r\n</code> forwarding <code>X-Smug: 1</code>. WIMP&trade; rejects ambiguous framing strictly (<strong>12/13</strong>) instead of guessing.</li>
+        <li><strong>5. Single-file vendoring removes the dependency objection:</strong> Rather than asking small MCP or CLI projects to depend on an alpha DSL, WIMP&trade; ships zero-dependency, MIT/Apache-2.0 single-file guards under <a href="https://github.com/DheelepN/wimp/tree/main/vendored"><code>vendored/</code></a> (pure-stdlib Python <code>wimp_mcp_guards.py</code>, strict C11/C++17 <code>wimp_dns_guard.h</code>, and standalone Rust).</li>
+      </ul>
+
+      <h2>Defensive Checklist for MCP &amp; CLI Tool Builders</h2>
+      <ul class="list-clean">
+        <li>Validate every hop inside redirect callbacks (or disable <code>follow_redirects=True</code> and follow manually) instead of validating only the initial URL.</li>
+        <li>Prefer a <strong>public-IP allowlist</strong> (and reject <code>::ffff:0:0/96</code>, <code>64:ff9b::/96</code>, <code>2002::/16</code>, <code>2001::/32</code>, <code>0.0.0.0/8</code>, <code>100.64.0.0/10</code>, plus <code>userinfo@</code>, backslashes, and control chars) over a hand-maintained denylist.</li>
+        <li>Reject duplicate JSON keys and <code>NaN</code>/<code>Infinity</code> at tool-call boundaries before passing payloads to authorization checks.</li>
+        <li>Always use explicit option terminators (<code>-q</code>, <code>--</code>) and reject leading <code>-</code>/<code>@</code>/<code>+</code> on argv values reaching <code>dig</code>, <code>nmap</code>, or mail/CLI wrappers &mdash; even without a shell.</li>
+      </ul>
+
+      <h2>Reproduce in 5 Minutes</h2>
+      <pre><code>git clone https://github.com/DheelepN/wimp.git &amp;&amp; cd wimp
+cargo test --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
+make wave1-quick</code></pre>
+      <p>Full manifest &amp; pinned versions: <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/mainstream/WAVE1_MANIFEST.md">WAVE1_MANIFEST.md</a> · Proof &amp; coverage report: <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/DEEP_PROOF.md">DEEP_PROOF.md</a> · Standalone drop-in guards: <a href="https://github.com/DheelepN/wimp/tree/main/vendored">vendored/</a>.</p>
+
+      <h2>Disclosure &amp; Honest Limits</h2>
+      <p>Authored by the WIMP&trade; maintainer (N. Dheelep Sai Gupthaa). All repo audits were strictly read-only static reviews with zero external exploitation or live probing; no new CVEs are claimed. WIMP&trade; is an unaudited alpha (<code>0</code> external production adopters today, Rust <code>llvm-cov</code> <code>47.26%</code> lines / Python <code>trace</code> <code>72.1%</code> stmts, no constant-time or RAM-erasure guarantee, no independent third-party reproduction yet). See <a href="non-goals.html">Honest Non-Goals</a>.</p>
+
+      <p style="margin-top:24px"><a href="index.html">&larr; Back to WIMP home</a> · <a href="reference.html">Language Reference</a> · <a href="playground.html">Live Wasm Playground</a> · <a href="non-goals.html">Honest Non-Goals</a></p>
+    </div>
+  </main>
+</body>
+</html>

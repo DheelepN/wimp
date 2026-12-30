@@ -161,6 +161,7 @@ fn emit_rust_crate_inner(
     let lib = format!(
         r#"// SPDX-License-Identifier: MIT OR Apache-2.0
 // Generated natively by WIMP (wimp-rs v0.3.0-alpha.1) from typed AST/IR.
+// Source: https://github.com/DheelepN/wimp (MIT OR Apache-2.0)
 // User-owned output — no runtime copyleft contamination.
 // Source packets: [{packets}]
 // Source functions: [{funcs}]
@@ -324,6 +325,7 @@ pub fn emit_c_header(res: &CheckResult, module_name: &str) -> String {
     format!(
         r#"/* SPDX-License-Identifier: MIT OR Apache-2.0
  * Generated natively by WIMP (wimp-rs v0.3.0-alpha.1) for `{module_name}`.
+ * Source: https://github.com/DheelepN/wimp (MIT OR Apache-2.0)
  * Strict C11 and C++17 clean (-Wall -Wextra -Werror).
  * Packets: {p} | Functions: {fn_c}
  * Audited capabilities: reveal={r}, unsafe={u}, exec={x}, ffi={f}
@@ -376,6 +378,7 @@ pub fn emit_python_wrapper(res: &CheckResult, module_name: &str) -> String {
     format!(
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 """Generated natively by WIMP (wimp-rs v0.3.0-alpha.1) for `{module_name}`.
+Source: https://github.com/DheelepN/wimp (MIT OR Apache-2.0)
 Packets: {p} | Functions: {fn_c}
 """
 from __future__ import annotations
