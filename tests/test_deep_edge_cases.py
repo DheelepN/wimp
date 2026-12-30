@@ -20,7 +20,10 @@ from wimp.typecheck import check_source
 from wimp.diagnostics import CompileError
 from wimp.runtime import SecError
 from wimp.validators_ext import (
+    cidr_contains,
+    parse_cidr,
     parse_email_addr,
+    parse_ip_addr,
     parse_public_ip,
     parse_safe_url,
     parse_strict_json,
@@ -308,6 +311,35 @@ class TestStrictUtf8AndEmailEdgeCases(unittest.TestCase):
                 parse_email_addr(bad)
 
 
+class TestIpAddrAndCidrEdgeCases(unittest.TestCase):
+    VALID_IPS = ["10.0.0.5", "127.0.0.1", "192.168.1.10", "93.184.216.34", "::1", "fe80::1", "2001:db8::1", "2606:2800:220:1:248:1893:25c8:1946"]
+    INVALID_IPS = ["", "0177.0.0.1", "127.1", "2130706433", "0x7f000001", "fe80::1%eth0", " 10.0.0.1", "10.0.0.1\n", "999.0.0.1", "not-an-ip"]
+    VALID_CIDRS = ["0.0.0.0/0", "10.0.0.0/8", "192.168.1.0/24", "192.0.2.1/32", "::/0", "2001:db8::/32", "fe80::/10", "2606:4700:4700::1111/128"]
+    INVALID_CIDRS = [
+        "", "10.0.0.1/8", "192.168.1.5/24", "10.0.0.0/33", "10.0.0.0/08", "10.0.0.0/-1",
+        "10.0.0.0/+8", "10.0.0.0/", "10.0.0.0", "10.0.0.0/8/16", "010.0.0.0/8",
+        "2001:db8::1/32", "2001:db8::/129", "2001:db8::/032", "fe80::%eth0/10",
+    ]
+
+    def test_ip_addr_and_cidr(self) -> None:
+        for ip in self.VALID_IPS:
+            parse_ip_addr(ip)
+        for bad in self.INVALID_IPS:
+            with self.assertRaises(SecError, msg=f"expected IpAddr rejection for {bad!r}"):
+                parse_ip_addr(bad)
+        for c in self.VALID_CIDRS:
+            parse_cidr(c)
+        for bad in self.INVALID_CIDRS:
+            with self.assertRaises(SecError, msg=f"expected Cidr rejection for {bad!r}"):
+                parse_cidr(bad)
+        self.assertTrue(cidr_contains("10.0.0.0/8", "10.255.0.1"))
+        self.assertFalse(cidr_contains("10.0.0.0/8", "11.0.0.1"))
+        self.assertTrue(cidr_contains("0.0.0.0/0", "93.184.216.34"))
+        self.assertTrue(cidr_contains("2001:db8::/32", "2001:db8::42"))
+        self.assertFalse(cidr_contains("2001:db8::/32", "2001:db9::1"))
+        self.assertFalse(cidr_contains("2001:db8::/32", "10.0.0.1"))
+
+
 class TestExtendedSinksAndDemos(unittest.TestCase):
     def test_sink_http_sql_fs_policy(self) -> None:
         neg_cases = [
@@ -430,6 +462,10 @@ class TestRustDifferentialParity(unittest.TestCase):
             cases.append(("safe_url", u.encode("utf-8", errors="strict"), lambda b: parse_safe_url(b.decode("utf-8"))))
         for ip in TestSafeUrlAndPublicIpEdgeCases.VALID_IPS + TestSafeUrlAndPublicIpEdgeCases.INVALID_IPS:
             cases.append(("public_ip", ip.encode("utf-8"), lambda b: parse_public_ip(b.decode("utf-8"))))
+        for ip in TestIpAddrAndCidrEdgeCases.VALID_IPS + TestIpAddrAndCidrEdgeCases.INVALID_IPS:
+            cases.append(("ip_addr", ip.encode("utf-8"), lambda b: parse_ip_addr(b.decode("utf-8"))))
+        for c in TestIpAddrAndCidrEdgeCases.VALID_CIDRS + TestIpAddrAndCidrEdgeCases.INVALID_CIDRS:
+            cases.append(("cidr", c.encode("utf-8"), lambda b: parse_cidr(b.decode("utf-8"))))
 
         mismatches = []
         for kind, raw, py_fn in cases:

@@ -49,7 +49,7 @@ VALID_CANONICAL_MODES = frozenset({"strict", "canonical_build", "raw_preserving"
 SHELL_BINARIES = frozenset({"/bin/sh", "/bin/bash", "sh", "bash", "cmd", "cmd.exe", "powershell", "pwsh"})
 ALLOWED_VALIDATORS = frozenset({
     "Hostname", "ConfinedPath", "LogSafeText", "CsvSafeCell", "AuthorizedTarget", "ServiceName",
-    "StrictJson", "SafeUrl", "StrictUtf8", "EmailAddr", "PublicIpAddr",
+    "StrictJson", "SafeUrl", "StrictUtf8", "EmailAddr", "PublicIpAddr", "IpAddr", "Cidr",
 })
 
 

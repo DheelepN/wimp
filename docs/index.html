@@ -176,8 +176,8 @@ cargo clippy --locked --offline --all-targets -- -D warnings
         <div class="kpis">
           <div class="kpi"><strong>1.19B+</strong><span>Cumulative fuzz execs (1B AWS · 100M WSL2 · 45M+ CI/libFuzzer · 7M v0.3 validator/parser/AST · 10M AST/IR · 600k Kaggle) · 0 panics</span></div>
           <div class="kpi"><strong>52.5M pps</strong><span>Zero-alloc Rust DNS on x86_64 (50.1M on Graviton3 ARM64)</span></div>
-          <div class="kpi"><strong>21 / 21</strong><span>Z3 QF_BV SMT proofs UNSAT (14 core + 7 extended incl. all 2³² IPv4 &amp; 2¹²⁸ IPv6)</span></div>
-          <div class="kpi"><strong>1,584 / 1,584</strong><span>Python tests · 25/25 Rust tests · 0/25k diff mismatches · ASan/UBSan/LSan 0 leaks (0 KB RSS delta)</span></div>
+          <div class="kpi"><strong>23 / 23</strong><span>Z3 QF_BV SMT proofs UNSAT (14 core + 9 extended incl. all 2³² IPv4, 2¹²⁸ IPv6 &amp; CIDR)</span></div>
+          <div class="kpi"><strong>1,585 / 1,585</strong><span>Python tests · 26/26 Rust tests · 0/25k diff mismatches · ASan/UBSan/LSan 0 leaks (0 KB RSS delta)</span></div>
         </div>
 
         <div class="sw-row" role="group" aria-label="Benchmark dataset">
@@ -338,11 +338,12 @@ cargo clippy --locked --offline --all-targets -- -D warnings
         <p class="sec-lead">Every <code>.wsec</code> and <code>.wimp</code> file in <code>specs/</code> passes static checks in the native Rust frontend (<code>wimp-rs</code>). Zero <code>.sec</code> files remain. Filter by category or click any spec to view source on GitHub.</p>
 
         <div class="filter-row" role="group" aria-label="Filter protocol specs">
-          <button class="flt-btn active" type="button" aria-pressed="true" data-filter="all">All (27)</button>
+          <button class="flt-btn active" type="button" aria-pressed="true" data-filter="all">All (30)</button>
           <button class="flt-btn" type="button" aria-pressed="false" data-filter="net">Network &amp; Capture (8)</button>
           <button class="flt-btn" type="button" aria-pressed="false" data-filter="core">Core Internet (12)</button>
           <button class="flt-btn" type="button" aria-pressed="false" data-filter="bin">Files &amp; Binary (4)</button>
           <button class="flt-btn" type="button" aria-pressed="false" data-filter="ot">OT / IoT (3)</button>
+          <button class="flt-btn" type="button" aria-pressed="false" data-filter="mcp">AI / MCP (3)</button>
         </div>
 
         <div class="spec-grid">
@@ -373,6 +374,9 @@ cargo clippy --locked --offline --all-targets -- -D warnings
           <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/dnp3.wsec"><strong>dnp3</strong><span>OT/ICS</span></a>
           <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/modbus_tcp.wsec"><strong>modbus_tcp</strong><span>OT/ICS</span></a>
           <a class="spec-chip" data-cat="ot" href="https://github.com/DheelepN/wimp/blob/main/specs/mqtt.wsec"><strong>mqtt</strong><span>IoT</span></a>
+          <a class="spec-chip" data-cat="mcp" href="https://github.com/DheelepN/wimp/blob/main/specs/mcp_http_guard.wimp"><strong>mcp_http_guard</strong><span>AI / MCP</span></a>
+          <a class="spec-chip" data-cat="mcp" href="https://github.com/DheelepN/wimp/blob/main/specs/mcp_sql_guard.wimp"><strong>mcp_sql_guard</strong><span>AI / MCP</span></a>
+          <a class="spec-chip" data-cat="mcp" href="https://github.com/DheelepN/wimp/blob/main/specs/mcp_fs_exec_guard.wimp"><strong>mcp_fs_exec_guard</strong><span>AI / MCP</span></a>
         </div>
       </div>
     </section>
@@ -383,10 +387,10 @@ cargo clippy --locked --offline --all-targets -- -D warnings
         <div class="two-col">
           <div>
             <h2>Extended deep proofs (v0.3)</h2>
-            <p class="sec-lead" style="margin-bottom:16px"><strong>21 / 21 Z3 <code>QF_BV</code> <code>UNSAT</code></strong> · <strong>0 / 25,000</strong> Rust↔Python diff mismatches · <strong>6 production demos</strong>. <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/DEEP_PROOF.md">Read DEEP_PROOF.md &rarr;</a></p>
+            <p class="sec-lead" style="margin-bottom:16px"><strong>23 / 23 Z3 <code>QF_BV</code> <code>UNSAT</code></strong> · <strong>0 / 25,000</strong> Rust↔Python diff mismatches · <strong>6 production demos</strong> · <strong>30 registry specs</strong>. <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/DEEP_PROOF.md">DEEP_PROOF.md &rarr;</a> · <a href="https://github.com/DheelepN/wimp/blob/main/docs/FUTURE_EXPANSION.md">Future Plan &rarr;</a></p>
             <ul class="list-clean">
-              <li><strong>Formal (7 new + 14 core):</strong> exhaustive 2<sup>32</sup> IPv4 SSRF equivalence, 2<sup>128</sup> IPv6 <code>2000::/3</code> allowlist, UTF-16 surrogates, <code>u64</code> counter bounds, C2CPO tag bijection, plus DNS/HTTP/PCAP/IPv4/TCP/TLS/ASN.1.</li>
-              <li><strong>Extended validators &amp; C ABI:</strong> <code>StrictJson</code> (blocks 9/9 cases stdlib <code>json.loads</code> accepts), <code>SafeUrl</code> (up to <strong>14.54×</strong> faster via <code>ctypes</code>), <code>PublicIpAddr</code>, <code>StrictUtf8</code>, <code>EmailAddr</code>, <code>sink http|sql|fs</code>, <code>--strict-eof</code>.</li>
+              <li><strong>Formal (9 new + 14 core):</strong> exhaustive 2<sup>32</sup> IPv4 SSRF equivalence, 2<sup>128</sup> IPv6 <code>2000::/3</code> allowlist, IPv4/IPv6 CIDR masks, UTF-16 surrogates, <code>u64</code> counter bounds, C2CPO tag bijection, plus DNS/HTTP/PCAP/IPv4/TCP/TLS/ASN.1.</li>
+              <li><strong>7 extended validators &amp; MCP sinks:</strong> <code>StrictJson</code> (blocks 9/9 cases stdlib <code>json.loads</code> accepts), <code>SafeUrl</code> (up to <strong>14.54×</strong> faster via <code>ctypes</code>), <code>PublicIpAddr</code>, <code>IpAddr</code>, <code>Cidr</code>, <code>StrictUtf8</code>, <code>EmailAddr</code>, <code>sink http|sql|fs</code>, <code>--strict-eof</code>, plus <code>mcp_*_guard.wimp</code> registry packages.</li>
               <li><strong>Memory safety &amp; proxies:</strong> <code>ASan+UBSan+LSan</code> 100k C11 ABI calls PASS (0 errors, 0 leaks, plain <code>-O2</code> RSS delta <strong>0 KB</strong>); raw backend-bytes probe closed Wave-1 <code>F2</code>/<code>F3</code> (<code>nginx:1.20</code> &amp; <code>haproxy:2.4.36</code> forwarded <code>XGET /victim</code>, fixed/normalized in <code>1.27</code> &amp; <code>3.1.17</code>).</li>
             </ul>
           </div>

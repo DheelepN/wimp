@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Pre-built MCP / AI-Agent SQL query guard package.
+// Install via: wimp pkg add mcp_sql_guard
+
+guard mcp_sql_lookup(raw_param: ?bytes, caller_ip: ?bytes) -> Result<StrictUtf8, Error> {
+    let _ip = caller_ip |> verify IpAddr
+    let clean = raw_param |> verify StrictUtf8
+    sink sql "SELECT id, label FROM assets WHERE label = $1"
+    let log_val = clean |> verify LogSafeText
+    sink log log_val
+    return clean
+}

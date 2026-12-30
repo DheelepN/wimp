@@ -478,16 +478,18 @@ fn run_validator_fuzz(iters: usize) -> i32 {
         b"http://localhost./",
     ];
     let ip_seeds: &[&[u8]] = &[b"93.184.216.34", b"127.0.0.1", b"2606:2800:220:1:248:1893:25c8:1946", b"fe80::1%eth0", b"2130706433"];
+    let ip_addr_seeds: &[&[u8]] = &[b"10.0.0.5", b"127.0.0.1", b"fe80::1", b"0177.0.0.1", b"fe80::1%eth0"];
+    let cidr_seeds: &[&[u8]] = &[b"10.0.0.0/8", b"192.168.1.5/24", b"0.0.0.0/0", b"2001:db8::/32", b"10.0.0.0/08", b"10.0.0.0/33"];
     let utf8_seeds: &[&[u8]] = &[b"hello world\n", b"a\x1b[31mb", b"\xc0\xaf", "a\u{202e}b".as_bytes()];
     let email_seeds: &[&[u8]] = &[b"alice+tag@example.com", b"a@b@c.com", b"alice\r\nBcc:x@y.com", b"a..b@example.com"];
-    let pool: &[&[&[u8]]] = &[json_seeds, url_seeds, ip_seeds, utf8_seeds, email_seeds];
-    let names = ["strict_json", "safe_url", "public_ip", "strict_utf8", "email_addr"];
+    let pool: &[&[&[u8]]] = &[json_seeds, url_seeds, ip_seeds, utf8_seeds, email_seeds, ip_addr_seeds, cidr_seeds];
+    let names = ["strict_json", "safe_url", "public_ip", "strict_utf8", "email_addr", "ip_addr", "cidr"];
     let mut buf = Vec::with_capacity(128);
     let mut ok_cnt = 0usize;
     let mut rej_cnt = 0usize;
     let t0 = Instant::now();
     for i in 0..iters {
-        let kind_idx = i % 5;
+        let kind_idx = i % names.len();
         let seeds = pool[kind_idx];
         let seed = seeds[rng.usize(seeds.len())];
         buf.clear();
@@ -534,7 +536,7 @@ fn run_validator_fuzz(iters: usize) -> i32 {
     }
     let dt = t0.elapsed().as_secs_f64();
     println!(
-        "{{\"validator_fuzz_iters\":{iters},\"validators\":5,\"elapsed_sec\":{dt:.3},\"execs_per_sec\":{:.1},\"accepted\":{ok_cnt},\"rejected\":{rej_cnt},\"panics\":0}}",
+        "{{\"validator_fuzz_iters\":{iters},\"validators\":7,\"elapsed_sec\":{dt:.3},\"execs_per_sec\":{:.1},\"accepted\":{ok_cnt},\"rejected\":{rej_cnt},\"panics\":0}}",
         iters as f64 / dt.max(1e-9)
     );
     0

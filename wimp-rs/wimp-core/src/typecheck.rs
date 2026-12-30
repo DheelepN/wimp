@@ -37,6 +37,8 @@ const ALLOWED_VALIDATORS: &[&str] = &[
     "StrictUtf8",
     "EmailAddr",
     "PublicIpAddr",
+    "IpAddr",
+    "Cidr",
 ];
 
 fn is_scalar_int(ty: &str) -> bool {

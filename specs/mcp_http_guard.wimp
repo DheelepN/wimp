@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Pre-built MCP / AI-Agent HTTP tool-call guard package.
+// Install via: wimp pkg add mcp_http_guard --allow-reveal
+
+guard mcp_http_fetch(raw_json: ?bytes, target_url: ?bytes, allow_cidr: ?bytes, client_ip: ?bytes, api_key: !bytes) -> Result<SafeUrl, Error> {
+    let _payload = raw_json |> verify StrictJson
+    let _net = allow_cidr |> verify Cidr
+    let _ip = client_ip |> verify PublicIpAddr
+    let safe_url = target_url |> verify SafeUrl
+    let _auth = unseal api_key because "outbound MCP HTTP Authorization header"
+    sink http safe_url
+    return safe_url
+}

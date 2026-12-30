@@ -20,7 +20,7 @@
   <a href="#benchmarks"><img src="https://img.shields.io/badge/fuzz-1.18B%2B%20execs%20%7C%200%20panics-52e0a5?style=flat-square" alt="Fuzz executions" /></a>
   <a href="proofs/all_kernels_z3.py"><img src="https://img.shields.io/badge/Z3%20SMT-14%2F14%20UNSAT-38bdf8?style=flat-square" alt="Z3 proofs" /></a>
   <a href="https://github.com/DheelepN/wimp/actions/workflows/formal-proofs.yml"><img src="https://img.shields.io/badge/Kani-5%2F5%20verified-52e0a5?style=flat-square" alt="Kani proofs" /></a>
-  <a href="#protocol-specs"><img src="https://img.shields.io/badge/specs-27%20.wimp%2F.wsec-b7d7ff?style=flat-square" alt="27 .wimp/.wsec specs" /></a>
+  <a href="#protocol-specs"><img src="https://img.shields.io/badge/specs-30%20.wimp%2F.wsec-b7d7ff?style=flat-square" alt="30 .wimp/.wsec specs" /></a>
   <a href="wimp-rs/Cargo.toml"><img src="https://img.shields.io/badge/Rust%20deps-0%20crates-52e0a5?style=flat-square" alt="Zero external Rust crates" /></a>
   <a href="tests/"><img src="https://img.shields.io/badge/Python%20matrix-1%2C568%2F1%2C568-52e0a5?style=flat-square" alt="Python matrix tests" /></a>
 </p>
@@ -31,6 +31,7 @@
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="LEVEL5_ROADMAP.md">Roadmap</a> ·
+  <a href="docs/FUTURE_EXPANSION.md">Expansion Plan</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="GOVERNANCE.md">Governance</a> ·
   <a href="TRADEMARK.md">Trademark</a> ·
@@ -50,8 +51,8 @@
 | :--- | :--- | :--- |
 | **Cumulative fuzzing** | **`1,100,600,000`** execs · **`0`** crashes/panics | AWS `x86_64` (`500M`) + `ARM64` (`500M`) + WSL2 (`100M`) + Kaggle v5 (`600k`) |
 | **Zero-alloc Rust DNS** | **`52.52M pps`** (`19.04 ns`) `x86_64` · **`50.10M pps`** (`19.96 ns`) `ARM64` | [`benchmarks/aws_burst/summary.json`](benchmarks/aws_burst/summary.json) (`overflow-checks = true`) |
-| **Bounded formal proofs** | **`21 / 21`** Z3 `QF_BV` SMT proofs **`UNSAT`** (`14` core + `7` extended incl. all $2^{32}$ IPv4 & $2^{128}$ IPv6) | [`proofs/all_kernels_z3.py`](proofs/all_kernels_z3.py) · [`proofs/validators_ext_z3.py`](proofs/validators_ext_z3.py) |
-| **Tests & specs** | **`1,584 / 1,584`** Python tests · **`25 / 25`** Rust tests · **`27 / 27`** specs + **`5`** demo specs · **`0`** clippy warnings | Linux, Windows, AWS `x86_64` & `ARM64`, `rustc 1.101.0` |
+| **Bounded formal proofs** | **`23 / 23`** Z3 `QF_BV` SMT proofs **`UNSAT`** (`14` core + `9` extended incl. all $2^{32}$ IPv4, $2^{128}$ IPv6 & CIDR masks) | [`proofs/all_kernels_z3.py`](proofs/all_kernels_z3.py) · [`proofs/validators_ext_z3.py`](proofs/validators_ext_z3.py) |
+| **Tests & specs** | **`1,585 / 1,585`** Python tests · **`26 / 26`** Rust tests · **`30 / 30`** specs + **`5`** demo specs · **`0`** clippy warnings | Linux, Windows, AWS `x86_64` & `ARM64`, `rustc 1.101.0` |
 
 ---
 
@@ -223,18 +224,19 @@ Strictly local/loopback evaluations (synthetic dummy files, zero external target
 
 Full report, raw JSON evidence, real bugs caught & fixed, and honest limitations: **[`benchmarks/DEEP_PROOF.md`](benchmarks/DEEP_PROOF.md)** · **[`demos/README.md`](demos/README.md)**.
 
-- **5 new zero-dep validators + `sink http|sql|fs` + `--strict-eof`:** `StrictJson`, `SafeUrl` (strict IANA `2000::/3` IPv6 allowlist), `PublicIpAddr`, `StrictUtf8`, `EmailAddr` (blocking leading `-`), exported via panic-safe C ABI `wimp_validate_ext_json`.
-- **6 runnable demos (`demos/`):** Edge/API Gateway (`edge_gateway.wimp`), AI Agent/MCP Firewall (`ai_agent_firewall.wimp`), OT/ICS Gateway (`ot_ics_gateway.wimp`, C11 `-Werror`), Zero-Trust M2M / C2CPO Epoch-Rotating Codec *prototype* (`m2m_order.wsec` + `c2cpo_m2m_demo.py` — **not** peer-reviewed crypto), Air-Gapped SOC Binary Triage (`soc_binary_triage.wimp`), and Python `ctypes` drop-in benchmarks (`scripts/bench_deep_demos.py`).
-- **Proof highlights:** `21/21` Z3 `QF_BV` `UNSAT` · `7,000,000` new Rust fuzz execs (`0` panics) · **`0 / 25,000`** Rust↔Python diff mismatches · `StrictJson` rejected `9/9` cases Python `json.loads` silently accepted · `62/62` CIDR/IPv6 transition boundaries · `271/271` UTF-8 & `132/132` Email sweeps · `18/18` compiler rule parity · `ASan/UBSan/LSan` `100k` C11 ABI calls PASS (**`0` errors, `0` leaks, plain `-O2` RSS delta `0 KB`**) · up to **`14.54×`** `ctypes` drop-in speedup (`safe_url_imds_reject`) · C2CPO 100-epoch torture (`100/100` RT, `380/380` cross-epoch rej, `177/177` bit-flips rej, `59/59` truncations rej).
+- **7 new zero-dep validators + `sink http|sql|fs` + `--strict-eof`:** `StrictJson`, `SafeUrl` (strict IANA `2000::/3` IPv6 allowlist), `PublicIpAddr`, `IpAddr`, `Cidr` (+ `cidr_contains`), `StrictUtf8`, `EmailAddr` (blocking leading `-`), exported via panic-safe C ABI `wimp_validate_ext_json`.
+- **6 runnable demos (`demos/`) + 3 registry MCP guard packages:** Edge/API Gateway (`edge_gateway.wimp`), AI Agent/MCP Firewall (`ai_agent_firewall.wimp` + `wimp pkg add mcp_http_guard|mcp_sql_guard|mcp_fs_exec_guard`), OT/ICS Gateway (`ot_ics_gateway.wimp`, C11 `-Werror`), Zero-Trust M2M / C2CPO Epoch-Rotating Codec *prototype* (`m2m_order.wsec` + `c2cpo_m2m_demo.py` — **not** peer-reviewed crypto), Air-Gapped SOC Binary Triage (`soc_binary_triage.wimp`), and Python `ctypes` drop-in benchmarks (`scripts/bench_deep_demos.py`).
+- **Proof highlights:** `23/23` Z3 `QF_BV` `UNSAT` · `7,000,000` new Rust fuzz execs (`0` panics, `5M` across all 7 validators) · **`0 / 25,000`** Rust↔Python diff mismatches · `StrictJson` rejected `9/9` cases Python `json.loads` silently accepted · `62/62` CIDR/IPv6 transition boundaries · `271/271` UTF-8 & `132/132` Email sweeps · `18/18` compiler rule parity · `ASan/UBSan/LSan` `100k` C11 ABI calls PASS (**`0` errors, `0` leaks, plain `-O2` RSS delta `0 KB`**) · up to **`14.54×`** `ctypes` drop-in speedup (`safe_url_imds_reject`) · C2CPO 100-epoch torture (`100/100` RT, `380/380` cross-epoch rej, `177/177` bit-flips rej, `59/59` truncations rej).
+- **Future expansion plan:** Priorities 2, 3, 5, and 6 remain planned in [`docs/FUTURE_EXPANSION.md`](docs/FUTURE_EXPANSION.md).
 - **5 real bugs caught & fixed** by the proof suite before publication (listed verbatim in `benchmarks/DEEP_PROOF.md`).
 
 ---
 
 <a id="protocol-specs"></a>
-## Protocol Specs (`27` Checked `.wsec`/`.wimp` Files)
+## Protocol Specs (`30` Checked `.wsec`/`.wimp` Files)
 
 <details>
-<summary><strong>Browse all 27 <code>.wsec</code>/<code>.wimp</code> specs in <code>specs/</code></strong></summary>
+<summary><strong>Browse all 30 <code>.wsec</code>/<code>.wimp</code> specs in <code>specs/</code></strong></summary>
 
 | Category | Specs |
 | :--- | :--- |
@@ -242,8 +244,9 @@ Full report, raw JSON evidence, real bugs caught & fixed, and honest limitations
 | **Core Internet & Transport (10)** | `bgp`, `dhcp`, `dns`, `http1`, `http2`, `ntp`, `quic`, `smb2`, `ssh`, `tls_client_hello` |
 | **Files, Security & Binary (4)** | `asn1_der`, `elf64`, `pe_coff`, `zip_local` |
 | **OT / IoT (3)** | `dnp3`, `modbus_tcp`, `mqtt` |
+| **AI / MCP Guard Packages (3)** | `mcp_http_guard`, `mcp_sql_guard`, `mcp_fs_exec_guard` |
 
-*All 25 specs pass `wimp check` in the native Rust frontend (`wimp-rs`).*
+*All 30 specs (`specs/*.wsec`, `specs/*.wimp`) pass both Rust `wimp check` and Python `wimp.cli check` and are indexed in `docs/registry/index.json`.*
 
 </details>
 

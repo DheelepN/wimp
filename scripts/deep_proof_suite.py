@@ -45,7 +45,9 @@ from wimp.diagnostics import CompileError
 from wimp.typecheck import check_source
 from wimp.runtime import SecError
 from wimp.validators_ext import (
+    parse_cidr,
     parse_email_addr,
+    parse_ip_addr,
     parse_public_ip,
     parse_safe_url,
     parse_strict_json,
@@ -123,6 +125,10 @@ def _py_ok(kind: str, data: bytes) -> bool:
             parse_safe_url(data.decode("utf-8", errors="strict"))
         elif kind == "public_ip":
             parse_public_ip(data.decode("utf-8", errors="strict"))
+        elif kind == "ip_addr":
+            parse_ip_addr(data.decode("utf-8", errors="strict"))
+        elif kind == "cidr":
+            parse_cidr(data.decode("utf-8", errors="strict"))
         elif kind == "strict_utf8":
             parse_strict_utf8(data)
         elif kind == "email_addr":
@@ -296,6 +302,8 @@ def _test_diff_fuzz_validators(rust: _RustLib, iters: int = 25_000) -> dict[str,
         "strict_json": [br'{"a":1,"b":[true,null,"ok"]}', br'{"a":1,"a":2}', br'{"s":"\uD83D\uDE00"}', br'{"s":"\u0000"}', b"01", b"NaN"],
         "safe_url": [b"https://example.com/a?b=1", b"http://169.254.169.254/", b"http://[::ffff:127.0.0.1]/", b"https://user@a.com/", b"http://0177.0.0.1/", b"http://localhost./"],
         "public_ip": [b"93.184.216.34", b"127.0.0.1", b"::127.0.0.1", b"64:ff9b::10.0.0.1", b"2002:7f00:1::", b"fe80::1%eth0"],
+        "ip_addr": [b"10.0.0.5", b"127.0.0.1", b"fe80::1", b"0177.0.0.1", b"fe80::1%eth0", b"127.1"],
+        "cidr": [b"10.0.0.0/8", b"192.168.1.5/24", b"0.0.0.0/0", b"2001:db8::/32", b"10.0.0.0/08", b"10.0.0.0/33"],
         "strict_utf8": [b"hello\t\r\n", "安全🌍".encode(), b"\xc0\xaf", "\u202e".encode(), b"\x1b[31m"],
         "email_addr": [b"alice+tag@example.com", b"a@b@c.com", b"a..b@example.com", b"a\r\n@example.com", b"a@localhost"],
     }
@@ -303,7 +311,7 @@ def _test_diff_fuzz_validators(rust: _RustLib, iters: int = 25_000) -> dict[str,
     mismatches = []
     t0 = time.perf_counter()
     for i in range(iters):
-        kind = kinds[i % 5]
+        kind = kinds[i % len(kinds)]
         b = bytearray(rng.choice(seeds[kind]))
         for _ in range(rng.randint(0, 3)):
             op = rng.randint(0, 3)

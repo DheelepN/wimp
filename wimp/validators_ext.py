@@ -157,6 +157,49 @@ def parse_public_ip(value: str) -> str:
     return str(ip)
 
 
+def parse_ip_addr(value: str) -> str:
+    """Canonical IPv4/IPv6 validator allowing private ranges (blocks obfuscation & zone IDs)."""
+    if not value or len(value) > 64 or "%" in value or any(ord(c) <= 0x20 or ord(c) == 0x7F for c in value):
+        raise SecError("invalid IP format")
+    if _looks_obfuscated_ip(value):
+        raise SecError("obfuscated numeric/octal/hex/short IPv4 forbidden")
+    try:
+        ip = ipaddress.ip_address(value)
+    except ValueError as exc:
+        raise SecError("not a canonical IPv4/IPv6 address") from exc
+    return str(ip)
+
+
+def parse_cidr(value: str) -> str:
+    """Canonical masked IPv4/IPv6 CIDR validator (host bits must be zero)."""
+    if not value or len(value) > 68 or any(ord(c) <= 0x20 or ord(c) == 0x7F for c in value):
+        raise SecError("invalid CIDR length or whitespace")
+    if value.count("/") != 1:
+        raise SecError("CIDR requires exactly one '/'")
+    ip_s, pfx_s = value.split("/", 1)
+    ip_canon = parse_ip_addr(ip_s)
+    if not pfx_s or not pfx_s.isascii() or not pfx_s.isdigit():
+        raise SecError("CIDR prefix length must be ASCII digits")
+    if len(pfx_s) > 1 and pfx_s.startswith("0"):
+        raise SecError("leading zero forbidden in CIDR prefix length")
+    ip = ipaddress.ip_address(ip_canon)
+    max_bits = 32 if isinstance(ip, ipaddress.IPv4Address) else 128
+    pfx = int(pfx_s)
+    if pfx > max_bits:
+        raise SecError("CIDR prefix length exceeds address width")
+    try:
+        net = ipaddress.ip_network(f"{ip_canon}/{pfx}", strict=True)
+    except ValueError as exc:
+        raise SecError("non-canonical CIDR: host bits must be zero") from exc
+    return str(net)
+
+
+def cidr_contains(cidr: str, ip: str) -> bool:
+    net = ipaddress.ip_network(parse_cidr(cidr), strict=True)
+    addr = ipaddress.ip_address(parse_ip_addr(ip))
+    return type(net.network_address) is type(addr) and (addr in net)
+
+
 def parse_safe_url(value: str) -> str:
     if not value or len(value) > 2048:
         raise SecError("URL empty or exceeds 2048 bytes")

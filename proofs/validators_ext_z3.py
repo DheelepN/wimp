@@ -208,6 +208,39 @@ def main() -> None:
     coll = Or(*[out_tags[i] == out_tags[j] for i in range(6) for j in range(i + 1, 6)])
     proofs.append(_check_unsat("c2cpo_wire_tags_in_range_and_pairwise_distinct", Or(oob, coll)))
 
+    # 7. CIDR IPv4 mask: 0..=32 prefix avoids width-shift UB, idempotent canonical check & exact membership
+    p4 = BitVec("p4", 8)
+    net4 = BitVec("net4", 32)
+    addr4 = BitVec("addr4", 32)
+    m4 = If(p4 == 0, BitVecVal(0, 32), BitVecVal(0xFFFFFFFF, 32) << ZeroExt(24, BitVecVal(32, 8) - p4))
+    valid_p4 = ULE(p4, 32)
+    canon_net4 = (net4 & m4) == net4
+    # Canonical network mask must be idempotent and prefix=32 matches exact IP, prefix=0 matches all
+    bad_m4 = Or(
+        And(p4 == 32, m4 != BitVecVal(0xFFFFFFFF, 32)),
+        And(p4 == 0, m4 != BitVecVal(0, 32)),
+        And(canon_net4, ((net4 & m4) & m4) != net4),
+        And(p4 == 32, canon_net4, ((addr4 & m4) == net4) != (addr4 == net4)),
+        And(p4 == 0, canon_net4, (addr4 & m4) != net4),
+    )
+    proofs.append(_check_unsat("cidr_v4_mask_shift_safe_and_exact", And(valid_p4, bad_m4)))
+
+    # 8. CIDR IPv6 mask: 0..=128 prefix avoids width-shift UB & exact boundary equivalence
+    p6 = BitVec("p6", 16)
+    net6 = BitVec("net6", 128)
+    addr6 = BitVec("addr6", 128)
+    ones128 = BitVecVal((1 << 128) - 1, 128)
+    m6 = If(p6 == 0, BitVecVal(0, 128), ones128 << ZeroExt(112, BitVecVal(128, 16) - p6))
+    valid_p6 = ULE(p6, 128)
+    canon_net6 = (net6 & m6) == net6
+    bad_m6 = Or(
+        And(p6 == 128, m6 != ones128),
+        And(p6 == 0, m6 != BitVecVal(0, 128)),
+        And(canon_net6, ((net6 & m6) & m6) != net6),
+        And(p6 == 128, canon_net6, ((addr6 & m6) == net6) != (addr6 == net6)),
+    )
+    proofs.append(_check_unsat("cidr_v6_mask_shift_safe_and_exact", And(valid_p6, bad_m6)))
+
     all_ok = all(p["verified"] for p in proofs)
     print(json.dumps({
         "suite": "validators_ext_z3_qf_bv",

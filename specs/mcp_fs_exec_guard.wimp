@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Pre-built MCP / AI-Agent filesystem, exec, mail & CSV export guard package.
+// Install via: wimp pkg add mcp_fs_exec_guard --allow-exec
+
+guard mcp_fs_exec(host_arg: ?bytes, rel_path: ?bytes, notify_to: ?bytes, row_note: ?bytes) -> Result<ConfinedPath, Error> {
+    let safe_host = host_arg |> verify Hostname
+    let safe_path = rel_path |> verify ConfinedPath
+    let safe_mail = notify_to |> verify EmailAddr
+    let safe_csv = row_note |> verify CsvSafeCell
+    sink fs safe_path
+    sink exec "/usr/bin/dig" ["-q", safe_host, "-t", "A"]
+    sink log safe_mail
+    sink csv safe_csv
+    return safe_path
+}

@@ -262,7 +262,7 @@ pub fn parse_to_json(proto: &str, data: &[u8]) -> Result<String, &'static str> {
                 blocks.len()
             ))
         }
-        "strict_json" | "safe_url" | "strict_utf8" | "email_addr" | "public_ip" => {
+        "strict_json" | "safe_url" | "strict_utf8" | "email_addr" | "public_ip" | "ip_addr" | "cidr" => {
             crate::validators_ext::validate_ext_to_json(proto, data)
         }
         _ => Err("unsupported protocol (use --list)"),

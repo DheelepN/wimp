@@ -1,56 +1,70 @@
 {
   "suite": "validators_ext_z3_qf_bv",
-  "proof_count": 7,
-  "verified_count": 7,
+  "proof_count": 9,
+  "verified_count": 9,
   "all_unsat": true,
   "proofs": [
     {
       "proof": "ipv4_ssrf_guard_no_false_allow_all_2p32",
       "result": "unsat",
       "verified": true,
-      "ms": 182.12,
+      "ms": 487.89,
       "counterexample": null
     },
     {
       "proof": "ipv4_ssrf_guard_exact_equiv_all_2p32",
       "result": "unsat",
       "verified": true,
-      "ms": 8.97,
+      "ms": 20.96,
       "counterexample": null
     },
     {
       "proof": "ipv6_ssrf_guard_no_false_allow_all_2p128",
       "result": "unsat",
       "verified": true,
-      "ms": 6.82,
+      "ms": 17.03,
       "counterexample": null
     },
     {
       "proof": "ipv6_public_example_com_allowed",
       "result": "unsat",
       "verified": true,
-      "ms": 1.65,
+      "ms": 3.05,
       "counterexample": null
     },
     {
       "proof": "strict_json_utf16_surrogate_scalar_valid",
       "result": "unsat",
       "verified": true,
-      "ms": 8.39,
+      "ms": 18.25,
       "counterexample": null
     },
     {
       "proof": "strict_json_u64_counters_no_overflow",
       "result": "unsat",
       "verified": true,
-      "ms": 12.26,
+      "ms": 26.23,
       "counterexample": null
     },
     {
       "proof": "c2cpo_wire_tags_in_range_and_pairwise_distinct",
       "result": "unsat",
       "verified": true,
-      "ms": 18817.46,
+      "ms": 45483.23,
+      "counterexample": null
+    },
+    {
+      "proof": "cidr_v4_mask_shift_safe_and_exact",
+      "result": "unsat",
+      "verified": true,
+      "ms": 17.89,
+      "counterexample": null
+    },
+    {
+      "proof": "cidr_v6_mask_shift_safe_and_exact",
+      "result": "unsat",
+      "verified": true,
+      "ms": 34.44,
       "counterexample": null
     }
   ]

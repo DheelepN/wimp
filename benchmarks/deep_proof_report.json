@@ -1,8 +1,8 @@
 {
   "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.35",
   "python": "3.10.12",
-  "wimp_bin_sha256": "af24b3d3e2dd4ea3d4727f11c061c3e1ac7815e4de2a20f1a4d1197eb0e6b788",
-  "runtime_so_sha256": "9b3e26dac7baeef16795464fd0332a867e9a9a0553c6c38e5cf9d958ede7eee4",
+  "wimp_bin_sha256": "9aeb9cf6e5c099d6b1e308b58e47e5803b45824a59565da3ae51edcde4bdd7b3",
+  "runtime_so_sha256": "1f3f81f79480af03c13bc0cf97c07a6faa598571a74ed28cf70f5f67148f74cd",
   "strict_json_vs_stdlib": {
     "cases": 9,
     "stdlib_silently_accepted": 9,
@@ -81,7 +81,7 @@
   "differential_fuzz_25k": {
     "seed": "0x57494D502026",
     "iters": 25000,
-    "elapsed_sec": 1.361,
+    "elapsed_sec": 1.118,
     "mismatch_count": 0,
     "mismatches": []
   },
@@ -143,13 +143,13 @@
   },
   "asan_ubsan_lsan_c_abi_100k": {
     "calls": 100000,
-    "rss_after_warmup_kb": 11732,
-    "rss_end_kb": 62964,
-    "rss_delta_kb": 51232,
+    "rss_after_warmup_kb": 12068,
+    "rss_end_kb": 63248,
+    "rss_delta_kb": 51180,
     "passed": true,
     "sanitizer": "asan+ubsan+lsan (gcc C11 -Wall -Wextra -Werror)",
-    "plain_o2_rss_after_warmup_kb": 1096,
-    "plain_o2_rss_end_kb": 1096,
+    "plain_o2_rss_after_warmup_kb": 1048,
+    "plain_o2_rss_end_kb": 1048,
     "plain_o2_rss_delta_kb": 0
   },
   "c2cpo_torture": {

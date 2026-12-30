@@ -10,7 +10,7 @@
 
 | Gate | Scope | Result | Evidence |
 | :--- | :--- | :--- | :--- |
-| **Z3 `QF_BV` formal proofs** | **Exhaustive** over all $2^{32}$ IPv4s, $2^{128}$ IPv6s, $2^{20}$ UTF-16 surrogate pairs, `u64` counters, C2CPO wire-tag bijection + 14 core kernel proofs | **`21 / 21 UNSAT`** (`7/7` new + `14/14` core) | [`z3_validators_ext.json`](z3_validators_ext.json) · `proofs/validators_ext_z3.py` · `proofs/all_kernels_z3.py` |
+| **Z3 `QF_BV` formal proofs** | **Exhaustive** over all $2^{32}$ IPv4s, $2^{128}$ IPv6s, IPv4/IPv6 CIDR masks, $2^{20}$ UTF-16 surrogate pairs, `u64` counters, C2CPO wire-tag bijection + 14 core kernel proofs | **`23 / 23 UNSAT`** (`9/9` new + `14/14` core) | [`z3_validators_ext.json`](z3_validators_ext.json) · `proofs/validators_ext_z3.py` · `proofs/all_kernels_z3.py` |
 | **Native Rust mutation fuzzing** | `fuzz-validators` (`5M`), 24-target core parsers (`1M`), AST/IR compiler (`1M`) | **`7,000,000` execs · `0` panics** (`5M` @ `2.38M–3.55M/s`, `1M` @ `4.50M/s`, `1M` @ `346.7k/s`) | CLI deterministic seeds (`Rng` in `wimp-rs/wimp-cli/src/main.rs`) |
 | **Rust↔Python differential fuzz** | `25,000` mutated inputs across `strict_json`, `safe_url`, `public_ip`, `strict_utf8`, `email_addr` (`seed = 0x57494D502026`) | **`0 / 25,000` mismatches** (`100.00%` exact parity) | [`deep_proof_report.json`](deep_proof_report.json) |
 | **`StrictJson` vs Python `json.loads`** | 9 smuggling cases (dup keys top/nested/Unicode alias, `NaN`/`Infinity`/`-Infinity`, lone surrogates, `\u0000`) | stdlib silently accepted **`9 / 9`**; WIMP rejected **`9 / 9`** (Rust & Python) | [`deep_proof_report.json`](deep_proof_report.json) |

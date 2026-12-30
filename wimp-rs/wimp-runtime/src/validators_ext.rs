@@ -6,6 +6,8 @@
 //!   backslashes, control chars, private/loopback/link-local/IMDS/CGNAT/multicast
 //!   IPv4 & IPv6 literals, IPv4-mapped IPv6, and octal/hex/decimal/short IP tricks.
 //! - `PublicIpAddr`: canonical public IPv4/IPv6 validator (no obfuscation, no zone ID).
+//! - `IpAddr`: canonical IPv4/IPv6 validator allowing private ranges (no obfuscation, no zone ID).
+//! - `Cidr`: canonical masked IPv4/IPv6 CIDR prefix validator + `contains(&IpAddr)` helper.
 //! - `StrictUtf8`: rejects invalid UTF-8, NUL, ANSI ESC, control chars, and bidi marks.
 //! - `EmailAddr`: strict non-injectable address validator (no CRLF, quotes, multi-`@`).
 
@@ -21,6 +23,8 @@ pub const EXT_VALIDATORS: &[&str] = &[
     "strict_utf8",
     "email_addr",
     "public_ip",
+    "ip_addr",
+    "cidr",
 ];
 
 // ============================================================
@@ -413,6 +417,132 @@ impl PublicIpAddr {
     }
 }
 
+/// Canonical IPv4/IPv6 address (allows private/loopback for explicit allowlist/firewall rules;
+/// still rejects obfuscated octal/hex/decimal/short IPv4, zone IDs, whitespace, and control chars).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum IpAddr {
+    V4(std::net::Ipv4Addr),
+    V6(std::net::Ipv6Addr),
+}
+
+impl IpAddr {
+    pub fn parse(input: &str) -> Result<Self, &'static str> {
+        if input.is_empty() || input.len() > 64 {
+            return Err("invalid IP length");
+        }
+        if input.contains('%') || input.bytes().any(|b| b <= 0x20 || b == 0x7f) {
+            return Err("zone ID or control char forbidden in IpAddr");
+        }
+        if looks_like_obfuscated_ip(input) {
+            return Err("obfuscated numeric/octal/hex/short IPv4 forbidden");
+        }
+        if let Ok(v4) = input.parse::<std::net::Ipv4Addr>() {
+            return Ok(Self::V4(v4));
+        }
+        if let Ok(v6) = input.parse::<std::net::Ipv6Addr>() {
+            return Ok(Self::V6(v6));
+        }
+        Err("not a canonical IPv4/IPv6 address")
+    }
+
+    pub fn canonical_string(&self) -> String {
+        match self {
+            Self::V4(v4) => v4.to_string(),
+            Self::V6(v6) => v6.to_string(),
+        }
+    }
+}
+
+/// Canonical masked IPv4/IPv6 CIDR prefix (rejects host bits set, leading zeros in prefix len,
+/// obfuscated IPs, zone IDs, and out-of-range prefix lengths).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Cidr {
+    pub network: IpAddr,
+    pub prefix_len: u8,
+}
+
+fn parse_prefix_len(s: &str, max_bits: u8) -> Result<u8, &'static str> {
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("CIDR prefix length must be ASCII digits");
+    }
+    if s.len() > 1 && s.starts_with('0') {
+        return Err("leading zero forbidden in CIDR prefix length");
+    }
+    let val: u8 = s.parse().map_err(|_| "CIDR prefix length out of range")?;
+    if val > max_bits {
+        return Err("CIDR prefix length exceeds address width");
+    }
+    Ok(val)
+}
+
+fn mask_v4(prefix: u8) -> u32 {
+    if prefix == 0 {
+        0
+    } else {
+        !0u32 << (32 - prefix)
+    }
+}
+
+fn mask_v6(prefix: u8) -> u128 {
+    if prefix == 0 {
+        0
+    } else {
+        !0u128 << (128 - prefix)
+    }
+}
+
+impl Cidr {
+    pub fn parse(input: &str) -> Result<Self, &'static str> {
+        if input.is_empty() || input.len() > 68 {
+            return Err("invalid CIDR length");
+        }
+        if input.bytes().any(|b| b <= 0x20 || b == 0x7f) {
+            return Err("whitespace or control char forbidden in CIDR");
+        }
+        let (ip_s, pfx_s) = input.split_once('/').ok_or("CIDR requires '/' prefix")?;
+        if pfx_s.contains('/') {
+            return Err("multiple '/' forbidden in CIDR");
+        }
+        let network = IpAddr::parse(ip_s)?;
+        match &network {
+            IpAddr::V4(v4) => {
+                let pfx = parse_prefix_len(pfx_s, 32)?;
+                let bits = u32::from(*v4);
+                if (bits & mask_v4(pfx)) != bits {
+                    return Err("non-canonical CIDR: host bits must be zero");
+                }
+                Ok(Self { network, prefix_len: pfx })
+            }
+            IpAddr::V6(v6) => {
+                let pfx = parse_prefix_len(pfx_s, 128)?;
+                let bits = u128::from(*v6);
+                if (bits & mask_v6(pfx)) != bits {
+                    return Err("non-canonical CIDR: host bits must be zero");
+                }
+                Ok(Self { network, prefix_len: pfx })
+            }
+        }
+    }
+
+    pub fn contains(&self, addr: &IpAddr) -> bool {
+        match (&self.network, addr) {
+            (IpAddr::V4(net), IpAddr::V4(ip)) => {
+                let m = mask_v4(self.prefix_len);
+                (u32::from(*net) & m) == (u32::from(*ip) & m)
+            }
+            (IpAddr::V6(net), IpAddr::V6(ip)) => {
+                let m = mask_v6(self.prefix_len);
+                (u128::from(*net) & m) == (u128::from(*ip) & m)
+            }
+            _ => false,
+        }
+    }
+
+    pub fn canonical_string(&self) -> String {
+        format!("{}/{}", self.network.canonical_string(), self.prefix_len)
+    }
+}
+
 // ============================================================
 // 3. SafeUrl (SSRF-hardened http/https URL validator)
 // ============================================================
@@ -637,6 +767,24 @@ pub fn validate_ext_to_json(kind: &str, data: &[u8]) -> Result<String, &'static 
                 ip.0
             ))
         }
+        "ip_addr" => {
+            let s = core::str::from_utf8(data).map_err(|_| "invalid UTF-8 in IP")?;
+            let ip = IpAddr::parse(s)?;
+            let family = match ip { IpAddr::V4(_) => 4, IpAddr::V6(_) => 6 };
+            Ok(format!(
+                "{{\"validator\":\"ip_addr\",\"status\":\"ok\",\"family\":{family},\"ip\":\"{}\"}}",
+                ip.canonical_string()
+            ))
+        }
+        "cidr" => {
+            let s = core::str::from_utf8(data).map_err(|_| "invalid UTF-8 in CIDR")?;
+            let c = Cidr::parse(s)?;
+            let family = match c.network { IpAddr::V4(_) => 4, IpAddr::V6(_) => 6 };
+            Ok(format!(
+                "{{\"validator\":\"cidr\",\"status\":\"ok\",\"family\":{family},\"cidr\":\"{}\",\"prefix_len\":{}}}",
+                c.canonical_string(), c.prefix_len
+            ))
+        }
         _ => Err("unknown extended validator"),
     }
 }
@@ -755,6 +903,28 @@ mod tests {
             "-flag@example.com",
         ] {
             assert!(EmailAddr::parse(bad).is_err(), "expected EmailAddr rejection for {bad}");
+        }
+    }
+
+    #[test]
+    fn ip_addr_and_cidr_cases() {
+        assert!(IpAddr::parse("10.0.0.5").is_ok());
+        assert!(IpAddr::parse("127.0.0.1").is_ok());
+        assert!(IpAddr::parse("fe80::1").is_ok());
+        assert!(IpAddr::parse("0177.0.0.1").is_err());
+        assert!(IpAddr::parse("127.1").is_err());
+        assert!(IpAddr::parse("fe80::1%eth0").is_err());
+        let c4 = Cidr::parse("10.0.0.0/8").unwrap();
+        assert!(c4.contains(&IpAddr::parse("10.255.0.1").unwrap()));
+        assert!(!c4.contains(&IpAddr::parse("11.0.0.1").unwrap()));
+        let c0 = Cidr::parse("0.0.0.0/0").unwrap();
+        assert!(c0.contains(&IpAddr::parse("93.184.216.34").unwrap()));
+        let c6 = Cidr::parse("2001:db8::/32").unwrap();
+        assert!(c6.contains(&IpAddr::parse("2001:db8::42").unwrap()));
+        assert!(!c6.contains(&IpAddr::parse("2001:db9::1").unwrap()));
+        assert!(!c6.contains(&IpAddr::parse("10.0.0.1").unwrap()));
+        for bad in ["10.0.0.1/8", "10.0.0.0/33", "10.0.0.0/08", "10.0.0.0/", "10.0.0.0", "10.0.0.0/8/16", "2001:db8::1/32", "2001:db8::/129", "010.0.0.0/8"] {
+            assert!(Cidr::parse(bad).is_err(), "expected Cidr rejection for {bad}");
         }
     }
 }
