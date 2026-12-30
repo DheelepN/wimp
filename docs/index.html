@@ -313,6 +313,21 @@ cargo clippy --locked --offline --all-targets -- -D warnings
           <strong>Honest caveats:</strong> Zero-alloc Rust DNS is ~4.5–4.8× behind the minimal full-validation <code>C11 -O3</code> loop (which omits staged label-boundary rollback, multi-record looping, trailing-byte rejection, and <code>overflow-checks = true</code>). On both AWS runners, <code>rustc --crate-type=cdylib</code> passed, while <code>clang -fsanitize=address,undefined</code> failed to link (<code>rc=1</code>) because <code>--no-install-recommends</code> omitted <code>libclang-rt-18-dev</code>; ASan/UBSan passed in WSL2 and CI installs <code>libclang-rt-dev</code>.
           Raw JSON: <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/aws_burst/summary.json">aws_burst/summary.json</a> · <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/kaggle_v5_report.json">kaggle_v5_report.json</a>.
         </div>
+
+        <h3 style="margin-top:44px">Mainstream Security Tool Evaluations (Wave 1 · 9 Tools · 20+ Versions)</h3>
+        <p class="sec-lead" style="margin-bottom:14px">Strictly local/loopback runs (synthetic dummy files, zero external targets) comparing <strong>WIMP <code>v0.3.0-alpha.1</code></strong> as a strict boundary rejector against historical and current releases of mainstream open-source security tools. Discrepancies are logged for triage (not claimed as new CVEs). <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/mainstream/README.md">Reports &rarr;</a> · <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/mainstream/POTENTIAL_FINDINGS.md">Triage queue &rarr;</a></p>
+        <div style="overflow-x:auto">
+          <table class="road-table">
+            <thead><tr><th>Tool Suite</th><th>Versions Tested</th><th>Verified Result</th><th>Report</th></tr></thead>
+            <tbody>
+              <tr><th>Wireshark <code>tshark</code> + <code>tcpdump</code></th><td class="mono">3.6.2 · 4.99.1</td><td>WIMP valid <code>9/9</code>, adversarial rejected <code>11/12</code> (+<code>1</code> <code>need_more</code>), containers <code>2/2</code>, <code>triage</code> <code>3.8 ms</code>, <code>0</code> ANSI/bidi leaks; <code>tshark</code> flagged <code>2/12</code></td><td><a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/mainstream/tshark_tcpdump_report.json">JSON</a></td></tr>
+              <tr><th>Suricata + Zeek</th><td class="mono">6.0.4–8.0.9 · 6.0.4–9.0.2</td><td>WIMP valid <code>3/3</code>, rejected <code>9/10</code> (+<code>1</code> <code>need_more</code>); Suricata default <code>eve.json</code> <code>3/10</code> (all 4 vers); Zeek <code>weird.log</code> <code>3/10 &rarr; 4/10 &rarr; 5/10</code></td><td><a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/mainstream/suricata_zeek_report.json">JSON</a></td></tr>
+              <tr><th>Nginx + HAProxy</th><td class="mono">1.18.0–1.27.5 · 2.4.30–3.1.17</td><td>Valid <code>3/3</code> all; smuggling rejected: WIMP <strong><code>12/13</code></strong>, Nginx <code>8/13 &rarr; 11/13</code> (<code>1.22+</code>), HAProxy <code>7/13</code> (all 6 vers); cross-proxy diffs persist on latest</td><td><a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/mainstream/multiversion_matrix.json">JSON</a></td></tr>
+              <tr><th>BIND <code>dig</code> + Nmap</th><td class="mono">9.18.39 · 7.80</td><td>Raw <code>dig -f</code> &amp; <code>nmap -iL</code> leaked dummy file lines (no shell); WIMP guard + <code>libwimp_runtime.so</code> blocked <strong><code>7/7</code></strong> (<code>dig</code>) &amp; <strong><code>5/5</code></strong> (<code>nmap</code>), stripped ANSI/CRLF/bidi, neutralized CSV formulas</td><td><a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/mainstream/dig_nmap_report.json">JSON</a></td></tr>
+              <tr><th>OpenSSL (<code>asn1parse</code> + TLS)</th><td class="mono">1.1.1w · 3.0.2 · 3.1.8 · 3.3.7</td><td>ASN.1 valid <code>3/3</code> both; strict DER adversarial rejected: WIMP <strong><code>6/6</code></strong>, OpenSSL <code>4/6</code> (all 4 gens); TLS 1-byte <code>NeedMore</code> <strong><code>71/71</code></strong></td><td><a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/mainstream/openssl_report.json">JSON</a></td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 

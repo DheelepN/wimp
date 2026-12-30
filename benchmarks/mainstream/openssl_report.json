@@ -1,0 +1,141 @@
+{
+  "harness": "openssl_asn1_and_tls_vs_wimp",
+  "scope_note": "WIMP `asn1` validates single DER TLV framing/canonical length rules (not recursive X.509 certificate semantic checks); `tls` validates ClientHello record/handshake framing, SNI, and NeedMore streaming (no cryptographic handshake).",
+  "versions": {
+    "openssl": "OpenSSL 3.0.2 15 Mar 2022 (Library: OpenSSL 3.0.2 15 Mar 2022)",
+    "wimp": "0.3.0-alpha.1"
+  },
+  "summary": {
+    "asn1_valid_openssl": "3/3",
+    "asn1_valid_wimp": "3/3",
+    "asn1_adversarial_rejected_openssl": "4/6",
+    "asn1_adversarial_rejected_wimp_exact": "6/6",
+    "tls_valid_wimp": "1/1",
+    "tls_adversarial_rejected_wimp": "1/3",
+    "tls_adversarial_need_more": 1,
+    "tls_adversarial_trailing_unconsumed": 1,
+    "tls_1byte_need_more_steps": "71/71"
+  },
+  "asn1_cases": [
+    {
+      "case": "der_valid_int",
+      "kind": "valid",
+      "raw_len": 3,
+      "openssl_accepted": true,
+      "openssl_excerpt": "0:d=0  hl=2 l=   1 prim: INTEGER           :05",
+      "wimp_accepted_exact": true,
+      "wimp_consumed": 3,
+      "wimp_msg": "{\"proto\":\"asn1\",\"status\":\"ok\",\"tag_class\":0,\"constructed\":false,\"tag_number\":2,\"value_len\":1,\"consumed\":3}"
+    },
+    {
+      "case": "der_valid_seq",
+      "kind": "valid",
+      "raw_len": 8,
+      "openssl_accepted": true,
+      "openssl_excerpt": "0:d=0  hl=2 l=   6 cons: SEQUENCE          \n    2:d=1  hl=2 l=   1 prim: INTEGER           :01\n    5:d=1  hl=2 l=   1 pr",
+      "wimp_accepted_exact": true,
+      "wimp_consumed": 8,
+      "wimp_msg": "{\"proto\":\"asn1\",\"status\":\"ok\",\"tag_class\":0,\"constructed\":true,\"tag_number\":16,\"value_len\":6,\"consumed\":8}"
+    },
+    {
+      "case": "der_valid_octet_str",
+      "kind": "valid",
+      "raw_len": 6,
+      "openssl_accepted": true,
+      "openssl_excerpt": "0:d=0  hl=2 l=   4 prim: OCTET STRING      :abcd",
+      "wimp_accepted_exact": true,
+      "wimp_consumed": 6,
+      "wimp_msg": "{\"proto\":\"asn1\",\"status\":\"ok\",\"tag_class\":0,\"constructed\":false,\"tag_number\":4,\"value_len\":4,\"consumed\":6}"
+    },
+    {
+      "case": "ber_indefinite_len_0x80",
+      "kind": "adversarial",
+      "raw_len": 7,
+      "openssl_accepted": true,
+      "openssl_excerpt": "0:d=0  hl=2 l=inf  cons: SEQUENCE          \n    2:d=1  hl=2 l=   1 prim: INTEGER           :05\n    5:d=1  hl=2 l=   0 pr",
+      "wimp_accepted_exact": false,
+      "wimp_consumed": null,
+      "wimp_msg": "{\"proto\":\"asn1\",\"status\":\"rejected\",\"error\":\"DER indefinite or >4-byte length rejected\"}"
+    },
+    {
+      "case": "der_non_minimal_long_len",
+      "kind": "adversarial",
+      "raw_len": 4,
+      "openssl_accepted": true,
+      "openssl_excerpt": "0:d=0  hl=3 l=   1 prim: INTEGER           :05",
+      "wimp_accepted_exact": false,
+      "wimp_consumed": null,
+      "wimp_msg": "{\"proto\":\"asn1\",\"status\":\"rejected\",\"error\":\"DER non-canonical long form for length < 128\"}"
+    },
+    {
+      "case": "der_truncated_value",
+      "kind": "adversarial",
+      "raw_len": 4,
+      "openssl_accepted": false,
+      "openssl_excerpt": "Error in encoding\n4017806AD27F0000:error:0680009B:asn1 encoding routines:ASN1_get_object:too long:../crypto/asn1/asn1_li",
+      "wimp_accepted_exact": false,
+      "wimp_consumed": null,
+      "wimp_msg": "{\"proto\":\"asn1\",\"status\":\"rejected\",\"error\":\"DER value truncated\"}"
+    },
+    {
+      "case": "der_trailing_garbage",
+      "kind": "adversarial",
+      "raw_len": 4,
+      "openssl_accepted": false,
+      "openssl_excerpt": "0:d=0  hl=2 l=   1 prim: INTEGER           :05\nError in encoding\n4027D6391D7F0000:error:0680007B:asn1 encoding routines:",
+      "wimp_accepted_exact": false,
+      "wimp_consumed": 3,
+      "wimp_msg": "{\"proto\":\"asn1\",\"status\":\"ok\",\"tag_class\":0,\"constructed\":false,\"tag_number\":2,\"value_len\":1,\"consumed\":3}"
+    },
+    {
+      "case": "der_giant_len_overflow",
+      "kind": "adversarial",
+      "raw_len": 7,
+      "openssl_accepted": false,
+      "openssl_excerpt": "Error in encoding\n40D7E690887F0000:error:0680009B:asn1 encoding routines:ASN1_get_object:too long:../crypto/asn1/asn1_li",
+      "wimp_accepted_exact": false,
+      "wimp_consumed": null,
+      "wimp_msg": "{\"proto\":\"asn1\",\"status\":\"rejected\",\"error\":\"DER value exceeds budget\"}"
+    },
+    {
+      "case": "der_reserved_len_0xff",
+      "kind": "adversarial",
+      "raw_len": 3,
+      "openssl_accepted": false,
+      "openssl_excerpt": "Error in encoding\n40074CD2BE7F0000:error:0680007B:asn1 encoding routines:ASN1_get_object:header too long:../crypto/asn1/",
+      "wimp_accepted_exact": false,
+      "wimp_consumed": null,
+      "wimp_msg": "{\"proto\":\"asn1\",\"status\":\"rejected\",\"error\":\"DER indefinite or >4-byte length rejected\"}"
+    }
+  ],
+  "tls_cases": [
+    {
+      "case": "tls_valid_sni",
+      "kind": "valid",
+      "raw_len": 72,
+      "wimp_status": "ok",
+      "wimp_msg": "{\"proto\":\"tls\",\"status\":\"ok\",\"consumed\":72,\"record_version\":769,\"cipher_suites\":1,\"extensions\":1,\"sni\":\"example.com\"}"
+    },
+    {
+      "case": "tls_dup_sni_extension",
+      "kind": "adversarial",
+      "raw_len": 92,
+      "wimp_status": "rejected",
+      "wimp_msg": "{\"proto\":\"tls\",\"status\":\"rejected\",\"error\":\"duplicate TLS extension\"}"
+    },
+    {
+      "case": "tls_truncated_4b",
+      "kind": "adversarial",
+      "raw_len": 68,
+      "wimp_status": "need_more",
+      "wimp_msg": "{\"proto\":\"tls\",\"status\":\"need_more\",\"hint\":4}"
+    },
+    {
+      "case": "tls_trailing_byte",
+      "kind": "adversarial",
+      "raw_len": 73,
+      "wimp_status": "ok_with_trailing",
+      "wimp_msg": "{\"proto\":\"tls\",\"status\":\"ok\",\"consumed\":72,\"record_version\":769,\"cipher_suites\":1,\"extensions\":1,\"sni\":\"example.com\"}"
+    }
+  ]
+}

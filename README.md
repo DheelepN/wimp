@@ -196,6 +196,20 @@ Environment: `Linux-6.18.67+-x86_64-with-glibc2.39`, `Intel(R) Xeon(R) CPU @ 2.2
 
 ---
 
+## Mainstream Security Tool Evaluations (Wave 1 · 9 Tools · 20+ Versions)
+
+Strictly local/loopback evaluations (synthetic dummy files, zero external targets, zero AWS cost) comparing **WIMP `v0.3.0-alpha.1`** against mainstream open-source security tools across historical and current releases. Full report & candidate triage queue: [`benchmarks/mainstream/README.md`](benchmarks/mainstream/README.md) · [`POTENTIAL_FINDINGS.md`](benchmarks/mainstream/POTENTIAL_FINDINGS.md).
+
+| Tool Suite | Versions Tested | Key Verified Result |
+| :--- | :--- | :--- |
+| **Wireshark `tshark` + `tcpdump`** | `3.6.2` · `4.99.1` | WIMP valid `9/9`, adversarial rejected `11/12` (+`1` `need_more`), containers `2/2`, `triage` `3.8 ms`, `0` ANSI/bidi leaks; `tshark` flagged `2/12` |
+| **Suricata + Zeek** | `6.0.4`–`8.0.9` · `6.0.4`–`9.0.2` | WIMP valid `3/3`, rejected `9/10` (+`1` `need_more`); Suricata default `eve.json` `3/10` across all 4 versions; Zeek `weird.log` `3/10 → 4/10 → 5/10` |
+| **Nginx + HAProxy** | `1.18.0`–`1.27.5` · `2.4.30`–`3.1.17` | Valid `3/3` all; smuggling rejected: WIMP **`12/13`**, Nginx `8/13 → 11/13` (`1.22+`), HAProxy `7/13` (all 6 versions); live `Nginx 1.27.5` ↔ `HAProxy 3.1.17` differentials persist |
+| **BIND `dig` + Nmap** | `9.18.39` · `7.80` | Raw `dig -f` & `nmap -iL` leaked dummy file lines (no shell); WIMP guard + `libwimp_runtime.so` blocked **`7/7`** (`dig`) & **`5/5`** (`nmap`), stripped ANSI/CRLF/bidi, neutralized CSV formulas |
+| **OpenSSL (`asn1parse` + TLS)** | `1.1.1w` · `3.0.2` · `3.1.8` · `3.3.7` | ASN.1 valid `3/3` both; strict DER adversarial rejected: WIMP **`6/6`**, OpenSSL `4/6` (all 4 gens); TLS 1-byte `NeedMore` **`71/71`** |
+
+---
+
 <a id="protocol-specs"></a>
 ## Protocol Specs (`27` Checked `.wsec`/`.wimp` Files)
 

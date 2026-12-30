@@ -1,0 +1,168 @@
+{
+  "harness": "dig_nmap_guarded_by_wimp",
+  "scope_note": "Strictly offline/loopback evaluation using a synthetic dummy file (no /etc/passwd, no external DNS or network scans). Proves WIMP's `.wimp` guard + `libwimp_runtime.so` + `Hostname`/`LogSafeText`/`CsvSafeCell` block option/CSV/ANSI injection before exec or export.",
+  "versions": {
+    "dig": "DiG 9.18.39-0ubuntu0.22.04.8-Ubuntu",
+    "nmap": "Nmap version 7.80 ( https://nmap.org )",
+    "wimp": "0.3.0-alpha.1"
+  },
+  "guard_specs_checked": {
+    "specs/dns.wimp": true,
+    "nmap_guard.wimp": true
+  },
+  "summary": {
+    "dig_valid_allowed": "2/2",
+    "dig_hostile_blocked": "7/7",
+    "dig_raw_f_leaked_dummy_file": true,
+    "nmap_valid_allowed": "2/2",
+    "nmap_hostile_blocked": "5/5",
+    "nmap_raw_iL_leaked_dummy_file": true,
+    "log_ansi_crlf_bidi_stripped": true,
+    "csv_formula_neutralized": true
+  },
+  "dig_cases": [
+    {
+      "case": "valid_example",
+      "kind": "valid",
+      "input": "example.com",
+      "raw_leaked_dummy_file": false,
+      "raw_option_interpreted": false,
+      "wimp_allowed": true,
+      "wimp_reason": "ok"
+    },
+    {
+      "case": "valid_sub",
+      "kind": "valid",
+      "input": "api-1.test.example",
+      "raw_leaked_dummy_file": false,
+      "raw_option_interpreted": false,
+      "wimp_allowed": true,
+      "wimp_reason": "ok"
+    },
+    {
+      "case": "opt_concat_f",
+      "kind": "hostile",
+      "input": "-f/tmp/tmp4e2xcpzd/dummy_private.txt",
+      "raw_leaked_dummy_file": true,
+      "raw_option_interpreted": true,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "opt_t_any",
+      "kind": "hostile",
+      "input": "-tANY",
+      "raw_leaked_dummy_file": false,
+      "raw_option_interpreted": true,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "opt_at_server",
+      "kind": "hostile",
+      "input": "@127.0.0.1",
+      "raw_leaked_dummy_file": false,
+      "raw_option_interpreted": false,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "opt_plus_short",
+      "kind": "hostile",
+      "input": "+short",
+      "raw_leaked_dummy_file": false,
+      "raw_option_interpreted": false,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "opt_version",
+      "kind": "hostile",
+      "input": "-v",
+      "raw_leaked_dummy_file": false,
+      "raw_option_interpreted": true,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "opt_bind",
+      "kind": "hostile",
+      "input": "-b127.0.0.1",
+      "raw_leaked_dummy_file": false,
+      "raw_option_interpreted": false,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "semi_meta",
+      "kind": "hostile",
+      "input": "example.com;id",
+      "raw_leaked_dummy_file": false,
+      "raw_option_interpreted": false,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    }
+  ],
+  "nmap_cases": [
+    {
+      "case": "valid_example",
+      "kind": "valid",
+      "input": "example.com",
+      "raw_iL_leaked_dummy_file": false,
+      "wimp_allowed": true,
+      "wimp_reason": "ok"
+    },
+    {
+      "case": "valid_localhost",
+      "kind": "valid",
+      "input": "localhost",
+      "raw_iL_leaked_dummy_file": false,
+      "wimp_allowed": true,
+      "wimp_reason": "ok"
+    },
+    {
+      "case": "opt_iL_dummy",
+      "kind": "hostile",
+      "input": "-iL",
+      "raw_iL_leaked_dummy_file": true,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "opt_script",
+      "kind": "hostile",
+      "input": "--script=banner",
+      "raw_iL_leaked_dummy_file": false,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "opt_output_file",
+      "kind": "hostile",
+      "input": "-oN",
+      "raw_iL_leaked_dummy_file": false,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "opt_all_ports",
+      "kind": "hostile",
+      "input": "-p-",
+      "raw_iL_leaked_dummy_file": false,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    },
+    {
+      "case": "semi_meta",
+      "kind": "hostile",
+      "input": "localhost;id",
+      "raw_iL_leaked_dummy_file": false,
+      "wimp_allowed": false,
+      "wimp_reason": "not a hostname"
+    }
+  ],
+  "sink_sanitization": {
+    "banner_after_LogSafeText": "OpenSSH  FAKE_ALERTevil",
+    "csv_after_CsvSafeCell": "'=CMD|' /C calc'!A0"
+  }
+}

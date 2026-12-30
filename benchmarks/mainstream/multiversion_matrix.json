@@ -1,0 +1,610 @@
+{
+  "harness": "multiversion_docker_matrix",
+  "scope_note": "Strictly loopback/offline evaluation across pinned historical + current official Docker images; containers run with --rm and are stopped immediately. Ubuntu 22.04 host results (nginx 1.18.0, suricata 6.0.4, zeek 9.0.2, openssl 3.0.2) live in the companion reports.",
+  "nginx": [
+    {
+      "image": "nginx:1.20-alpine",
+      "version": "nginx version: nginx/1.20.2",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "8/13",
+      "smuggling_accepted_cases": [
+        "cl_te_smuggle",
+        "te_cl_smuggle",
+        "te_space_before_colon",
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 200 OK",
+        "te_cl_smuggle": "HTTP/1.1 200 OK",
+        "dup_cl_same": "HTTP/1.1 400 Bad Request",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad Request",
+        "te_obfuscated_xchunked": "HTTP/1.1 501 Not Implemented",
+        "te_space_before_colon": "HTTP/1.1 200 OK",
+        "te_tab_value": "HTTP/1.1 501 Not Implemented",
+        "host_space_before_colon": "HTTP/1.1 400 Bad Request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad Request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad Request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad Request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    },
+    {
+      "image": "nginx:1.22-alpine",
+      "version": "nginx version: nginx/1.22.1",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "11/13",
+      "smuggling_accepted_cases": [
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 400 Bad Request",
+        "te_cl_smuggle": "HTTP/1.1 400 Bad Request",
+        "dup_cl_same": "HTTP/1.1 400 Bad Request",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad Request",
+        "te_obfuscated_xchunked": "HTTP/1.1 501 Not Implemented",
+        "te_space_before_colon": "HTTP/1.1 400 Bad Request",
+        "te_tab_value": "HTTP/1.1 501 Not Implemented",
+        "host_space_before_colon": "HTTP/1.1 400 Bad Request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad Request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad Request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad Request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    },
+    {
+      "image": "nginx:1.24-alpine",
+      "version": "nginx version: nginx/1.24.0",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "11/13",
+      "smuggling_accepted_cases": [
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 400 Bad Request",
+        "te_cl_smuggle": "HTTP/1.1 400 Bad Request",
+        "dup_cl_same": "HTTP/1.1 400 Bad Request",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad Request",
+        "te_obfuscated_xchunked": "HTTP/1.1 501 Not Implemented",
+        "te_space_before_colon": "HTTP/1.1 400 Bad Request",
+        "te_tab_value": "HTTP/1.1 501 Not Implemented",
+        "host_space_before_colon": "HTTP/1.1 400 Bad Request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad Request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad Request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad Request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    },
+    {
+      "image": "nginx:1.26-alpine",
+      "version": "nginx version: nginx/1.26.3",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "11/13",
+      "smuggling_accepted_cases": [
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 400 Bad Request",
+        "te_cl_smuggle": "HTTP/1.1 400 Bad Request",
+        "dup_cl_same": "HTTP/1.1 400 Bad Request",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad Request",
+        "te_obfuscated_xchunked": "HTTP/1.1 501 Not Implemented",
+        "te_space_before_colon": "HTTP/1.1 400 Bad Request",
+        "te_tab_value": "HTTP/1.1 501 Not Implemented",
+        "host_space_before_colon": "HTTP/1.1 400 Bad Request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad Request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad Request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad Request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    },
+    {
+      "image": "nginx:1.27-alpine",
+      "version": "nginx version: nginx/1.27.5",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "11/13",
+      "smuggling_accepted_cases": [
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 400 Bad Request",
+        "te_cl_smuggle": "HTTP/1.1 400 Bad Request",
+        "dup_cl_same": "HTTP/1.1 400 Bad Request",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad Request",
+        "te_obfuscated_xchunked": "HTTP/1.1 501 Not Implemented",
+        "te_space_before_colon": "HTTP/1.1 400 Bad Request",
+        "te_tab_value": "HTTP/1.1 501 Not Implemented",
+        "host_space_before_colon": "HTTP/1.1 400 Bad Request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad Request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad Request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad Request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    }
+  ],
+  "haproxy": [
+    {
+      "image": "haproxy:2.4-alpine",
+      "version": "HAProxy version 2.4.36-3b892c605 2026/07/03 - https://haproxy.org/",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "7/13",
+      "smuggling_accepted_cases": [
+        "cl_te_smuggle",
+        "te_cl_smuggle",
+        "dup_cl_same",
+        "te_tab_value",
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 200 OK",
+        "te_cl_smuggle": "HTTP/1.1 200 OK",
+        "dup_cl_same": "HTTP/1.1 200 OK",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad request",
+        "te_obfuscated_xchunked": "HTTP/1.1 400 Bad request",
+        "te_space_before_colon": "HTTP/1.1 400 Bad request",
+        "te_tab_value": "HTTP/1.1 200 OK",
+        "host_space_before_colon": "HTTP/1.1 400 Bad request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    },
+    {
+      "image": "haproxy:2.6-alpine",
+      "version": "HAProxy version 2.6.39-5458b68 2026/12/23 - https://haproxy.org/",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "7/13",
+      "smuggling_accepted_cases": [
+        "cl_te_smuggle",
+        "te_cl_smuggle",
+        "dup_cl_same",
+        "te_tab_value",
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 200 OK",
+        "te_cl_smuggle": "HTTP/1.1 200 OK",
+        "dup_cl_same": "HTTP/1.1 200 OK",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad request",
+        "te_obfuscated_xchunked": "HTTP/1.1 400 Bad request",
+        "te_space_before_colon": "HTTP/1.1 400 Bad request",
+        "te_tab_value": "HTTP/1.1 200 OK",
+        "host_space_before_colon": "HTTP/1.1 400 Bad request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    },
+    {
+      "image": "haproxy:2.8-alpine",
+      "version": "HAProxy version 2.8.35-6a97b7a 2026/12/23 - https://haproxy.org/",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "7/13",
+      "smuggling_accepted_cases": [
+        "cl_te_smuggle",
+        "te_cl_smuggle",
+        "dup_cl_same",
+        "te_tab_value",
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 200 OK",
+        "te_cl_smuggle": "HTTP/1.1 200 OK",
+        "dup_cl_same": "HTTP/1.1 200 OK",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad request",
+        "te_obfuscated_xchunked": "HTTP/1.1 400 Bad request",
+        "te_space_before_colon": "HTTP/1.1 400 Bad request",
+        "te_tab_value": "HTTP/1.1 200 OK",
+        "host_space_before_colon": "HTTP/1.1 400 Bad request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    },
+    {
+      "image": "haproxy:3.0-alpine",
+      "version": "HAProxy version 3.0.35-891e49f 2026/12/23 - https://haproxy.org/",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "7/13",
+      "smuggling_accepted_cases": [
+        "cl_te_smuggle",
+        "te_cl_smuggle",
+        "dup_cl_same",
+        "te_tab_value",
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 200 OK",
+        "te_cl_smuggle": "HTTP/1.1 200 OK",
+        "dup_cl_same": "HTTP/1.1 200 OK",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad request",
+        "te_obfuscated_xchunked": "HTTP/1.1 400 Bad request",
+        "te_space_before_colon": "HTTP/1.1 400 Bad request",
+        "te_tab_value": "HTTP/1.1 200 OK",
+        "host_space_before_colon": "HTTP/1.1 400 Bad request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    },
+    {
+      "image": "haproxy:3.1-alpine",
+      "version": "HAProxy version 3.1.17-eb1938275 2026/03/19 - https://haproxy.org/",
+      "valid_accepted": "3/3",
+      "smuggling_rejected": "7/13",
+      "smuggling_accepted_cases": [
+        "cl_te_smuggle",
+        "te_cl_smuggle",
+        "dup_cl_same",
+        "te_tab_value",
+        "bare_lf_header",
+        "chunk_trailing_smuggled"
+      ],
+      "statuses": {
+        "valid_get": "HTTP/1.1 200 OK",
+        "valid_post_cl": "HTTP/1.1 200 OK",
+        "valid_chunked": "HTTP/1.1 200 OK",
+        "cl_te_smuggle": "HTTP/1.1 200 OK",
+        "te_cl_smuggle": "HTTP/1.1 200 OK",
+        "dup_cl_same": "HTTP/1.1 200 OK",
+        "dup_cl_conflict": "HTTP/1.1 400 Bad request",
+        "te_obfuscated_xchunked": "HTTP/1.1 400 Bad request",
+        "te_space_before_colon": "HTTP/1.1 400 Bad request",
+        "te_tab_value": "HTTP/1.1 200 OK",
+        "host_space_before_colon": "HTTP/1.1 400 Bad request",
+        "bare_lf_header": "HTTP/1.1 200 OK",
+        "empty_cl": "HTTP/1.1 400 Bad request",
+        "signed_cl_plus5": "HTTP/1.1 400 Bad request",
+        "latin1_superscript_cl": "HTTP/1.1 400 Bad request",
+        "chunk_trailing_smuggled": "HTTP/1.1 200 OK"
+      }
+    }
+  ],
+  "suricata": [
+    {
+      "image": "jasonish/suricata:6.0",
+      "version": "This is Suricata version 6.0.20 RELEASE",
+      "flagged": "3/10",
+      "flagged_cases": [
+        "http1_dup_cl",
+        "http1_space_colon",
+        "tls_dup_sni"
+      ],
+      "missed_cases": [
+        "dns_loop",
+        "dns_mid_label",
+        "dns_header_ptr",
+        "dns_bomb_25rr",
+        "http1_cl_te",
+        "http1_bare_lf",
+        "tls_truncated"
+      ],
+      "anomalies": {
+        "dns_loop": [],
+        "dns_mid_label": [],
+        "dns_header_ptr": [],
+        "dns_bomb_25rr": [],
+        "http1_cl_te": [],
+        "http1_dup_cl": [
+          "DUPLICATE_CONTENT_LENGTH_FIELD_IN_REQUEST"
+        ],
+        "http1_space_colon": [
+          "REQUEST_HEADER_INVALID"
+        ],
+        "http1_bare_lf": [],
+        "tls_dup_sni": [
+          "MULTIPLE_SNI_EXTENSIONS"
+        ],
+        "tls_truncated": []
+      }
+    },
+    {
+      "image": "jasonish/suricata:7.0",
+      "version": "This is Suricata version 7.0.17 RELEASE",
+      "flagged": "3/10",
+      "flagged_cases": [
+        "http1_dup_cl",
+        "http1_space_colon",
+        "tls_dup_sni"
+      ],
+      "missed_cases": [
+        "dns_loop",
+        "dns_mid_label",
+        "dns_header_ptr",
+        "dns_bomb_25rr",
+        "http1_cl_te",
+        "http1_bare_lf",
+        "tls_truncated"
+      ],
+      "anomalies": {
+        "dns_loop": [],
+        "dns_mid_label": [],
+        "dns_header_ptr": [],
+        "dns_bomb_25rr": [],
+        "http1_cl_te": [],
+        "http1_dup_cl": [
+          "DUPLICATE_CONTENT_LENGTH_FIELD_IN_REQUEST"
+        ],
+        "http1_space_colon": [
+          "REQUEST_HEADER_INVALID"
+        ],
+        "http1_bare_lf": [],
+        "tls_dup_sni": [
+          "MULTIPLE_SNI_EXTENSIONS"
+        ],
+        "tls_truncated": []
+      }
+    },
+    {
+      "image": "jasonish/suricata:8.0",
+      "version": "This is Suricata version 8.0.9 RELEASE",
+      "flagged": "3/10",
+      "flagged_cases": [
+        "http1_dup_cl",
+        "http1_space_colon",
+        "tls_dup_sni"
+      ],
+      "missed_cases": [
+        "dns_loop",
+        "dns_mid_label",
+        "dns_header_ptr",
+        "dns_bomb_25rr",
+        "http1_cl_te",
+        "http1_bare_lf",
+        "tls_truncated"
+      ],
+      "anomalies": {
+        "dns_loop": [],
+        "dns_mid_label": [],
+        "dns_header_ptr": [],
+        "dns_bomb_25rr": [],
+        "http1_cl_te": [],
+        "http1_dup_cl": [
+          "DUPLICATE_CONTENT_LENGTH_FIELD_IN_REQUEST",
+          "REQUEST_HEADER_REPETITION"
+        ],
+        "http1_space_colon": [
+          "REQUEST_INVALID_LWS_AFTER_NAME"
+        ],
+        "http1_bare_lf": [],
+        "tls_dup_sni": [
+          "MULTIPLE_SNI_EXTENSIONS"
+        ],
+        "tls_truncated": []
+      }
+    }
+  ],
+  "zeek": [
+    {
+      "image": "zeek/zeek:6.0",
+      "version": "zeek version 6.0.4",
+      "flagged": "3/10",
+      "flagged_cases": [
+        "dns_loop",
+        "dns_mid_label",
+        "dns_bomb_25rr"
+      ],
+      "missed_cases": [
+        "dns_header_ptr",
+        "http1_cl_te",
+        "http1_dup_cl",
+        "http1_space_colon",
+        "http1_bare_lf",
+        "tls_dup_sni",
+        "tls_truncated"
+      ],
+      "weird": {
+        "dns_loop": [
+          "DNS_label_forward_compress_offset"
+        ],
+        "dns_mid_label": [
+          "DNS_label_len_gt_pkt"
+        ],
+        "dns_header_ptr": [],
+        "dns_bomb_25rr": [
+          "DNS_zero_rdlength"
+        ],
+        "http1_cl_te": [],
+        "http1_dup_cl": [],
+        "http1_space_colon": [],
+        "http1_bare_lf": [],
+        "tls_dup_sni": [],
+        "tls_truncated": []
+      }
+    },
+    {
+      "image": "zeek/zeek:7.0",
+      "version": "zeek version 7.0.9",
+      "flagged": "3/10",
+      "flagged_cases": [
+        "dns_loop",
+        "dns_mid_label",
+        "dns_bomb_25rr"
+      ],
+      "missed_cases": [
+        "dns_header_ptr",
+        "http1_cl_te",
+        "http1_dup_cl",
+        "http1_space_colon",
+        "http1_bare_lf",
+        "tls_dup_sni",
+        "tls_truncated"
+      ],
+      "weird": {
+        "dns_loop": [
+          "DNS_label_forward_compress_offset"
+        ],
+        "dns_mid_label": [
+          "DNS_label_len_gt_pkt"
+        ],
+        "dns_header_ptr": [],
+        "dns_bomb_25rr": [
+          "DNS_zero_rdlength"
+        ],
+        "http1_cl_te": [],
+        "http1_dup_cl": [],
+        "http1_space_colon": [],
+        "http1_bare_lf": [],
+        "tls_dup_sni": [],
+        "tls_truncated": []
+      }
+    },
+    {
+      "image": "zeek/zeek:8.0",
+      "version": "zeek version 8.0.12",
+      "flagged": "4/10",
+      "flagged_cases": [
+        "dns_loop",
+        "dns_mid_label",
+        "dns_bomb_25rr",
+        "http1_cl_te"
+      ],
+      "missed_cases": [
+        "dns_header_ptr",
+        "http1_dup_cl",
+        "http1_space_colon",
+        "http1_bare_lf",
+        "tls_dup_sni",
+        "tls_truncated"
+      ],
+      "weird": {
+        "dns_loop": [
+          "DNS_label_forward_compress_offset"
+        ],
+        "dns_mid_label": [
+          "DNS_label_len_gt_pkt"
+        ],
+        "dns_header_ptr": [],
+        "dns_bomb_25rr": [
+          "DNS_zero_rdlength"
+        ],
+        "http1_cl_te": [
+          "HTTP_content_length_and_chunked"
+        ],
+        "http1_dup_cl": [],
+        "http1_space_colon": [],
+        "http1_bare_lf": [],
+        "tls_dup_sni": [],
+        "tls_truncated": []
+      }
+    }
+  ],
+  "openssl": [
+    {
+      "image": "alpine:3.16",
+      "version": "OpenSSL 1.1.1w  11 Sep 2023",
+      "valid_accepted": "3/3",
+      "adversarial_rejected": "4/6",
+      "verdicts": {
+        "der_valid_int": "accepted",
+        "der_valid_seq": "accepted",
+        "der_valid_octet_str": "accepted",
+        "ber_indefinite_len_0x80": "accepted",
+        "der_non_minimal_long_len": "accepted",
+        "der_truncated_value": "rejected",
+        "der_trailing_garbage": "rejected",
+        "der_giant_len_overflow": "rejected",
+        "der_reserved_len_0xff": "rejected"
+      }
+    },
+    {
+      "image": "alpine:3.18",
+      "version": "OpenSSL 3.1.8 11 Feb 2025 (Library: OpenSSL 3.1.8 11 Feb 2025)",
+      "valid_accepted": "3/3",
+      "adversarial_rejected": "4/6",
+      "verdicts": {
+        "der_valid_int": "accepted",
+        "der_valid_seq": "accepted",
+        "der_valid_octet_str": "accepted",
+        "ber_indefinite_len_0x80": "accepted",
+        "der_non_minimal_long_len": "accepted",
+        "der_truncated_value": "rejected",
+        "der_trailing_garbage": "rejected",
+        "der_giant_len_overflow": "rejected",
+        "der_reserved_len_0xff": "rejected"
+      }
+    },
+    {
+      "image": "alpine:3.20",
+      "version": "OpenSSL 3.3.7 7 Apr 2026 (Library: OpenSSL 3.3.7 7 Apr 2026)",
+      "valid_accepted": "3/3",
+      "adversarial_rejected": "4/6",
+      "verdicts": {
+        "der_valid_int": "accepted",
+        "der_valid_seq": "accepted",
+        "der_valid_octet_str": "accepted",
+        "ber_indefinite_len_0x80": "accepted",
+        "der_non_minimal_long_len": "accepted",
+        "der_truncated_value": "rejected",
+        "der_trailing_garbage": "rejected",
+        "der_giant_len_overflow": "rejected",
+        "der_reserved_len_0xff": "rejected"
+      }
+    },
+    {
+      "image": "alpine:3.21",
+      "version": "OpenSSL 3.3.7 7 Apr 2026 (Library: OpenSSL 3.3.7 7 Apr 2026)",
+      "valid_accepted": "3/3",
+      "adversarial_rejected": "4/6",
+      "verdicts": {
+        "der_valid_int": "accepted",
+        "der_valid_seq": "accepted",
+        "der_valid_octet_str": "accepted",
+        "ber_indefinite_len_0x80": "accepted",
+        "der_non_minimal_long_len": "accepted",
+        "der_truncated_value": "rejected",
+        "der_trailing_garbage": "rejected",
+        "der_giant_len_overflow": "rejected",
+        "der_reserved_len_0xff": "rejected"
+      }
+    }
+  ]
+}

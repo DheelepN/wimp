@@ -1,0 +1,226 @@
+{
+  "harness": "suricata_zeek_vs_wimp",
+  "scope_note": "Evaluates Suricata anomaly/app-layer events (no external ET ruleset loaded), Zeek default analyzers + weird.log, and WIMP strict framing parsers on identical synthetic 3-way-handshake TCP/UDP PCAPs.",
+  "versions": {
+    "suricata": "This is Suricata version 6.0.4 RELEASE",
+    "zeek": "/opt/zeek/bin/zeek version 9.0.2",
+    "wimp": "0.3.0-alpha.1"
+  },
+  "summary": {
+    "total_cases": 13,
+    "valid_accepted_by_wimp": "3/3",
+    "adversarial_rejected_by_wimp": "9/10",
+    "adversarial_need_more_by_wimp": 1,
+    "adversarial_flagged_by_suricata_anomaly": "3/10",
+    "adversarial_flagged_by_zeek_weird": "5/10",
+    "zeek_combined_ok": true,
+    "zeek_combined_logs": {
+      "conn.log": 13,
+      "dns.log": 5,
+      "files.log": 6,
+      "http.log": 6,
+      "packet_filter.log": 1,
+      "ssl.log": 2,
+      "weird.log": 4
+    }
+  },
+  "cases": [
+    {
+      "case": "dns_valid",
+      "proto": "dns",
+      "kind": "valid",
+      "wimp_status": "ok",
+      "suricata_exit": 0,
+      "suricata_app_events": [
+        "dns"
+      ],
+      "suricata_anomalies": [],
+      "zeek_logs": [
+        "dns.log"
+      ],
+      "zeek_weird": []
+    },
+    {
+      "case": "dns_loop",
+      "proto": "dns",
+      "kind": "adversarial",
+      "wimp_status": "rejected",
+      "suricata_exit": 0,
+      "suricata_app_events": [],
+      "suricata_anomalies": [],
+      "zeek_logs": [
+        "dns.log"
+      ],
+      "zeek_weird": [
+        "DNS_label_forward_compress_offset"
+      ]
+    },
+    {
+      "case": "dns_mid_label",
+      "proto": "dns",
+      "kind": "adversarial",
+      "wimp_status": "rejected",
+      "suricata_exit": 0,
+      "suricata_app_events": [],
+      "suricata_anomalies": [],
+      "zeek_logs": [
+        "dns.log"
+      ],
+      "zeek_weird": [
+        "DNS_label_len_gt_pkt"
+      ]
+    },
+    {
+      "case": "dns_header_ptr",
+      "proto": "dns",
+      "kind": "adversarial",
+      "wimp_status": "rejected",
+      "suricata_exit": 0,
+      "suricata_app_events": [],
+      "suricata_anomalies": [],
+      "zeek_logs": [
+        "dns.log"
+      ],
+      "zeek_weird": [
+        "DNS_label_len_gt_pkt"
+      ]
+    },
+    {
+      "case": "dns_bomb_10rr",
+      "proto": "dns",
+      "kind": "adversarial",
+      "wimp_status": "rejected",
+      "suricata_exit": 0,
+      "suricata_app_events": [
+        "dns"
+      ],
+      "suricata_anomalies": [],
+      "zeek_logs": [
+        "dns.log"
+      ],
+      "zeek_weird": [
+        "DNS_zero_rdlength"
+      ]
+    },
+    {
+      "case": "http1_valid",
+      "proto": "http1",
+      "kind": "valid",
+      "wimp_status": "ok",
+      "suricata_exit": 0,
+      "suricata_app_events": [
+        "http"
+      ],
+      "suricata_anomalies": [],
+      "zeek_logs": [
+        "http.log"
+      ],
+      "zeek_weird": []
+    },
+    {
+      "case": "http1_cl_te",
+      "proto": "http1",
+      "kind": "adversarial",
+      "wimp_status": "rejected",
+      "suricata_exit": 0,
+      "suricata_app_events": [
+        "http"
+      ],
+      "suricata_anomalies": [],
+      "zeek_logs": [
+        "http.log"
+      ],
+      "zeek_weird": [
+        "HTTP_content_length_and_chunked"
+      ]
+    },
+    {
+      "case": "http1_dup_cl",
+      "proto": "http1",
+      "kind": "adversarial",
+      "wimp_status": "rejected",
+      "suricata_exit": 0,
+      "suricata_app_events": [
+        "http"
+      ],
+      "suricata_anomalies": [
+        "DUPLICATE_CONTENT_LENGTH_FIELD_IN_REQUEST"
+      ],
+      "zeek_logs": [
+        "http.log"
+      ],
+      "zeek_weird": []
+    },
+    {
+      "case": "http1_space_colon",
+      "proto": "http1",
+      "kind": "adversarial",
+      "wimp_status": "rejected",
+      "suricata_exit": 0,
+      "suricata_app_events": [
+        "http"
+      ],
+      "suricata_anomalies": [
+        "REQUEST_HEADER_INVALID"
+      ],
+      "zeek_logs": [
+        "http.log"
+      ],
+      "zeek_weird": []
+    },
+    {
+      "case": "http1_bare_lf",
+      "proto": "http1",
+      "kind": "adversarial",
+      "wimp_status": "rejected",
+      "suricata_exit": 0,
+      "suricata_app_events": [
+        "http"
+      ],
+      "suricata_anomalies": [],
+      "zeek_logs": [
+        "http.log"
+      ],
+      "zeek_weird": []
+    },
+    {
+      "case": "tls_valid",
+      "proto": "tls",
+      "kind": "valid",
+      "wimp_status": "ok",
+      "suricata_exit": 0,
+      "suricata_app_events": [],
+      "suricata_anomalies": [],
+      "zeek_logs": [
+        "ssl.log"
+      ],
+      "zeek_weird": []
+    },
+    {
+      "case": "tls_dup_sni",
+      "proto": "tls",
+      "kind": "adversarial",
+      "wimp_status": "rejected",
+      "suricata_exit": 0,
+      "suricata_app_events": [],
+      "suricata_anomalies": [
+        "MULTIPLE_SNI_EXTENSIONS"
+      ],
+      "zeek_logs": [
+        "ssl.log"
+      ],
+      "zeek_weird": []
+    },
+    {
+      "case": "tls_truncated",
+      "proto": "tls",
+      "kind": "adversarial",
+      "wimp_status": "need_more",
+      "suricata_exit": 0,
+      "suricata_app_events": [],
+      "suricata_anomalies": [],
+      "zeek_logs": [],
+      "zeek_weird": []
+    }
+  ]
+}
