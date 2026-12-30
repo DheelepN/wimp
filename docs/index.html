@@ -57,6 +57,12 @@
             <code>wimp-rs v0.3.0-alpha.1</code> (Rust) · <code>v0.1.0a1</code> (Python reference) · Honest alpha (~Level 4.7, unaudited).
             Renamed from provisional <code>seclang</code> to avoid ModSecurity <code>SecLang</code>.
           </p>
+          <div class="install-box" style="margin-top:16px" aria-label="Verify in 5 minutes">
+            <strong style="display:block;margin-bottom:6px;font-family:var(--sans);font-size:0.82rem;letter-spacing:0.04em;text-transform:uppercase;color:#a78bfa">Verify in 5 minutes (0 external Rust deps)</strong>
+            git clone https://github.com/DheelepN/wimp.git &amp;&amp; cd wimp<br/>
+            cargo test --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace<br/>
+            make wave1-quick &nbsp;<span style="color:#94a3b8"># or: make wave1 / make wave1-docker / make wave1-proxy</span>
+          </div>
         </div>
         <figure class="hero-fig">
           <picture>
@@ -268,6 +274,21 @@ cargo clippy --locked --offline --all-targets -- -D warnings
             </tbody>
           </table>
           <p style="margin:12px 0 0;font-size:0.86rem;color:#4b5563">Raw JSON: <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/ext_parsers_report.json">benchmarks/ext_parsers_report.json</a> (CI runs <code>52539203133</code> &amp; <code>52538198298</code>).</p>
+        </div>
+
+        <h3 style="margin-top:34px;font-size:1.15rem">Wave 1 Mainstream Tool Evaluations (with Honest Classification)</h3>
+        <p style="margin:4px 0 12px;font-size:0.9rem;color:var(--muted)">Reproducibility contract &amp; pinned tags: <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/mainstream/WAVE1_MANIFEST.md"><code>WAVE1_MANIFEST.md</code></a> · Run: <code>make wave1-quick</code> / <code>make wave1</code> / <code>make wave1-docker</code> / <code>make wave1-proxy</code>. Deterministic synthetic inputs; zero external targets.</p>
+        <div style="overflow-x:auto">
+          <table class="road-table">
+            <thead><tr><th>Suite</th><th>Classification (honest label)</th><th>Verified Result</th></tr></thead>
+            <tbody>
+              <tr><th><code>dig 9.18.39</code> + <code>Nmap 7.80</code></th><td>Known option-injection class <em>(WIMP&trade; wrapped in front)</em></td><td>Raw <code>-f</code>/<code>-iL</code> leaked dummy file lines; WIMP&trade; blocked <strong>7/7</strong> &amp; <strong>5/5</strong></td></tr>
+              <tr><th><code>Nginx 1.18&ndash;1.27.5</code> + <code>HAProxy 2.4&ndash;3.1.17</code></th><td>Legacy bug (<code>1.20</code>/<code>2.4.36</code>) &middot; Ambiguity / normalization diff (<code>1.27.5</code>/<code>3.1.17</code>)</td><td>Older forwarded <code>XGET /victim</code>; latest blocked/normalized (<code>X-Smug: 1</code> via bare <code>\n</code>&rarr;<code>\r\n</code>). WIMP&trade; rejected <strong>12/13</strong></td></tr>
+              <tr><th><code>Suricata 6&ndash;8.0.9</code> + <code>Zeek 6&ndash;9.0.2</code></th><td>Default-config / scope difference <em>(no ET Open rules)</em></td><td>Suricata <code>3/10</code>, Zeek <code>3/10&rarr;5/10</code> vs WIMP&trade; <code>9/10</code> (+1 <code>need_more</code>)</td></tr>
+              <tr><th><code>tshark 3.6.2</code> + <code>tcpdump 4.99.1</code></th><td>Dissector vs strict rejector scope difference</td><td><code>tshark</code> flagged <code>2/12</code> vs WIMP&trade; <code>11/12</code> (+1 <code>need_more</code>), <code>3.8 ms</code> triage</td></tr>
+              <tr><th><code>OpenSSL 1.1.1w&ndash;3.3.7</code></th><td>Permissive CLI parsing vs strict DER</td><td>OpenSSL <code>4/6</code> vs WIMP&trade; <strong>6/6</strong>; TLS 1-byte <code>NeedMore</code> <code>71/71</code></td></tr>
+            </tbody>
+          </table>
         </div>
 
         <div class="panel" data-bench-panel="kaggle" hidden>

@@ -45,6 +45,16 @@
 > **Name, status & maturity:** **WIMP** stands for **Wire Integrity & Memory-safe Programming** *(renamed from provisional `seclang` on 29 Dec 2026 to avoid confusion with ModSecurity's `SecLang` WAF rule language; raw reports in `benchmarks/` retain original internal run identifiers unaltered).*  
 > Registry check (29 Dec 2026): `PyPI: wimp` (`404`), `crates.io: wimp-lang` & `wimp-runtime` (`404`; bare `wimp` is a dormant 2022 crate). All internal crates, directories, CLI binary (`wimp`), Python package (`wimp-lang`), C ABI (`wimp_*`), and specs (`.wimp`/`.wsec` — zero `.sec` files remain) are now renamed off `seclang`. Current maturity is **`~Level 4.4` public alpha** — see [`LEVEL5_ROADMAP.md`](LEVEL5_ROADMAP.md) for remaining external/ecosystem gates before Level 5.
 
+## Verify in 5 Minutes (Zero External Rust Dependencies)
+
+```bash
+git clone https://github.com/DheelepN/wimp.git && cd wimp
+cargo test --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
+make wave1-quick    # runs dig/nmap & openssl Wave 1 checks if installed (or: make wave1-docker / make wave1-proxy)
+```
+
+---
+
 ## At a Glance
 
 | Metric | Verified Result | Source |
@@ -230,15 +240,15 @@ Environment: `Linux-6.18.67+-x86_64-with-glibc2.39`, `Intel(R) Xeon(R) CPU @ 2.2
 
 ## Mainstream Security Tool Evaluations (Wave 1 · 9 Tools · 20+ Versions)
 
-Strictly local/loopback evaluations (synthetic dummy files, zero external targets, zero AWS cost) comparing **WIMP `v0.3.0-alpha.1`** against mainstream open-source security tools across historical and current releases. Full report & candidate triage queue: [`benchmarks/mainstream/README.md`](benchmarks/mainstream/README.md) · [`POTENTIAL_FINDINGS.md`](benchmarks/mainstream/POTENTIAL_FINDINGS.md).
+Strictly local/loopback evaluations (deterministic synthetic corpora, zero external targets, zero AWS cost) comparing **WIMP™ `v0.3.0-alpha.1`** against mainstream open-source security tools across historical and current releases. Reproducibility contract &amp; pinned tags: **[`WAVE1_MANIFEST.md`](benchmarks/mainstream/WAVE1_MANIFEST.md)** · Full report &amp; triage queue: [`benchmarks/mainstream/README.md`](benchmarks/mainstream/README.md) · [`POTENTIAL_FINDINGS.md`](benchmarks/mainstream/POTENTIAL_FINDINGS.md) · Run: **`make wave1-quick`** / **`make wave1`** / **`make wave1-docker`** / **`make wave1-proxy`**.
 
-| Tool Suite | Versions Tested | Key Verified Result |
-| :--- | :--- | :--- |
-| **Wireshark `tshark` + `tcpdump`** | `3.6.2` · `4.99.1` | WIMP valid `9/9`, adversarial rejected `11/12` (+`1` `need_more`), containers `2/2`, `triage` `3.8 ms`, `0` ANSI/bidi leaks; `tshark` flagged `2/12` |
-| **Suricata + Zeek** | `6.0.4`–`8.0.9` · `6.0.4`–`9.0.2` | WIMP valid `3/3`, rejected `9/10` (+`1` `need_more`); Suricata default `eve.json` `3/10` across all 4 versions; Zeek `weird.log` `3/10 → 4/10 → 5/10` |
-| **Nginx + HAProxy** | `1.18.0`–`1.27.5` · `2.4.30`–`3.1.17` | Valid `3/3` all; smuggling rejected: WIMP **`12/13`**, Nginx `8/13 → 11/13` (`1.22+`), HAProxy `7/13` (all 6 versions). Raw backend-bytes probe (`F2`/`F3` closed): `nginx:1.20` & `haproxy:2.4.36` forwarded `XGET /victim` (`pipeline_te_cl_desync`); `nginx:1.27` rejected (`400`) and `haproxy:3.1.17` normalized CL+TE → TE (no dual CL+TE forwarded) |
-| **BIND `dig` + Nmap** | `9.18.39` · `7.80` | Raw `dig -f` & `nmap -iL` leaked dummy file lines (no shell); WIMP guard + `libwimp_runtime.so` blocked **`7/7`** (`dig`) & **`5/5`** (`nmap`), stripped ANSI/CRLF/bidi, neutralized CSV formulas |
-| **OpenSSL (`asn1parse` + TLS)** | `1.1.1w` · `3.0.2` · `3.1.8` · `3.3.7` | ASN.1 valid `3/3` both; strict DER adversarial rejected: WIMP **`6/6`**, OpenSSL `4/6` (all 4 gens); TLS 1-byte `NeedMore` **`71/71`** (`76/76`–`78/78` in v0.3 deep proof) |
+| Tool Suite | Versions Tested | Classification (honest label) | Key Verified Result |
+| :--- | :--- | :--- | :--- |
+| **BIND `dig` + Nmap** | `9.18.39` · `7.80` | Known option-injection class *(WIMP™ wrapped in front)* | Raw `dig -f` &amp; `nmap -iL` leaked dummy file lines (no shell); WIMP™ blocked **`7/7`** (`dig`) &amp; **`5/5`** (`nmap`), stripped ANSI/CRLF/bidi, neutralized CSV formulas |
+| **Nginx + HAProxy** | `1.18.0`–`1.27.5` · `2.4.30`–`3.1.17` | Legacy bug (`1.20`/`2.4.36`) · Protocol ambiguity / normalization diff (`1.27.5`/`3.1.17`) | Older `1.20` &amp; `2.4.36` forwarded `XGET /victim`; latest `1.27.5` rejected (`400`) &amp; `3.1.17` normalized CL+TE → TE (both rewrote bare `\n`→`\r\n` forwarding `X-Smug: 1`). WIMP™ rejected **`12/13`** strictly |
+| **Suricata + Zeek** | `6.0.4`–`8.0.9` · `6.0.4`–`9.0.2` | Default-config / scope difference *(no ET Open rules)* | WIMP™ valid `3/3`, rejected `9/10` (+`1` `need_more`); Suricata default `eve.json` `3/10` (all 4 vers); Zeek `weird.log` `3/10 → 4/10 → 5/10` |
+| **Wireshark `tshark` + `tcpdump`** | `3.6.2` · `4.99.1` | Dissector vs strict rejector scope difference | WIMP™ valid `9/9`, adversarial rejected `11/12` (+`1` `need_more`), containers `2/2`, `triage` `3.8 ms`, `0` ANSI/bidi leaks; `tshark` flagged `2/12` |
+| **OpenSSL (`asn1parse` + TLS)** | `1.1.1w` · `3.0.2` · `3.1.8` · `3.3.7` | Permissive CLI parsing vs strict DER | ASN.1 valid `3/3` both; strict DER adversarial rejected: WIMP™ **`6/6`**, OpenSSL `4/6` (all 4 gens); TLS 1-byte `NeedMore` **`71/71`** (`76/76`–`78/78` in v0.3 deep proof) |
 
 ---
 
