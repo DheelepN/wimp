@@ -355,26 +355,36 @@ fn run_build(args: &[String]) -> i32 {
 fn run_parse(args: &[String]) -> i32 {
     if args.get(2).map(|s| s.as_str()) == Some("--list") {
         println!("{}", SUPPORTED_PROTOCOLS.join("\n"));
+        println!("--- extended validators ---");
+        println!("{}", wimp_runtime::validators_ext::EXT_VALIDATORS.join("\n"));
         return 0;
     }
-    if args.len() < 4 {
-        eprintln!("usage: wimp parse <proto> <file|hex:...>  (or `wimp parse --list`)");
+    let mut strict_eof = false;
+    let mut idx = 2;
+    if args.get(idx).map(|s| s.as_str()) == Some("--strict-eof") {
+        strict_eof = true;
+        idx += 1;
+    }
+    if args.len() < idx + 2 {
+        eprintln!("usage: wimp parse [--strict-eof] <proto|validator> <file|hex:...>  (or `wimp parse --list`)");
         return 2;
     }
-    let proto = &args[2];
-    let src = &args[3];
+    let proto = &args[idx];
+    let src = &args[idx + 1];
     let bytes = if let Some(h) = src.strip_prefix("hex:") {
         match decode_hex(h) {
             Ok(b) => b,
             Err(e) => { println!("{{\"status\":\"error\",\"error\":\"{e}\"}}"); return 1; }
         }
+    } else if let Some(t) = src.strip_prefix("text:") {
+        t.as_bytes().to_vec()
     } else {
         match fs::read(src) {
             Ok(b) => b,
             Err(e) => { eprintln!("read error: {e}"); return 1; }
         }
     };
-    match parse_to_json(proto, &bytes) {
+    match wimp_runtime::parser_api::parse_to_json_strict(proto, &bytes, strict_eof) {
         Ok(json) => { println!("{json}"); 0 }
         Err(e) => { println!("{{\"proto\":\"{proto}\",\"status\":\"rejected\",\"error\":\"{e}\"}}"); 1 }
     }
@@ -448,6 +458,88 @@ fn run_compiler_fuzz(iters: usize) -> i32 {
     0
 }
 
+fn run_validator_fuzz(iters: usize) -> i32 {
+    let mut rng = Rng(0x5749_4D50_E77A_11DA);
+    let json_seeds: &[&[u8]] = &[
+        br#"{"a":1,"b":[true,null,"ok"]}"#,
+        br#"{"a":1,"a":2}"#,
+        br#"{"s":"\uD800"}"#,
+        br#"{"s":"\uD83D\uDE00"}"#,
+        br#"{"s":"\\"}"#,
+        b"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    ];
+    let url_seeds: &[&[u8]] = &[
+        b"https://example.com/api",
+        b"http://93.184.216.34:8080/x",
+        b"http://169.254.169.254/latest/meta-data/",
+        b"http://[::ffff:127.0.0.1]/",
+        b"https://user@example.com/",
+        b"http://0177.0.0.1/",
+        b"http://localhost./",
+    ];
+    let ip_seeds: &[&[u8]] = &[b"93.184.216.34", b"127.0.0.1", b"2606:2800:220:1:248:1893:25c8:1946", b"fe80::1%eth0", b"2130706433"];
+    let utf8_seeds: &[&[u8]] = &[b"hello world\n", b"a\x1b[31mb", b"\xc0\xaf", "a\u{202e}b".as_bytes()];
+    let email_seeds: &[&[u8]] = &[b"alice+tag@example.com", b"a@b@c.com", b"alice\r\nBcc:x@y.com", b"a..b@example.com"];
+    let pool: &[&[&[u8]]] = &[json_seeds, url_seeds, ip_seeds, utf8_seeds, email_seeds];
+    let names = ["strict_json", "safe_url", "public_ip", "strict_utf8", "email_addr"];
+    let mut buf = Vec::with_capacity(128);
+    let mut ok_cnt = 0usize;
+    let mut rej_cnt = 0usize;
+    let t0 = Instant::now();
+    for i in 0..iters {
+        let kind_idx = i % 5;
+        let seeds = pool[kind_idx];
+        let seed = seeds[rng.usize(seeds.len())];
+        buf.clear();
+        buf.extend_from_slice(seed);
+        let ops = rng.usize(4);
+        for _ in 0..ops {
+            match rng.usize(4) {
+                0 if !buf.is_empty() => {
+                    let pos = rng.usize(buf.len());
+                    buf[pos] ^= (rng.next() & 0xff) as u8;
+                }
+                1 if buf.len() < 96 => {
+                    buf.push((rng.next() & 0xff) as u8);
+                }
+                2 if !buf.is_empty() => {
+                    buf.truncate(rng.usize(buf.len()));
+                }
+                _ if !buf.is_empty() => {
+                    let pos = rng.usize(buf.len());
+                    buf[pos] = match rng.usize(8) {
+                        0 => b'\\',
+                        1 => b'"',
+                        2 => b'@',
+                        3 => b'%',
+                        4 => 0x00,
+                        5 => 0x1b,
+                        6 => b':',
+                        _ => b'.',
+                    };
+                }
+                _ => {}
+            }
+        }
+        let kind = names[kind_idx];
+        let res = std::panic::catch_unwind(|| wimp_runtime::validators_ext::validate_ext_to_json(kind, &buf));
+        match res {
+            Ok(Ok(_)) => ok_cnt += 1,
+            Ok(Err(_)) => rej_cnt += 1,
+            Err(_) => {
+                eprintln!("PANIC on validator fuzz ({kind}) input: {buf:?}");
+                return 1;
+            }
+        }
+    }
+    let dt = t0.elapsed().as_secs_f64();
+    println!(
+        "{{\"validator_fuzz_iters\":{iters},\"validators\":5,\"elapsed_sec\":{dt:.3},\"execs_per_sec\":{:.1},\"accepted\":{ok_cnt},\"rejected\":{rej_cnt},\"panics\":0}}",
+        iters as f64 / dt.max(1e-9)
+    );
+    0
+}
+
 fn run_inspect_single(proto: &str, target: &str) -> i32 {
     let bytes = if let Some(h) = target.strip_prefix("hex:") {
         match decode_hex(h) {
@@ -469,7 +561,7 @@ fn run_inspect_single(proto: &str, target: &str) -> i32 {
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: wimp <check|audit|build|parse|fmt|doc|new|triage|dns-check|http-check|bench|fuzz|fuzz-compiler|lsp|pkg> ...");
+        eprintln!("usage: wimp <check|audit|build|parse|fmt|doc|new|triage|dns-check|http-check|bench|fuzz|fuzz-compiler|fuzz-validators|lsp|pkg> ...");
         process::exit(2);
     }
     match args[1].as_str() {
@@ -532,6 +624,10 @@ fn main() {
         "fuzz-compiler" => {
             let iters: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(1_000_000);
             process::exit(run_compiler_fuzz(iters));
+        }
+        "fuzz-validators" => {
+            let iters: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(1_000_000);
+            process::exit(run_validator_fuzz(iters));
         }
         "lsp" => process::exit(lsp::run_lsp()),
         "pkg" => process::exit(pkg::run_pkg(&args[2..])),

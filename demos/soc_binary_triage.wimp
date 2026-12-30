@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Demo 5: Air-Gapped SOC & Binary Triage Pipeline
+// Pure zero-IO layouts for PCAP, PCAPNG, ELF64, PE/COFF, ZIP Local File Header,
+// and ASN.1 DER TLV, with LogSafeText / CsvSafeCell / StrictUtf8 sanitized exits.
+
+wire PcapIntro [le, strict, reject_trailing = true, cap 65536] {
+    magic: le32
+    version_major: le16
+    version_minor: le16
+    thiszone: le32
+    sigfigs: le32
+    snaplen: le32
+    network: le32
+}
+
+wire PcapngBlockIntro [le, strict, reject_trailing = true, cap 65536] {
+    block_type: le32
+    block_total_len: le32
+}
+
+wire Elf64Intro [le, strict, reject_trailing = true, cap 64] {
+    magic: bytes[4]
+    ei_class: u8
+    ei_data: u8
+    ei_version: u8
+    os_abi: u8
+    abi_pad: bytes[8]
+    e_type: le16
+    e_machine: le16
+    e_version: le32
+    e_entry: le64
+}
+
+wire PeCoffIntro [le, strict, reject_trailing = true, cap 64] {
+    machine: le16
+    num_sections: le16
+    timestamp: le32
+    symtab_ptr: le32
+    num_symbols: le32
+    opt_header_size: le16
+    characteristics: le16
+}
+
+wire ZipLocalIntro [le, strict, reject_trailing = true, cap 4096] {
+    signature: le32
+    version_needed: le16
+    flags: le16
+    compression: le16
+    mod_time: le16
+    mod_date: le16
+    crc32: le32
+    compressed_size: le32
+    uncompressed_size: le32
+    filename_len: le16
+    extra_len: le16
+}
+
+wire Asn1DerIntro [be, strict, reject_trailing = true, cap 65536] {
+    tag: u8
+    length: u8
+}
+
+guard triage_binary_artifact(raw_name: ?bytes, raw_summary: ?bytes, csv_cell: ?bytes) -> Result<LogSafeText, Error> {
+    let clean_name = raw_name |> verify StrictUtf8
+    let safe_log = raw_summary |> verify LogSafeText
+    let safe_csv = csv_cell |> verify CsvSafeCell
+    sink log clean_name
+    sink log safe_log
+    sink csv safe_csv
+    return safe_log
+}

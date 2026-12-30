@@ -1,0 +1,166 @@
+{
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "python": "3.10.12",
+  "wimp_bin_sha256": "af24b3d3e2dd4ea3d4727f11c061c3e1ac7815e4de2a20f1a4d1197eb0e6b788",
+  "runtime_so_sha256": "9b3e26dac7baeef16795464fd0332a867e9a9a0553c6c38e5cf9d958ede7eee4",
+  "strict_json_vs_stdlib": {
+    "cases": 9,
+    "stdlib_silently_accepted": 9,
+    "wimp_rejected": 9,
+    "rust_python_parity": "9/9",
+    "details": [
+      {
+        "case": "dup_key_top",
+        "stdlib_json_loads_accepted": true,
+        "wimp_rust_accepted": false,
+        "wimp_python_accepted": false
+      },
+      {
+        "case": "dup_key_unicode_alias",
+        "stdlib_json_loads_accepted": true,
+        "wimp_rust_accepted": false,
+        "wimp_python_accepted": false
+      },
+      {
+        "case": "dup_key_nested",
+        "stdlib_json_loads_accepted": true,
+        "wimp_rust_accepted": false,
+        "wimp_python_accepted": false
+      },
+      {
+        "case": "nan_literal",
+        "stdlib_json_loads_accepted": true,
+        "wimp_rust_accepted": false,
+        "wimp_python_accepted": false
+      },
+      {
+        "case": "infinity_literal",
+        "stdlib_json_loads_accepted": true,
+        "wimp_rust_accepted": false,
+        "wimp_python_accepted": false
+      },
+      {
+        "case": "neg_infinity",
+        "stdlib_json_loads_accepted": true,
+        "wimp_rust_accepted": false,
+        "wimp_python_accepted": false
+      },
+      {
+        "case": "lone_high_surrogate",
+        "stdlib_json_loads_accepted": true,
+        "wimp_rust_accepted": false,
+        "wimp_python_accepted": false
+      },
+      {
+        "case": "lone_low_surrogate",
+        "stdlib_json_loads_accepted": true,
+        "wimp_rust_accepted": false,
+        "wimp_python_accepted": false
+      },
+      {
+        "case": "nul_escape",
+        "stdlib_json_loads_accepted": true,
+        "wimp_rust_accepted": false,
+        "wimp_python_accepted": false
+      }
+    ]
+  },
+  "cidr_and_ipv6_transitions": {
+    "total_boundary_ips": 62,
+    "v4_boundaries": 42,
+    "v6_transition_and_boundaries": 20,
+    "passed": 62,
+    "failures": []
+  },
+  "exhaustive_utf8_and_email": {
+    "strict_utf8_cases": 271,
+    "strict_utf8_failures": [],
+    "email_ascii_and_len_cases": 132,
+    "email_failures": []
+  },
+  "differential_fuzz_25k": {
+    "seed": "0x57494D502026",
+    "iters": 25000,
+    "elapsed_sec": 1.361,
+    "mismatch_count": 0,
+    "mismatches": []
+  },
+  "streaming_1byte_and_strict_eof": {
+    "http1": {
+      "frame_len": 53,
+      "need_more_cuts": "52/52",
+      "full_ok": true,
+      "strict_eof_accepts_exact": true,
+      "strict_eof_rejects_trailing": true
+    },
+    "tls": {
+      "frame_len": 79,
+      "need_more_cuts": "78/78",
+      "full_ok": true,
+      "strict_eof_accepts_exact": true,
+      "strict_eof_rejects_trailing": true
+    },
+    "ssh": {
+      "frame_len": 16,
+      "need_more_cuts": "15/15",
+      "full_ok": true,
+      "strict_eof_accepts_exact": true,
+      "strict_eof_rejects_trailing": true
+    },
+    "http2": {
+      "frame_len": 15,
+      "need_more_cuts": "14/14",
+      "full_ok": true,
+      "strict_eof_accepts_exact": true,
+      "strict_eof_rejects_trailing": true
+    },
+    "bgp": {
+      "frame_len": 19,
+      "need_more_cuts": "18/18",
+      "full_ok": true,
+      "strict_eof_accepts_exact": true,
+      "strict_eof_rejects_trailing": true
+    },
+    "mqtt": {
+      "frame_len": 6,
+      "need_more_cuts": "5/5",
+      "full_ok": true,
+      "strict_eof_accepts_exact": true,
+      "strict_eof_rejects_trailing": true
+    },
+    "asn1": {
+      "frame_len": 3,
+      "need_more_cuts": "n/a (non-streaming)",
+      "full_ok": true,
+      "strict_eof_accepts_exact": true,
+      "strict_eof_rejects_trailing": true
+    }
+  },
+  "rule_code_parity_matrix": {
+    "total": 18,
+    "passed": 18,
+    "mismatches": []
+  },
+  "asan_ubsan_lsan_c_abi_100k": {
+    "calls": 100000,
+    "rss_after_warmup_kb": 11732,
+    "rss_end_kb": 62964,
+    "rss_delta_kb": 51232,
+    "passed": true,
+    "sanitizer": "asan+ubsan+lsan (gcc C11 -Wall -Wextra -Werror)",
+    "plain_o2_rss_after_warmup_kb": 1096,
+    "plain_o2_rss_end_kb": 1096,
+    "plain_o2_rss_delta_kb": 0
+  },
+  "c2cpo_torture": {
+    "prototype_notice": "Research prototype only \u2014 lacks forward secrecy & nonce replay cache; NOT production crypto",
+    "epochs_roundtrip": "100/100",
+    "unique_magics_of_100": 100,
+    "unique_field_orders_of_100": 97,
+    "cross_epoch_rejected": "380/380",
+    "single_byte_bitflips_rejected": "177/177",
+    "all_truncations_rejected": "59/59",
+    "integer_extremes_ok": true,
+    "mean_cross_epoch_bit_diff_pct": 31.47
+  }
+}

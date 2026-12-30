@@ -49,8 +49,8 @@
 | :--- | :--- | :--- |
 | **Cumulative fuzzing** | **`1,100,600,000`** execs · **`0`** crashes/panics | AWS `x86_64` (`500M`) + `ARM64` (`500M`) + WSL2 (`100M`) + Kaggle v5 (`600k`) |
 | **Zero-alloc Rust DNS** | **`52.52M pps`** (`19.04 ns`) `x86_64` · **`50.10M pps`** (`19.96 ns`) `ARM64` | [`benchmarks/aws_burst/summary.json`](benchmarks/aws_burst/summary.json) (`overflow-checks = true`) |
-| **Bounded formal proofs** | **`14 / 14`** Z3 `QF_BV` SMT proofs **`UNSAT`** | [`proofs/all_kernels_z3.py`](proofs/all_kernels_z3.py) (DNS, HTTP/1.1, PCAP, IPv4/TCP, TLS 1.3, ASN.1) |
-| **Tests & specs** | **`1,569 / 1,569`** Python tests · **`22 / 22`** Rust tests · **`27 / 27`** unified v0.3 `.wsec`/`.wimp` specs · **`0`** clippy warnings | Linux, Windows, AWS `x86_64` & `ARM64`, `rustc 1.101.0` |
+| **Bounded formal proofs** | **`21 / 21`** Z3 `QF_BV` SMT proofs **`UNSAT`** (`14` core + `7` extended incl. all $2^{32}$ IPv4 & $2^{128}$ IPv6) | [`proofs/all_kernels_z3.py`](proofs/all_kernels_z3.py) · [`proofs/validators_ext_z3.py`](proofs/validators_ext_z3.py) |
+| **Tests & specs** | **`1,584 / 1,584`** Python tests · **`25 / 25`** Rust tests · **`27 / 27`** specs + **`5`** demo specs · **`0`** clippy warnings | Linux, Windows, AWS `x86_64` & `ARM64`, `rustc 1.101.0` |
 
 ---
 
@@ -204,9 +204,20 @@ Strictly local/loopback evaluations (synthetic dummy files, zero external target
 | :--- | :--- | :--- |
 | **Wireshark `tshark` + `tcpdump`** | `3.6.2` · `4.99.1` | WIMP valid `9/9`, adversarial rejected `11/12` (+`1` `need_more`), containers `2/2`, `triage` `3.8 ms`, `0` ANSI/bidi leaks; `tshark` flagged `2/12` |
 | **Suricata + Zeek** | `6.0.4`–`8.0.9` · `6.0.4`–`9.0.2` | WIMP valid `3/3`, rejected `9/10` (+`1` `need_more`); Suricata default `eve.json` `3/10` across all 4 versions; Zeek `weird.log` `3/10 → 4/10 → 5/10` |
-| **Nginx + HAProxy** | `1.18.0`–`1.27.5` · `2.4.30`–`3.1.17` | Valid `3/3` all; smuggling rejected: WIMP **`12/13`**, Nginx `8/13 → 11/13` (`1.22+`), HAProxy `7/13` (all 6 versions); live `Nginx 1.27.5` ↔ `HAProxy 3.1.17` differentials persist |
+| **Nginx + HAProxy** | `1.18.0`–`1.27.5` · `2.4.30`–`3.1.17` | Valid `3/3` all; smuggling rejected: WIMP **`12/13`**, Nginx `8/13 → 11/13` (`1.22+`), HAProxy `7/13` (all 6 versions). Raw backend-bytes probe (`F2`/`F3` closed): `nginx:1.20` & `haproxy:2.4.36` forwarded `XGET /victim` (`pipeline_te_cl_desync`); `nginx:1.27` rejected (`400`) and `haproxy:3.1.17` normalized CL+TE → TE (no dual CL+TE forwarded) |
 | **BIND `dig` + Nmap** | `9.18.39` · `7.80` | Raw `dig -f` & `nmap -iL` leaked dummy file lines (no shell); WIMP guard + `libwimp_runtime.so` blocked **`7/7`** (`dig`) & **`5/5`** (`nmap`), stripped ANSI/CRLF/bidi, neutralized CSV formulas |
-| **OpenSSL (`asn1parse` + TLS)** | `1.1.1w` · `3.0.2` · `3.1.8` · `3.3.7` | ASN.1 valid `3/3` both; strict DER adversarial rejected: WIMP **`6/6`**, OpenSSL `4/6` (all 4 gens); TLS 1-byte `NeedMore` **`71/71`** |
+| **OpenSSL (`asn1parse` + TLS)** | `1.1.1w` · `3.0.2` · `3.1.8` · `3.3.7` | ASN.1 valid `3/3` both; strict DER adversarial rejected: WIMP **`6/6`**, OpenSSL `4/6` (all 4 gens); TLS 1-byte `NeedMore` **`71/71`** (`76/76`–`78/78` in v0.3 deep proof) |
+
+---
+
+## Extended Deep Proofs & 6 Production Demos (`v0.3`)
+
+Full report, raw JSON evidence, real bugs caught & fixed, and honest limitations: **[`benchmarks/DEEP_PROOF.md`](benchmarks/DEEP_PROOF.md)** · **[`demos/README.md`](demos/README.md)**.
+
+- **5 new zero-dep validators + `sink http|sql|fs` + `--strict-eof`:** `StrictJson`, `SafeUrl` (strict IANA `2000::/3` IPv6 allowlist), `PublicIpAddr`, `StrictUtf8`, `EmailAddr` (blocking leading `-`), exported via panic-safe C ABI `wimp_validate_ext_json`.
+- **6 runnable demos (`demos/`):** Edge/API Gateway (`edge_gateway.wimp`), AI Agent/MCP Firewall (`ai_agent_firewall.wimp`), OT/ICS Gateway (`ot_ics_gateway.wimp`, C11 `-Werror`), Zero-Trust M2M / C2CPO Epoch-Rotating Codec *prototype* (`m2m_order.wsec` + `c2cpo_m2m_demo.py` — **not** peer-reviewed crypto), Air-Gapped SOC Binary Triage (`soc_binary_triage.wimp`), and Python `ctypes` drop-in benchmarks (`scripts/bench_deep_demos.py`).
+- **Proof highlights:** `21/21` Z3 `QF_BV` `UNSAT` · `7,000,000` new Rust fuzz execs (`0` panics) · **`0 / 25,000`** Rust↔Python diff mismatches · `StrictJson` rejected `9/9` cases Python `json.loads` silently accepted · `62/62` CIDR/IPv6 transition boundaries · `271/271` UTF-8 & `132/132` Email sweeps · `18/18` compiler rule parity · `ASan/UBSan/LSan` `100k` C11 ABI calls PASS (**`0` errors, `0` leaks, plain `-O2` RSS delta `0 KB`**) · up to **`14.54×`** `ctypes` drop-in speedup (`safe_url_imds_reject`) · C2CPO 100-epoch torture (`100/100` RT, `380/380` cross-epoch rej, `177/177` bit-flips rej, `59/59` truncations rej).
+- **5 real bugs caught & fixed** by the proof suite before publication (listed verbatim in `benchmarks/DEEP_PROOF.md`).
 
 ---
 

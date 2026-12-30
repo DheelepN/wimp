@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Demo 4: Zero-Trust M2M Order Wire Layout (pure declarative .wsec schema)
+// Paired with demos/c2cpo_m2m_demo.py (C2CPO epoch-rotating codec PROTOTYPE).
+
+wire M2MOrder [be, strict, reject_trailing = true, cap 128] {
+    epoch: be32
+    nonce: bytes[8]
+    order_id: be32
+    symbol_id: be16
+    qty: be32
+    price_cents: be64
+    side: u8
+    flags: u8
+    mac_tag: bytes[16]
+}

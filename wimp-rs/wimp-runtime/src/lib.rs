@@ -20,6 +20,7 @@ use std::slice;
 
 pub mod parser_api;
 pub mod protocols;
+pub mod validators_ext;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StreamStatus<T> {

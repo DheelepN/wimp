@@ -98,8 +98,8 @@ fn symbol_hover(src: &str, line0: usize, col0: usize) -> String {
         "wire" => return "**`wire Name [endian, cap N, mode]`** — pure declarative binary layout (no IO). `repeat` requires `cap N` (`SEC024`).".into(),
         "guard" => return "**`guard`** — boundary function enforcing `?T` (untrusted) and `!T` (secret) taint tracking.".into(),
         "unseal" => return "**`unseal expr because \"reason\"`** — audited secret reveal logged to SARIF 2.1.0 (`SEC019` if reason empty).".into(),
-        "sink" => return "**`sink exec|log|print|csv`** — explicit boundary exit; blocks shells (`SEC003`), untrusted `?T` (`SEC002`/`SEC005`), and secrets (`SEC010`).".into(),
-        "Hostname" | "ConfinedPath" | "LogSafeText" | "CsvSafeCell" => {
+        "sink" => return "**`sink exec|log|print|csv|http|sql|fs`** — explicit boundary exit; blocks shells (`SEC003`), untrusted `?T` (`SEC002`/`SEC005`/`SEC007`), and secrets (`SEC010`).".into(),
+        "Hostname" | "ConfinedPath" | "LogSafeText" | "CsvSafeCell" | "StrictJson" | "SafeUrl" | "StrictUtf8" | "EmailAddr" | "PublicIpAddr" => {
             return format!("**`{word}`** — typed WIMP validator that clears untrusted `?T` taint when used via `|> verify {word}` or `{word}.parse(...)`.");
         }
         _ => {}

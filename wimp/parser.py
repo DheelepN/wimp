@@ -357,7 +357,7 @@ class Parser:
 
             if tok.kind == "IDENT" and tok.value == "sink":
                 self._advance()
-                kind_tok = self._expect("IDENT", msg="expected sink target (exec|log|print|csv)")
+                kind_tok = self._expect("IDENT", msg="expected sink target (exec|log|print|csv|http|sql|fs)")
                 if kind_tok.value == "exec":
                     prog_expr = self._parse_primary()
                     argv_expr = self._parse_expr()
@@ -371,6 +371,15 @@ class Parser:
                 if kind_tok.value == "csv":
                     arg_expr = self._parse_expr()
                     return ExprStmt(tok.span, CallExpr(tok.span, FieldAccess(tok.span, Ident(tok.span, "csv"), "write"), [arg_expr], {}))
+                if kind_tok.value == "http":
+                    arg_expr = self._parse_expr()
+                    return ExprStmt(tok.span, CallExpr(tok.span, FieldAccess(tok.span, Ident(tok.span, "http"), "send"), [arg_expr], {}))
+                if kind_tok.value == "sql":
+                    arg_expr = self._parse_expr()
+                    return ExprStmt(tok.span, CallExpr(tok.span, FieldAccess(tok.span, Ident(tok.span, "sql"), "exec"), [arg_expr], {}))
+                if kind_tok.value == "fs":
+                    arg_expr = self._parse_expr()
+                    return ExprStmt(tok.span, CallExpr(tok.span, FieldAccess(tok.span, Ident(tok.span, "fs"), "open_sink"), [arg_expr], {}))
                 raise CompileError([Diagnostic("SEC911", "error", f"unknown sink kind {kind_tok.value!r}", kind_tok.span)])
 
             if in_packet and tok.kind == "KW" and tok.value in (

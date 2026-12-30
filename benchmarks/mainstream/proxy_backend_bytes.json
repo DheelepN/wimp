@@ -1,0 +1,548 @@
+{
+  "scope": "Raw upstream TCP bytes + pipelined desync probes captured behind Nginx 1.20/1.27-alpine and HAProxy 2.4/3.1-alpine (loopback only)",
+  "proxies": [
+    {
+      "image": "nginx:1.20-alpine",
+      "version": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration",
+      "cases": {
+        "valid_get": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 62,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "GET /ok HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\n\r\n"
+          }
+        },
+        "cl_te_smuggle": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 80,
+            "has_both_cl_te": false,
+            "cl_header_count": 1,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\nContent-Length: 0\r\n\r\n"
+          }
+        },
+        "te_cl_smuggle": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 80,
+            "has_both_cl_te": false,
+            "cl_header_count": 1,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\nContent-Length: 0\r\n\r\n"
+          }
+        },
+        "dup_cl_same": {
+          "client_status": "HTTP/1.1 400 Bad Request",
+          "backend": {
+            "forwarded": false,
+            "conn_count": 0,
+            "raw_preview": "",
+            "has_smuggled_token": false,
+            "has_both_cl_te": false,
+            "has_dup_cl": false,
+            "has_bare_lf": false
+          }
+        },
+        "te_tab_value": {
+          "client_status": "HTTP/1.1 501 Not Implemented",
+          "backend": {
+            "forwarded": false,
+            "conn_count": 0,
+            "raw_preview": "",
+            "has_smuggled_token": false,
+            "has_both_cl_te": false,
+            "has_dup_cl": false,
+            "has_bare_lf": false
+          }
+        },
+        "bare_lf_header": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 71,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": true,
+            "has_x_smug_header": true,
+            "raw_preview": "GET / HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\nX-Smug: 1\r\n\r\n"
+          }
+        },
+        "chunk_trailing_smuggled": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 80,
+            "has_both_cl_te": false,
+            "cl_header_count": 1,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\nContent-Length: 0\r\n\r\n"
+          }
+        },
+        "pipeline_te_cl_desync": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 2,
+            "bytes_total": 148,
+            "has_both_cl_te": false,
+            "cl_header_count": 1,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": true,
+            "has_x_smug_header": false,
+            "raw_preview": "POST /a HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\nContent-Length: 0\r\n\r\n\n---CONN---\nXGET /victim HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\n\r\n"
+          }
+        },
+        "pipeline_chunk_trail_desync": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 2,
+            "bytes_total": 81,
+            "has_both_cl_te": false,
+            "cl_header_count": 1,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST /a HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\nContent-Length: 0\r\n\r\n\n---CONN---\n"
+          }
+        }
+      }
+    },
+    {
+      "image": "nginx:1.27-alpine",
+      "version": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration",
+      "cases": {
+        "valid_get": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 62,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "GET /ok HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\n\r\n"
+          }
+        },
+        "cl_te_smuggle": {
+          "client_status": "HTTP/1.1 400 Bad Request",
+          "backend": {
+            "forwarded": false,
+            "conn_count": 0,
+            "raw_preview": "",
+            "has_smuggled_token": false,
+            "has_both_cl_te": false,
+            "has_dup_cl": false,
+            "has_bare_lf": false
+          }
+        },
+        "te_cl_smuggle": {
+          "client_status": "HTTP/1.1 400 Bad Request",
+          "backend": {
+            "forwarded": false,
+            "conn_count": 0,
+            "raw_preview": "",
+            "has_smuggled_token": false,
+            "has_both_cl_te": false,
+            "has_dup_cl": false,
+            "has_bare_lf": false
+          }
+        },
+        "dup_cl_same": {
+          "client_status": "HTTP/1.1 400 Bad Request",
+          "backend": {
+            "forwarded": false,
+            "conn_count": 0,
+            "raw_preview": "",
+            "has_smuggled_token": false,
+            "has_both_cl_te": false,
+            "has_dup_cl": false,
+            "has_bare_lf": false
+          }
+        },
+        "te_tab_value": {
+          "client_status": "HTTP/1.1 501 Not Implemented",
+          "backend": {
+            "forwarded": false,
+            "conn_count": 0,
+            "raw_preview": "",
+            "has_smuggled_token": false,
+            "has_both_cl_te": false,
+            "has_dup_cl": false,
+            "has_bare_lf": false
+          }
+        },
+        "bare_lf_header": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 71,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": true,
+            "has_x_smug_header": true,
+            "raw_preview": "GET / HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\nX-Smug: 1\r\n\r\n"
+          }
+        },
+        "chunk_trailing_smuggled": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 80,
+            "has_both_cl_te": false,
+            "cl_header_count": 1,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\nContent-Length: 0\r\n\r\n"
+          }
+        },
+        "pipeline_te_cl_desync": {
+          "client_status": "HTTP/1.1 400 Bad Request",
+          "backend": {
+            "forwarded": false,
+            "conn_count": 0,
+            "raw_preview": "",
+            "has_smuggled_token": false,
+            "has_both_cl_te": false,
+            "has_dup_cl": false,
+            "has_bare_lf": false
+          }
+        },
+        "pipeline_chunk_trail_desync": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 2,
+            "bytes_total": 81,
+            "has_both_cl_te": false,
+            "cl_header_count": 1,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST /a HTTP/1.1\r\nConnection: close\r\nHost: 127.0.0.1:39617\r\nContent-Length: 0\r\n\r\n\n---CONN---\n"
+          }
+        }
+      }
+    },
+    {
+      "image": "haproxy:2.4-alpine",
+      "version": "HAProxy version 2.4.36-3b892c605 2026/07/03 - https://haproxy.org/",
+      "cases": {
+        "valid_get": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 37,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "GET /ok HTTP/1.1\r\nhost: 127.0.0.1\r\n\r\n"
+          }
+        },
+        "cl_te_smuggle": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 69,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n"
+          }
+        },
+        "te_cl_smuggle": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 69,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n"
+          }
+        },
+        "dup_cl_same": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 60,
+            "has_both_cl_te": false,
+            "cl_header_count": 1,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ncontent-length: 5\r\n\r\nhello"
+          }
+        },
+        "te_tab_value": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 69,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n"
+          }
+        },
+        "bare_lf_header": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 46,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": true,
+            "raw_preview": "GET / HTTP/1.1\r\nhost: 127.0.0.1\r\nx-smug: 1\r\n\r\n"
+          }
+        },
+        "chunk_trailing_smuggled": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 69,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n"
+          }
+        },
+        "pipeline_te_cl_desync": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 2,
+            "bytes_total": 112,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": true,
+            "has_x_smug_header": false,
+            "raw_preview": "POST /a HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n\n---CONN---\nXGET /victim HTTP/1.1\r\nhost: 127.0.0.1\r\n\r\n"
+          }
+        },
+        "pipeline_chunk_trail_desync": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 2,
+            "bytes_total": 113,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": true,
+            "has_x_smug_header": false,
+            "raw_preview": "POST /a HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n\n---CONN---\nGET /smuggled HTTP/1.1\r\nhost: 127.0.0.1\r\n\r\n"
+          }
+        }
+      }
+    },
+    {
+      "image": "haproxy:3.1-alpine",
+      "version": "HAProxy version 3.1.17-eb1938275 2026/03/19 - https://haproxy.org/",
+      "cases": {
+        "valid_get": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 37,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "GET /ok HTTP/1.1\r\nhost: 127.0.0.1\r\n\r\n"
+          }
+        },
+        "cl_te_smuggle": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 69,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n"
+          }
+        },
+        "te_cl_smuggle": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 69,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n"
+          }
+        },
+        "dup_cl_same": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 60,
+            "has_both_cl_te": false,
+            "cl_header_count": 1,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ncontent-length: 5\r\n\r\nhello"
+          }
+        },
+        "te_tab_value": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 69,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n"
+          }
+        },
+        "bare_lf_header": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 46,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": false,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": true,
+            "raw_preview": "GET / HTTP/1.1\r\nhost: 127.0.0.1\r\nx-smug: 1\r\n\r\n"
+          }
+        },
+        "chunk_trailing_smuggled": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 69,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST / HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n"
+          }
+        },
+        "pipeline_te_cl_desync": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 1,
+            "bytes_total": 70,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": false,
+            "has_x_smug_header": false,
+            "raw_preview": "POST /a HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n"
+          }
+        },
+        "pipeline_chunk_trail_desync": {
+          "client_status": "HTTP/1.1 200 OK",
+          "backend": {
+            "forwarded": true,
+            "conn_count": 2,
+            "bytes_total": 113,
+            "has_both_cl_te": false,
+            "cl_header_count": 0,
+            "has_te_header": true,
+            "has_bare_lf": false,
+            "has_smuggled_token": true,
+            "has_x_smug_header": false,
+            "raw_preview": "POST /a HTTP/1.1\r\nhost: 127.0.0.1\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n\n---CONN---\nGET /smuggled HTTP/1.1\r\nhost: 127.0.0.1\r\n\r\n"
+          }
+        }
+      }
+    }
+  ]
+}

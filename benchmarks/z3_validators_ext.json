@@ -1,0 +1,57 @@
+{
+  "suite": "validators_ext_z3_qf_bv",
+  "proof_count": 7,
+  "verified_count": 7,
+  "all_unsat": true,
+  "proofs": [
+    {
+      "proof": "ipv4_ssrf_guard_no_false_allow_all_2p32",
+      "result": "unsat",
+      "verified": true,
+      "ms": 182.12,
+      "counterexample": null
+    },
+    {
+      "proof": "ipv4_ssrf_guard_exact_equiv_all_2p32",
+      "result": "unsat",
+      "verified": true,
+      "ms": 8.97,
+      "counterexample": null
+    },
+    {
+      "proof": "ipv6_ssrf_guard_no_false_allow_all_2p128",
+      "result": "unsat",
+      "verified": true,
+      "ms": 6.82,
+      "counterexample": null
+    },
+    {
+      "proof": "ipv6_public_example_com_allowed",
+      "result": "unsat",
+      "verified": true,
+      "ms": 1.65,
+      "counterexample": null
+    },
+    {
+      "proof": "strict_json_utf16_surrogate_scalar_valid",
+      "result": "unsat",
+      "verified": true,
+      "ms": 8.39,
+      "counterexample": null
+    },
+    {
+      "proof": "strict_json_u64_counters_no_overflow",
+      "result": "unsat",
+      "verified": true,
+      "ms": 12.26,
+      "counterexample": null
+    },
+    {
+      "proof": "c2cpo_wire_tags_in_range_and_pairwise_distinct",
+      "result": "unsat",
+      "verified": true,
+      "ms": 18817.46,
+      "counterexample": null
+    }
+  ]
+}

@@ -32,6 +32,11 @@ const ALLOWED_VALIDATORS: &[&str] = &[
     "CsvSafeCell",
     "AuthorizedTarget",
     "ServiceName",
+    "StrictJson",
+    "SafeUrl",
+    "StrictUtf8",
+    "EmailAddr",
+    "PublicIpAddr",
 ];
 
 fn is_scalar_int(ty: &str) -> bool {
@@ -761,6 +766,66 @@ impl<'a> Checker<'a> {
                         "cannot pass untrusted value directly to `sink csv` (CSV formula injection risk)".into(),
                         arg.span(),
                         Some("pipe through `|> verify CsvSafeCell` first"),
+                    );
+                }
+            }
+            "http" => {
+                let at = self.check_expr(arg, env);
+                if at.secret {
+                    self.err(
+                        "SEC010",
+                        "cannot pass `secret` value directly to `sink http`".into(),
+                        arg.span(),
+                        Some("explicitly `unseal` with a reason before sending outbound"),
+                    );
+                } else if at.untrusted && !at.literal && at.base != "SafeUrl" {
+                    self.err(
+                        "SEC002",
+                        "untrusted value cannot reach `sink http` without `|> verify SafeUrl` (SSRF risk)".into(),
+                        arg.span(),
+                        Some("pipe through `|> verify SafeUrl` first"),
+                    );
+                }
+            }
+            "sql" => {
+                let at = self.check_expr(arg, env);
+                if at.secret {
+                    self.err(
+                        "SEC010",
+                        "cannot pass `secret` value directly to `sink sql`".into(),
+                        arg.span(),
+                        Some("never interpolate secrets into SQL queries"),
+                    );
+                } else if at.untrusted && !at.literal {
+                    self.err(
+                        "SEC002",
+                        "untrusted value cannot reach `sink sql` (SQL injection risk; use compile-time literal query)".into(),
+                        arg.span(),
+                        Some("pass a literal SQL template with bound parameters"),
+                    );
+                }
+            }
+            "fs" => {
+                self.audit.push(AuditEntry {
+                    kind: "fs",
+                    function: self.current_fn.clone(),
+                    span: span.clone(),
+                    detail: "sink".into(),
+                });
+                let at = self.check_expr(arg, env);
+                if at.secret {
+                    self.err(
+                        "SEC010",
+                        "cannot pass `secret` value as `sink fs` path".into(),
+                        arg.span(),
+                        Some("never derive filesystem paths from secrets"),
+                    );
+                } else if at.untrusted && !at.literal && at.base != "ConfinedPath" {
+                    self.err(
+                        "SEC007",
+                        "untrusted path cannot reach `sink fs` without `|> verify ConfinedPath`".into(),
+                        arg.span(),
+                        Some("pipe through `|> verify ConfinedPath` first"),
                     );
                 }
             }

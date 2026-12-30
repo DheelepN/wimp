@@ -37,7 +37,7 @@ stmt          = ( "let" | "var" ), ident, [ ":", type ], "=", expr
               | "repeat", block
               | "unsafe", block
               | "sink", "exec", primary, expr
-              | "sink", ( "log" | "print" | "csv" ), expr
+              | "sink", ( "log" | "print" | "csv" | "http" | "sql" | "fs" ), expr
               | wire_action
               | ident, ":", type
               | ident, ( "=" | ":=" | "+=" | "-=" ), expr

@@ -644,7 +644,7 @@ impl<'a> Parser<'a> {
                     "sink" => {
                         self.advance();
                         let kind_tok =
-                            self.expect_ident("expected sink target (`exec`, `log`, `print`, or `csv`)")?;
+                            self.expect_ident("expected sink target (`exec`, `log`, `print`, `csv`, `http`, `sql`, or `fs`)")?;
                         match kind_tok.value.as_str() {
                             "exec" => {
                                 let target = self.parse_primary()?;
@@ -656,7 +656,7 @@ impl<'a> Parser<'a> {
                                     span: tok.span,
                                 });
                             }
-                            "log" | "print" | "csv" => {
+                            "log" | "print" | "csv" | "http" | "sql" | "fs" => {
                                 let arg = self.parse_expr()?;
                                 return Ok(Stmt::Sink {
                                     kind: kind_tok.value,
@@ -671,7 +671,7 @@ impl<'a> Parser<'a> {
                                     severity: "error",
                                     message: format!("unknown sink kind `{other}`"),
                                     span: kind_tok.span,
-                                    hint: Some("use `sink exec`, `sink log`, `sink print`, or `sink csv`"),
+                                    hint: Some("use `sink exec`, `sink log`, `sink print`, `sink csv`, `sink http`, `sink sql`, or `sink fs`"),
                                 });
                             }
                         }

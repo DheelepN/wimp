@@ -48,7 +48,8 @@ BANNED_SECRET_DERIVES = frozenset({"Debug", "Display", "Serialize", "Hash", "Clo
 VALID_CANONICAL_MODES = frozenset({"strict", "canonical_build", "raw_preserving"})
 SHELL_BINARIES = frozenset({"/bin/sh", "/bin/bash", "sh", "bash", "cmd", "cmd.exe", "powershell", "pwsh"})
 ALLOWED_VALIDATORS = frozenset({
-    "Hostname", "ConfinedPath", "LogSafeText", "CsvSafeCell", "AuthorizedTarget", "ServiceName"
+    "Hostname", "ConfinedPath", "LogSafeText", "CsvSafeCell", "AuthorizedTarget", "ServiceName",
+    "StrictJson", "SafeUrl", "StrictUtf8", "EmailAddr", "PublicIpAddr",
 })
 
 
@@ -797,9 +798,36 @@ class TypeChecker:
                         )
                 return SymType("unit")
 
-            # fs.open(dir_handle, confined_path)
+            # http.send(safe_url)
+            if ns == "http":
+                for a in expr.args:
+                    at = self._check_expr(a, env)
+                    if at.secret:
+                        self._err("SEC010", "cannot pass `secret` value directly to `sink http`", a.span)
+                    elif at.untrusted and not at.literal and at.base != "SafeUrl":
+                        self._err("SEC002", "untrusted value cannot reach `sink http` without `|> verify SafeUrl`", a.span)
+                return SymType("unit")
+
+            # sql.exec(literal_query)
+            if ns == "sql":
+                for a in expr.args:
+                    at = self._check_expr(a, env)
+                    if at.secret:
+                        self._err("SEC010", "cannot pass `secret` value directly to `sink sql`", a.span)
+                    elif at.untrusted and not at.literal:
+                        self._err("SEC002", "untrusted value cannot reach `sink sql` (SQL injection risk)", a.span)
+                return SymType("unit")
+
+            # fs.open(dir_handle, confined_path) or fs.open_sink(confined_path)
             if ns == "fs":
                 self.audit.append(AuditEntry("fs", self.current_fn, expr.span, {"method": meth}))
+                if meth == "open_sink" and expr.args:
+                    pt = self._check_expr(expr.args[0], env)
+                    if pt.secret:
+                        self._err("SEC010", "cannot pass `secret` value as `sink fs` path", expr.args[0].span)
+                    elif pt.untrusted and not pt.literal and pt.base != "ConfinedPath":
+                        self._err("SEC007", f"`sink fs` requires `ConfinedPath`, got `{pt.desc()}`", expr.args[0].span)
+                    return SymType("unit")
                 if meth == "open" and len(expr.args) >= 2:
                     self._check_expr(expr.args[0], env)
                     path_t = self._check_expr(expr.args[1], env)

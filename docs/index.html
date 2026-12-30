@@ -174,10 +174,10 @@ cargo clippy --locked --offline --all-targets -- -D warnings
         <p class="sec-lead">Verified AWS dual-architecture burst on 29 Dec 2026 (<code>c6i.xlarge</code> Xeon Platinum 8375C &amp; <code>c7g.xlarge</code> Graviton3, <code>rustc 1.101.0</code>, <code>overflow-checks = true</code>) plus Kaggle v5 Python results. All temporary AWS instances, security group, and S3 bucket were deleted and verified gone (<code>404</code> / <code>InvalidGroup.NotFound</code>).</p>
 
         <div class="kpis">
-          <div class="kpi"><strong>1.18B+</strong><span>Cumulative fuzz execs (1B AWS · 100M WSL2 · 45M+ CI/libFuzzer · 10M AST/IR · 600k Kaggle) · 0 panics</span></div>
+          <div class="kpi"><strong>1.19B+</strong><span>Cumulative fuzz execs (1B AWS · 100M WSL2 · 45M+ CI/libFuzzer · 7M v0.3 validator/parser/AST · 10M AST/IR · 600k Kaggle) · 0 panics</span></div>
           <div class="kpi"><strong>52.5M pps</strong><span>Zero-alloc Rust DNS on x86_64 (50.1M on Graviton3 ARM64)</span></div>
-          <div class="kpi"><strong>14 / 14</strong><span>Z3 QF_BV SMT proofs verified UNSAT on both arches</span></div>
-          <div class="kpi"><strong>1,569 / 1,569</strong><span>Python matrix tests · 27/27 unified v0.3 .wimp/.wsec specs · 0 clippy warnings</span></div>
+          <div class="kpi"><strong>21 / 21</strong><span>Z3 QF_BV SMT proofs UNSAT (14 core + 7 extended incl. all 2³² IPv4 &amp; 2¹²⁸ IPv6)</span></div>
+          <div class="kpi"><strong>1,584 / 1,584</strong><span>Python tests · 25/25 Rust tests · 0/25k diff mismatches · ASan/UBSan/LSan 0 leaks (0 KB RSS delta)</span></div>
         </div>
 
         <div class="sw-row" role="group" aria-label="Benchmark dataset">
@@ -382,12 +382,12 @@ cargo clippy --locked --offline --all-targets -- -D warnings
       <div class="wrap">
         <div class="two-col">
           <div>
-            <h2>Bounded formal proofs</h2>
-            <p class="sec-lead" style="margin-bottom:16px">Machine-checked in <code>proofs/all_kernels_z3.py</code> — <strong>14 / 14 <code>UNSAT</code></strong> on both <code>x86_64</code> and <code>ARM64</code>.</p>
+            <h2>Extended deep proofs (v0.3)</h2>
+            <p class="sec-lead" style="margin-bottom:16px"><strong>21 / 21 Z3 <code>QF_BV</code> <code>UNSAT</code></strong> · <strong>0 / 25,000</strong> Rust↔Python diff mismatches · <strong>6 production demos</strong>. <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/DEEP_PROOF.md">Read DEEP_PROOF.md &rarr;</a></p>
             <ul class="list-clean">
-              <li><strong>DNS (6 proofs):</strong> pointer bounds, header isolation, wire overflow freedom, <code>max_wire = 255</code>, label slice bounds, expansion budget &amp; cycle freedom.</li>
-              <li><strong>HTTP/1.1 &amp; PCAP (4 proofs):</strong> chunked body budget &amp; no <code>u64</code> wrap (2), PCAP record bounds &amp; snaplen cap (2).</li>
-              <li><strong>IPv4/TCP, TLS 1.3 &amp; ASN.1 (4 proofs):</strong> header lengths (2), TLS record limit ≤ 16,384 (1), ASN.1 DER canonical length (1).</li>
+              <li><strong>Formal (7 new + 14 core):</strong> exhaustive 2<sup>32</sup> IPv4 SSRF equivalence, 2<sup>128</sup> IPv6 <code>2000::/3</code> allowlist, UTF-16 surrogates, <code>u64</code> counter bounds, C2CPO tag bijection, plus DNS/HTTP/PCAP/IPv4/TCP/TLS/ASN.1.</li>
+              <li><strong>Extended validators &amp; C ABI:</strong> <code>StrictJson</code> (blocks 9/9 cases stdlib <code>json.loads</code> accepts), <code>SafeUrl</code> (up to <strong>14.54×</strong> faster via <code>ctypes</code>), <code>PublicIpAddr</code>, <code>StrictUtf8</code>, <code>EmailAddr</code>, <code>sink http|sql|fs</code>, <code>--strict-eof</code>.</li>
+              <li><strong>Memory safety &amp; proxies:</strong> <code>ASan+UBSan+LSan</code> 100k C11 ABI calls PASS (0 errors, 0 leaks, plain <code>-O2</code> RSS delta <strong>0 KB</strong>); raw backend-bytes probe closed Wave-1 <code>F2</code>/<code>F3</code> (<code>nginx:1.20</code> &amp; <code>haproxy:2.4.36</code> forwarded <code>XGET /victim</code>, fixed/normalized in <code>1.27</code> &amp; <code>3.1.17</code>).</li>
             </ul>
           </div>
           <div>

@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Demo 3: OT / ICS & Embedded Firmware Safety Gateway
+// Pure zero-IO layouts for Modbus TCP, DNP3 Data Link, and MQTT fixed header,
+// suitable for `wimp build demos/ot_ics_gateway.wimp --target c-header`.
+
+wire ModbusMbapFrame [be, strict, reject_trailing = true, cap 260] {
+    transaction_id: be16
+    protocol_id: be16
+    length: be16
+    unit_id: u8
+    function_code: u8
+}
+
+wire Dnp3LinkFrame [le, strict, reject_trailing = true, cap 292] {
+    start_sync: le16
+    length: u8
+    control: u8
+    dst: le16
+    src: le16
+    header_crc: le16
+}
+
+wire MqttFixedFrame [be, strict, reject_trailing = true, cap 65536] {
+    type_and_flags: u8
+    remaining_len: u8
+}
+
+guard modbus_safety_gate(raw: ?bytes) -> Result<LogSafeText, Error> {
+    let frame = raw |> parse ModbusMbapFrame
+    let note = frame.unit_id |> verify LogSafeText
+    sink log note
+    return note
+}
+
+guard dnp3_safety_gate(raw: ?bytes) -> Result<LogSafeText, Error> {
+    let frame = raw |> parse Dnp3LinkFrame
+    let note = frame.src |> verify LogSafeText
+    sink log note
+    return note
+}
+
+guard mqtt_safety_gate(raw: ?bytes) -> Result<LogSafeText, Error> {
+    let frame = raw |> parse MqttFixedFrame
+    let note = frame.type_and_flags |> verify LogSafeText
+    sink log note
+    return note
+}

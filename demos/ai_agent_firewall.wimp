@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Demo 2: AI Agent / LLM Tool-Call / MCP Boundary Firewall
+// Treats every tool-call argument emitted by an LLM as `?` untrusted input.
+// Blocks SSRF, SQLi, shell injection, path traversal, CRLF/bidi log spoofing,
+// duplicate-key JSON smuggling, email header injection, and secret exfiltration.
+
+wire McpToolEnvelope [be, cap 65536, strict, reject_trailing = true] {
+    version: u8
+    tool_id: be16
+    payload_len: be32
+    payload: bytes[payload_len]
+}
+
+guard mcp_http_fetch_guard(raw_json: ?bytes, target_url: ?bytes, peer_ip: ?bytes, bearer: !bytes) -> Result<SafeUrl, Error> {
+    let _json = raw_json |> verify StrictJson
+    let _ip = peer_ip |> verify PublicIpAddr
+    let safe_url = target_url |> verify SafeUrl
+    let _auth = unseal bearer because "outbound MCP HTTP Authorization header"
+    sink http safe_url
+    return safe_url
+}
+
+guard mcp_sql_lookup_guard(raw_note: ?bytes) -> Result<StrictUtf8, Error> {
+    let clean = raw_note |> verify StrictUtf8
+    sink sql "SELECT id, label FROM assets WHERE label = $1"
+    let log_val = clean |> verify LogSafeText
+    sink log log_val
+    return clean
+}
+
+guard mcp_fs_and_exec_guard(host_arg: ?bytes, rel_path: ?bytes, notify_to: ?bytes, row_note: ?bytes) -> Result<ConfinedPath, Error> {
+    let safe_host = host_arg |> verify Hostname
+    let safe_path = rel_path |> verify ConfinedPath
+    let safe_mail = notify_to |> verify EmailAddr
+    let safe_csv = row_note |> verify CsvSafeCell
+    sink fs safe_path
+    sink exec "/usr/bin/dig" ["-q", safe_host, "-t", "A"]
+    sink log safe_mail
+    sink csv safe_csv
+    return safe_path
+}

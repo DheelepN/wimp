@@ -262,8 +262,29 @@ pub fn parse_to_json(proto: &str, data: &[u8]) -> Result<String, &'static str> {
                 blocks.len()
             ))
         }
+        "strict_json" | "safe_url" | "strict_utf8" | "email_addr" | "public_ip" => {
+            crate::validators_ext::validate_ext_to_json(proto, data)
+        }
         _ => Err("unsupported protocol (use --list)"),
     }
+}
+
+/// Parses `data` and, when `strict_eof` is true, rejects any trailing unconsumed bytes
+/// (closing the streaming `consumed < data.len()` caveat for single-frame callers).
+pub fn parse_to_json_strict(proto: &str, data: &[u8], strict_eof: bool) -> Result<String, &'static str> {
+    let json = parse_to_json(proto, data)?;
+    if strict_eof && !json.contains("\"status\":\"need_more\"") {
+        if let Some(pos) = json.find("\"consumed\":") {
+            let rest = &json[pos + "\"consumed\":".len()..];
+            let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+            if let Ok(consumed) = digits.parse::<usize>() {
+                if consumed < data.len() {
+                    return Err("trailing unconsumed bytes rejected (--strict-eof)");
+                }
+            }
+        }
+    }
+    Ok(json)
 }
 
 /// Panic-safe C ABI / Wasm-friendly entry point returning sanitized JSON in `out`.

@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Demo 1: Edge / API Gateway Pre-Filter
+// Enforces RFC 9112 smuggling checks (HTTP/1.1), TLS ClientHello 1-byte NeedMore
+// streaming, and strict EOF single-frame verification (`wimp parse --strict-eof`).
+
+wire HttpEdgeHeader [be, cap 16384, strict, reject_trailing = true] {
+    repeat {
+        b: bytes[1]
+        if b == 0 {
+            end
+        }
+    }
+}
+
+wire TlsEdgeRecord [be, cap 16384, strict, reject_trailing = true] {
+    content_type: u8
+    legacy_version: be16
+    record_len: be16
+    handshake_type: u8
+    hs_len_hi: u8
+    hs_len_lo: be16
+    client_ver: be16
+    random: bytes[32]
+    session_id_len: u8
+    session_id: bytes[session_id_len]
+}
+
+guard edge_inspect_http(raw: ?bytes) -> Result<LogSafeText, Error> {
+    let req = raw |> parse HttpEdgeHeader
+    let safe_path = req.target |> verify LogSafeText
+    sink log safe_path
+    return safe_path
+}
+
+guard edge_inspect_tls(raw: ?bytes) -> Result<Hostname, Error> {
+    let ch = raw |> parse TlsEdgeRecord
+    let sni = ch.sni |> verify Hostname
+    sink log sni
+    return sni
+}

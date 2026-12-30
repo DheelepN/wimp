@@ -58,24 +58,27 @@
       <table class="road-table" style="margin-top:16px">
         <thead><tr><th>Construct</th><th>Meaning</th><th>Enforced Rule</th></tr></thead>
         <tbody>
-          <tr><th><code>?T</code></th><td>Untrusted external input sigil</td><td>Blocked from <code>sink exec|log|print|csv</code> without <code>|&gt; verify</code> (<code>SEC002</code>/<code>SEC004</code>/<code>SEC005</code>)</td></tr>
+          <tr><th><code>?T</code></th><td>Untrusted external input sigil</td><td>Blocked from <code>sink exec|log|print|csv|http|sql|fs</code> without <code>|&gt; verify</code> (<code>SEC002</code>/<code>SEC004</code>/<code>SEC005</code>/<code>SEC007</code>)</td></tr>
           <tr><th><code>!T</code></th><td>Secret value sigil</td><td>Blocked from <code>sink</code>, <code>panic</code>, <code>==</code>, <code>/</code>, <code>%</code>, and unredacted <code>@derive(Debug)</code></td></tr>
           <tr><th><code>wire [..]</code></th><td>Pure declarative binary layout</td><td><code>be</code>/<code>le</code>, mode, and <code>cap N</code>; <code>repeat</code> requires <code>cap N</code> (<code>SEC024</code>)</td></tr>
           <tr><th><code>guard</code></th><td>Boundary function handling external input</td><td>Tracks taint/secret sigils across parameters</td></tr>
-          <tr><th><code>|&gt;</code></th><td>Left-to-right taint-clearing pipeline</td><td><code>parse Layout</code> and <code>verify Hostname | ConfinedPath | LogSafeText | CsvSafeCell</code></td></tr>
+          <tr><th><code>|&gt;</code></th><td>Left-to-right taint-clearing pipeline</td><td><code>parse Layout</code> and <code>verify Hostname | ConfinedPath | LogSafeText | CsvSafeCell | StrictJson | SafeUrl | PublicIpAddr | StrictUtf8 | EmailAddr</code></td></tr>
           <tr><th><code>unseal x because "..."</code></th><td>Audited secret reveal</td><td>Empty/missing reason fails compile (<code>SEC019</code>); logged to SARIF 2.1.0</td></tr>
-          <tr><th><code>sink exec|log|print|csv</code></th><td>Explicit boundary exit</td><td>Rejects shells (<code>SEC003</code>), unverified <code>?T</code> (<code>SEC002</code>/<code>SEC005</code>), and <code>!T</code> leaks (<code>SEC010</code>)</td></tr>
+          <tr><th><code>sink exec|log|print|csv|http|sql|fs</code></th><td>Explicit boundary exit</td><td>Rejects shells (<code>SEC003</code>), unverified <code>?T</code> (<code>SEC002</code>/<code>SEC004</code>/<code>SEC005</code>/<code>SEC007</code>), and <code>!T</code> leaks (<code>SEC010</code>)</td></tr>
         </tbody>
       </table>
 
-      <h2 style="margin-top:40px">3. Ready-to-Use Universal Wire Parser (26 Protocols)</h2>
+      <h2 style="margin-top:40px">3. Universal Wire Parser (26 Protocols) &amp; 5 Extended Validators</h2>
       <div class="install-box">
 wimp parse --list<br/>
-wimp parse dns hex:5749010000010000000000000477696d7004746573740000010001<br/>
+wimp parse --strict-eof asn1 hex:020105<br/>
+wimp parse strict_json 'text:{"a":1}'<br/>
+wimp parse safe_url 'text:http://169.254.169.254/latest/meta-data/'<br/>
+wimp fuzz-validators 5000000<br/>
 wimp parse http1 request.bin<br/>
 wimp parse tls client_hello.bin
       </div>
-      <p style="margin-top:10px;color:var(--muted)">Also exported as a zero-copy Rust API (<code>wimp_runtime::parser_api::parse_to_json</code>) and panic-safe C ABI / Wasm export (<code>wimp_parse_json</code> paired with <code>wimp_free_buf</code>).</p>
+      <p style="margin-top:10px;color:var(--muted)">Also exported as zero-copy Rust APIs (<code>wimp_runtime::parser_api::parse_to_json_strict</code>, <code>wimp_runtime::validators_ext::validate_ext_to_json</code>) and panic-safe C ABI / Wasm exports (<code>wimp_parse_json</code> and <code>wimp_validate_ext_json</code>, paired with <code>wimp_free_buf</code>). <code>SafeUrl</code>/<code>PublicIpAddr</code> enforce a strict IANA Global Unicast (<code>2000::/3</code>) IPv6 allowlist verified by Z3 <code>QF_BV</code> (<code>21/21 UNSAT</code>). See <a href="https://github.com/DheelepN/wimp/blob/main/benchmarks/DEEP_PROOF.md"><code>benchmarks/DEEP_PROOF.md</code></a> and <a href="https://github.com/DheelepN/wimp/tree/main/demos"><code>demos/</code></a>.</p>
 
       <h2 style="margin-top:40px">4. Hardened Package Manager (<code>wimp pkg</code>)</h2>
       <p style="color:var(--muted)">Pure declarative packages pinned by FIPS 180-4 SHA-256 in <code>wimp.lock</code>. <strong>Zero install-time code execution</strong> (no <code>postinstall</code> or <code>setup.py</code>). Every <code>add</code> runs static checks and refuses <code>reveal</code>/<code>unsafe</code>/<code>exec</code>/<code>ffi</code> unless explicitly opted in with <code>--allow-*</code>.</p>
