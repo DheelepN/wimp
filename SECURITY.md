@@ -1,15 +1,15 @@
 # Security Policy
 
-> **Status:** **WIMP (Wire Integrity & Memory-safe Programming)** — renamed from provisional `seclang` to avoid ModSecurity `SecLang` — ships **`wimp-rs v0.2.0-alpha.1`** (zero-dependency native Rust AST/IR/typechecker/IR-codegen compiler + runtime) alongside Python reference **`v0.1.0a1`**. **No independent external third-party security audit has been performed yet.**
+> **Status:** **WIMP™ (Wire Integrity & Memory-safe Programming)** — renamed from provisional `seclang` to avoid ModSecurity `SecLang` — ships **`wimp-rs v0.3.0-alpha.1`** (zero-dependency native Rust AST/IR/typechecker/IR-codegen compiler + runtime) alongside Python reference **`v0.1.0a1`**. **No independent external third-party security audit has been performed yet.**
 
-See also: [LEVEL5_ROADMAP.md](https://github.com/DheelepN/wimp/blob/main/LEVEL5_ROADMAP.md) · [GOVERNANCE.md](https://github.com/DheelepN/wimp/blob/main/GOVERNANCE.md) · [Honest Non-Goals](https://dheelepn.github.io/wimp/non-goals.html) · [LICENSE-MIT](https://github.com/DheelepN/wimp/blob/main/LICENSE-MIT) · [LICENSE-APACHE](https://github.com/DheelepN/wimp/blob/main/LICENSE-APACHE).
+See also: [LEVEL5_ROADMAP.md](https://github.com/DheelepN/wimp/blob/main/LEVEL5_ROADMAP.md) · [GOVERNANCE.md](https://github.com/DheelepN/wimp/blob/main/GOVERNANCE.md) · [TRADEMARK.md](https://github.com/DheelepN/wimp/blob/main/TRADEMARK.md) · [Honest Non-Goals](https://dheelepn.github.io/wimp/non-goals.html) · [LICENSE-MIT](https://github.com/DheelepN/wimp/blob/main/LICENSE-MIT) · [LICENSE-APACHE](https://github.com/DheelepN/wimp/blob/main/LICENSE-APACHE).
 
 ## Current Guarantees vs Non-Goals
 
-**Enforced today (`wimp-rs v0.2.0-alpha.1` + Python reference `v0.1.0a1`):**
-- Default-`untrusted` input tracking with sink-specific taint lattice (`exec`, `fs`, `log`, `csv`, `packet`/`wire` bounds).
-- Compile-time blocking of implicit `secret` output, formatting, comparison, branching, indexing, div/mod, variable shifts, and panic interpolation.
-- Pure, declarative, no-IO `packet`/`wire` spec compilation via zero-dependency Rust `ast.rs -> parser.rs -> ir.rs -> typecheck.rs -> codegen.rs` pipeline with AST depth/node/budget limits (**27/27** `.wsec`/`.wimp` specs + **20/20** rule codes diff-checked in both Rust and Python).
+**Enforced today (`wimp-rs v0.3.0-alpha.1` + Python reference `v0.1.0a1`):**
+- Default-`untrusted` (`?T`) input tracking with sink-specific taint lattice (`exec`, `fs`, `http`, `sql`, `log`, `csv`, `wire` bounds).
+- Compile-time blocking of implicit `secret` (`!T`) output, formatting, comparison, branching, indexing, div/mod, variable shifts, and panic interpolation.
+- Pure, declarative, no-IO `wire` spec compilation via zero-dependency Rust `ast.rs -> parser.rs -> ir.rs -> typecheck.rs -> codegen.rs` pipeline with AST depth/node/budget limits (**30/30** `.wsec`/`.wimp` specs + **20/20** rule codes diff-checked in both Rust and Python, **7** extended validators incl. `StrictJson`, `SafeUrl` IANA `2000::/3`, `IpAddr`, `Cidr`, `StrictUtf8`, `EmailAddr`, `PublicIpAddr`).
 - Mandatory message-wide expansion budgets, staged label-boundary validation, header-offset guards, canonical mode selection, and `reject_trailing = true` defaults in DNS/binary parsing.
 - Explicit `NeedMore(Option<usize>)` TCP streaming parsers for HTTP/1.1 (`RFC 9112 §3.2/§6.3`) and TLS `ClientHello` (`RFC 8446`) in `wimp-rs` (validated on every 1-byte split).
 - Linear-time Thompson NFA regex engine (`O(|pat| * |text|)`, no backtracking ReDoS).
@@ -33,5 +33,5 @@ Please do **not** open public issues for security vulnerabilities.
 
 | Track | Status |
 | :--- | :--- |
-| `wimp-rs v0.2.x-alpha` | Active alpha (security fixes on `main`) |
+| `wimp-rs v0.3.x-alpha` | Active alpha (security fixes on `main`) |
 | Python `wimp v0.1.0a1` | Reference oracle (security fixes on `main`) |
