@@ -18,11 +18,11 @@
 
 <p align="center">
   <a href="benchmarks/DEEP_PROOF.md"><img src="https://img.shields.io/badge/bugs%20caught%20%26%20fixed-8-52e0a5?style=flat-square" alt="8 real bugs caught and fixed" /></a>
-  <a href="proofs/all_kernels_z3.py"><img src="https://img.shields.io/badge/Z3%20SMT-14%2F14%20UNSAT-38bdf8?style=flat-square" alt="Z3 proofs" /></a>
+  <a href="benchmarks/DEEP_PROOF.md"><img src="https://img.shields.io/badge/Z3%20SMT-23%2F23%20UNSAT-38bdf8?style=flat-square" alt="23/23 Z3 proofs" /></a>
   <a href="https://github.com/DheelepN/wimp/actions/workflows/formal-proofs.yml"><img src="https://img.shields.io/badge/Kani-5%2F5%20verified-52e0a5?style=flat-square" alt="Kani proofs" /></a>
   <a href="#protocol-specs"><img src="https://img.shields.io/badge/specs-30%20.wimp%2F.wsec-b7d7ff?style=flat-square" alt="30 .wimp/.wsec specs" /></a>
   <a href="wimp-rs/Cargo.toml"><img src="https://img.shields.io/badge/Rust%20deps-0%20crates-52e0a5?style=flat-square" alt="Zero external Rust crates" /></a>
-  <a href="tests/"><img src="https://img.shields.io/badge/Python%20matrix-1%2C568%2F1%2C568-52e0a5?style=flat-square" alt="Python matrix tests" /></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/Python%20matrix-1%2C585%2F1%2C585-52e0a5?style=flat-square" alt="Python matrix tests" /></a>
 </p>
 
 <p align="center">
@@ -101,7 +101,7 @@ guard main() {
 ```mermaid
 flowchart LR
     A["Untrusted Bytes / .wsec/.wimp Spec"] --> B["Static Checker (taint · secret · endian · budget)"]
-    B --> C["Z3 SMT Bounds (14/14 UNSAT)"]
+    B --> C["Z3 SMT Bounds (23/23 UNSAT)"]
     B --> D["SARIF 2.1.0 & JSON Audit Manifest"]
     B --> E["Zero-Dep Rust Runtime (wimp-rs)"]
     E --> F["Streaming NeedMore & LinearRegex"]
@@ -322,7 +322,7 @@ See [`docs/COOKBOOK_REPLACE_ONE_PARSER.md`](docs/COOKBOOK_REPLACE_ONE_PARSER.md)
 ├── bridges/           # Wireshark Lua dissector stub (wireshark_wimp.lua)
 ├── dist_{rust,c,py}/  # Sample generated artifacts (Rust crate, C11/C++17 header, Python)
 ├── docs/              # GitHub Pages site, SVG assets, cookbook, ADR & launch strategy
-├── tests/             # 1,569-case Python unit & edge-case matrix
+├── tests/             # 1,585-case Python unit & edge-case matrix
 ├── outreach/          # Outreach playbook & grant/audit/beta email templates
 └── .github/workflows/ # CI (Linux/macOS/Windows + Rust + Z3), GitHub Pages, OpenSSF Scorecard
 ```
@@ -333,7 +333,7 @@ See [`docs/COOKBOOK_REPLACE_ONE_PARSER.md`](docs/COOKBOOK_REPLACE_ONE_PARSER.md)
 
 ## Honest Non-Goals (Current Alpha)
 
-- **Reference oracle + native compiler:** Python reference compiler runs alongside native `wimp-rs` (`v0.3.0-alpha.1` workspace pending tag); both enforce the single unified v0.3 syntax ([`docs/GRAMMAR.ebnf`](docs/GRAMMAR.ebnf)) and reject legacy keywords.
+- **Reference oracle + native compiler:** Python reference compiler runs alongside native `wimp-rs` (`v0.3.0-alpha.1` tagged release); both enforce the single unified v0.3 syntax ([`docs/GRAMMAR.ebnf`](docs/GRAMMAR.ebnf)) and reject legacy keywords.
 - **No constant-time execution guarantee** and **no guaranteed RAM/swap erasure (zeroization)** claim.
 - **No independent external security audit yet** (self-tested + fuzz + Z3 only; see [`LEVEL5_ROADMAP.md`](LEVEL5_ROADMAP.md) `D7`/`D8`).
 
