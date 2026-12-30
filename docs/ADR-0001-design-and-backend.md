@@ -30,7 +30,7 @@
 | Bidirectional parse + build | Yes (declared mode) | `deku` yes; `nom` parse-only | Parse-focused | Python/Java (`v0.11+`); partial elsewhere | Yes (F*/C/Rust) |
 | Zero-copy views | Yes (cursor / single-borrow) | Yes (lifetimes) | Incremental stream | Partial | Yes |
 | Built-in `untrusted` default + safe sinks | Yes (language rule) | Library wrappers only | No | No | No |
-| Built-in `secret` leak blocking + `reveal()` | Yes (compile error + audit) | Library wrappers only | No | No | No |
+| Built-in `!T` secret leak blocking + `unseal ... because` *(was `reveal()`)* | Yes (compile error + audit) | Library wrappers only | No | No | No |
 | SARIF audit manifest | Yes (`lang audit`) | No | No | No | No |
 | Streaming TCP | `NeedMore(n)` (M1/M2) | `nom::streaming` | Native | Limited | Partial |
 | Formal proofs | Planned (Kani/Z3 M2) | External (`kani`) | No | No | Native (F*/Z3) |

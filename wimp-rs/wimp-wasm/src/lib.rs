@@ -20,7 +20,7 @@ use wimp_runtime::{
 };
 
 const MAX_ALLOC_BYTES: usize = 4 * 1024 * 1024;
-const WIMP_VERSION: &str = "0.2.0-alpha.1";
+const WIMP_VERSION: &str = "0.3.0-alpha.1";
 
 thread_local! {
     static LAST_OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };

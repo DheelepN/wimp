@@ -193,7 +193,7 @@ fn handle_message(msg: &str, docs: &mut HashMap<String, String>) -> Option<Vec<S
     let id = extract_id(msg);
     match method.as_str() {
         "initialize" => Some(vec![format!(
-            "{{\"jsonrpc\":\"2.0\",\"id\":{id},\"result\":{{\"capabilities\":{{\"textDocumentSync\":1,\"hoverProvider\":true,\"codeActionProvider\":true}},\"serverInfo\":{{\"name\":\"wimp-lsp\",\"version\":\"0.2.0-alpha.1\"}}}}}}"
+            "{{\"jsonrpc\":\"2.0\",\"id\":{id},\"result\":{{\"capabilities\":{{\"textDocumentSync\":1,\"hoverProvider\":true,\"codeActionProvider\":true}},\"serverInfo\":{{\"name\":\"wimp-lsp\",\"version\":\"0.3.0-alpha.1\"}}}}}}"
         )]),
         "initialized" => None,
         "textDocument/didOpen" | "textDocument/didChange" => {

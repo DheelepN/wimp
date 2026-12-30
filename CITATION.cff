@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use WIMP (Wire Integrity & Memory-safe Programming) in research or tooling, please cite it using this metadata."
-title: "WIMP — Wire Integrity & Memory-safe Programming (v0.2.0-alpha.2)"
-version: "0.2.0-alpha.2"
-date-released: "2026-12-29"
+title: "WIMP — Wire Integrity & Memory-safe Programming (v0.3.0-alpha.1)"
+version: "0.3.0-alpha.1"
+date-released: "2026-12-30"
 license:
   - MIT
   - Apache-2.0

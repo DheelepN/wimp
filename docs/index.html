@@ -34,7 +34,7 @@
         <a href="#specs">Specs</a>
         <a href="https://github.com/DheelepN/wimp">Source</a>
       </nav>
-      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.2.0-alpha.2</a>
+      <a class="ver-pill" href="https://github.com/DheelepN/wimp/releases">v0.3.0-alpha.1</a>
     </div>
   </header>
 
@@ -54,7 +54,7 @@
             <a class="btn btn-secondary" href="https://github.com/DheelepN/wimp">View on GitHub</a>
           </div>
           <p class="hero-meta">
-            <code>wimp-rs v0.2.0-alpha.1</code> (Rust) · <code>v0.1.0a1</code> (Python reference) · Honest alpha (~Level 4.7, unaudited).
+            <code>wimp-rs v0.3.0-alpha.1</code> (Rust) · <code>v0.1.0a1</code> (Python reference) · Honest alpha (~Level 4.7, unaudited).
             Renamed from provisional <code>seclang</code> to avoid ModSecurity <code>SecLang</code>.
           </p>
         </div>
@@ -77,11 +77,11 @@
         <div class="cols-3">
           <div>
             <h3>Boundary-Safe</h3>
-            <p>Every external slice starts <code>untrusted</code>. Budgeted binary layouts (<code>expand_budget</code>, explicit endianness, <code>strict</code> / <code>canonical_build</code>) and sink-specific validators block unvalidated data from reaching <code>exec()</code>, logs, or CSV exports.</p>
+            <p>Every external slice starts <code>?T</code> (untrusted). Budgeted binary layouts (<code>wire [be|le, cap N, strict|canonical_build]</code>) and <code>|&gt; verify</code> validators block unvalidated data from reaching <code>sink exec|log|print|csv</code>.</p>
           </div>
           <div>
             <h3>Auditable</h3>
-            <p><code>secret</code> types cannot be printed or logged directly. Every <code>reveal()</code> requires an explicit reason recorded in deterministic JSON and SARIF 2.1.0 audit manifests, paired with <code>14/14</code> Z3 <code>QF_BV</code> bounded safety proofs.</p>
+            <p><code>!T</code> (secret) types cannot reach <code>sink</code> exits or accidental logs. Every <code>unseal x because "..."</code> requires an explicit reason recorded in deterministic JSON and SARIF 2.1.0 audit manifests, paired with <code>14/14</code> Z3 <code>QF_BV</code> bounded safety proofs.</p>
           </div>
           <div>
             <h3>Zero Lock-In</h3>
@@ -146,7 +146,7 @@ sec = WimpNative(<span class="str">"target/release/libwimp_runtime.so"</span>)
 
           <div class="side-note">
             <h3>Run it locally</h3>
-            <p>Both the Python reference compiler (<code>v0.1.0a1</code>) and the zero-dependency Rust workspace (<code>wimp-rs v0.2.0-alpha.1</code>) build and test offline.</p>
+            <p>Both the Python reference compiler (<code>v0.1.0a1</code>) and the zero-dependency Rust workspace (<code>wimp-rs v0.3.0-alpha.1</code>) build and test offline.</p>
             <div class="install-box">
 git clone https://github.com/DheelepN/wimp.git<br/>
 cd wimp<br/>
@@ -177,7 +177,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
           <div class="kpi"><strong>1.18B+</strong><span>Cumulative fuzz execs (1B AWS · 100M WSL2 · 45M+ CI/libFuzzer · 10M AST/IR · 600k Kaggle) · 0 panics</span></div>
           <div class="kpi"><strong>52.5M pps</strong><span>Zero-alloc Rust DNS on x86_64 (50.1M on Graviton3 ARM64)</span></div>
           <div class="kpi"><strong>14 / 14</strong><span>Z3 QF_BV SMT proofs verified UNSAT on both arches</span></div>
-          <div class="kpi"><strong>1,568 / 1,568</strong><span>Python matrix tests · 27/27 .wimp/.wsec specs · 0 clippy warnings</span></div>
+          <div class="kpi"><strong>1,569 / 1,569</strong><span>Python matrix tests · 27/27 unified v0.3 .wimp/.wsec specs · 0 clippy warnings</span></div>
         </div>
 
         <div class="sw-row" role="group" aria-label="Benchmark dataset">
@@ -382,7 +382,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
               <li><strong>No constant-time execution</strong> guarantee across architectures.</li>
               <li><strong>No memory erasure / zeroization</strong> guarantee for RAM or swap.</li>
               <li><strong>No independent external security audit yet</strong> (self-tested, fuzzed, and Z3-checked only).</li>
-              <li><strong>Dual frontends in transition:</strong> Python reference compiler (<code>wimp</code>) runs alongside native <code>wimp-rs v0.2.0-alpha.1</code>; all internal crates, CLI, C ABI, and specs (<code>.wimp</code>/<code>.wsec</code>) are renamed off <code>seclang</code> / <code>.sec</code>.</li>
+              <li><strong>Reference oracle + native compiler:</strong> Python reference compiler (<code>wimp</code>) serves as differential oracle alongside native <code>wimp-rs</code>; both enforce the single unified v0.3 syntax (<a href="GRAMMAR.ebnf"><code>GRAMMAR.ebnf</code></a>) and reject legacy forms.</li>
             </ul>
           </div>
         </div>
@@ -396,11 +396,11 @@ cargo clippy --locked --offline --all-targets -- -D warnings
               <tr><th>D1</th><td>Native compiler &amp; core</td><td>Zero-dep <code>wimp-rs</code> real <strong>AST &rarr; Parser &rarr; IR &rarr; flow-sensitive typechecker &rarr; IR-driven codegen</strong> (<code>19/19</code> Rust tests, <code>0</code> clippy warnings), 27/27 specs + 20/20 rule codes diff-checked (Python kept as reference oracle), <code>NeedMore</code> streaming, <code>10M</code> AST/IR fuzz (<code>0</code> panics)</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D2</th><td>Performance &amp; targets</td><td>AWS <code>x86_64</code> + Graviton3, <code>Release</code> 7/7 GREEN, wheel, <strong>full bench suite</strong>: C11, Py, <code>hickory-proto</code> (7.36M), <code>httparse</code> (19.32M), <code>nom</code> (1.35B), <code>deku</code> (223.73M), <strong><code>EverParse 3D</code> (301.15M)</strong>, <strong><code>Zeek Spicy</code> (744.2k)</strong>, <strong><code>Kaitai</code> (501.1k)</strong> vs <code>wimp_dns_zeroalloc</code> (68.92M)</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D3</th><td>Protocol ecosystem</td><td>27/27 specs (zero <code>.sec</code>), 26-protocol API, <code>wireshark_wimp.lua</code> passed under <code>tshark</code>, <strong>1,000-pkt <code>tshark</code>/<code>dnspython</code> diff corpus PASS</strong> (<code>800</code> valid / <code>200</code> rejected), <code>triage</code>/<code>dns-check</code>/<code>http-check</code> CLIs</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
-              <tr><th>D4</th><td>Verification &amp; fuzzing</td><td>1.18B+ batch/libFuzzer execs (<code>0</code> panics, incl. <code>11.9M</code> <code>libFuzzer+ASan</code>), 18/18 CVE replays, <strong><code>Kani 5/5 SUCCESSFUL</code></strong>, 14/14 Z3 UNSAT, <strong><code>ASan</code>/<code>UBSan</code>/<code>TSan</code>/<code>MSan</code> nightly PASS</strong>, 1,568 Py + 19 Rust tests, <code>.clusterfuzzlite/</code> + <strong>3-target <code>cargo-fuzz</code> / Google OSS-Fuzz bundle</strong></td><td>External <code>google/oss-fuzz</code> acceptance</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">1 EXT</span></td></tr>
+              <tr><th>D4</th><td>Verification &amp; fuzzing</td><td>1.18B+ batch/libFuzzer execs (<code>0</code> panics, incl. <code>11.9M</code> <code>libFuzzer+ASan</code>), 18/18 CVE replays, <strong><code>Kani 5/5 SUCCESSFUL</code></strong>, 14/14 Z3 UNSAT, <strong><code>ASan</code>/<code>UBSan</code>/<code>TSan</code>/<code>MSan</code> nightly PASS</strong>, 1,569 Py + 22 Rust tests, <code>.clusterfuzzlite/</code> + <strong>3-target <code>cargo-fuzz</code> / Google OSS-Fuzz bundle</strong></td><td>External <code>google/oss-fuzz</code> acceptance</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">1 EXT</span></td></tr>
               <tr><th>D5</th><td>Supply chain &amp; legal</td><td><code>MIT OR Apache-2.0</code> (+ root <code>LICENSE</code>), DCO, <strong>OpenPGP public key</strong> (<code>security-pgp.asc</code>), <strong><code>main</code> branch protection</strong>, <strong>OpenSSF badge #19014 (91%, <code>InProgress</code>)</strong>, SHA-pinned workflows/Docker/pip, <code>permissions: read-all</code>, zero <code>.wasm</code>, <strong>CodeQL v4 3/3</strong>, <strong>Scorecard 10 &rarr; 3 repo alerts</strong>, SLSA, 2-VM repro, SARIF gate</td><td>Age &ge;90d, &ge;2 reviewers, badge 91%&rarr;100% <em>(trademarks deferred)</em></td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">EXT/TIME</span></td></tr>
-              <tr><th>D6</th><td>Developer experience</td><td><code>fmt</code>/<code>doc</code>/<code>new</code>/<code>triage</code>/<code>dns-check</code>/<code>http-check</code>/<code>pkg</code>, LSP hover + quick-fixes (<code>&lt;100 ms</code>), <code>install.html</code>, <code>non-goals.html</code>, CI Wasm playground (<code>16/16</code>)</td><td>&ge;10 beta testers survey, VS Code publish</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">2 OPEN</span></td></tr>
+              <tr><th>D6</th><td>Developer experience</td><td><code>fmt</code>/<code>doc</code>/<code>new</code>/<code>triage</code>/<code>dns-check</code>/<code>http-check</code>/<code>pkg</code> (live Cloudflare Worker HTTPS installs), distinct <code>.wimp</code>/<code>.wsec</code> icons, LSP hover + quick-fixes (<code>&lt;100 ms</code>), <code>GRAMMAR.ebnf</code>, <code>install.html</code>, <code>non-goals.html</code>, CI Wasm playground (<code>16/16</code>)</td><td>&ge;10 beta testers survey, VS Code publish</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">2 OPEN</span></td></tr>
               <tr><th>D7</th><td>Independent audit</td><td>Outreach audit pitch templates prepared</td><td>&ge;1 third-party audit, &ge;10 external reviewers</td><td><span class="tag tag-todo">OPEN (EXT)</span></td></tr>
-              <tr><th>D8</th><td>Adoption &amp; governance</td><td><code>WIMP</code>/<code>.wsec</code>/<code>.wimp</code> identity, public repo (<strong>100% Community Profile</strong>, Discussions, <code>CODE_OF_CONDUCT.md</code>), <code>v0.2.0-alpha.2</code> released for Zenodo, live Pages + Worker registry, <code>GOVERNANCE.md</code>, <code>CITATION.cff</code>, 5 Gmail drafts</td><td>Verify Zenodo DOI, &ge;2 maintainers, &ge;3 external integrations, 500+ waves</td><td><span class="tag tag-prog">PARTIAL</span></td></tr>
+              <tr><th>D8</th><td>Adoption &amp; governance</td><td><code>WIMP</code>/<code>.wsec</code>/<code>.wimp</code> identity, unified v0.3 syntax, public repo (<strong>100% Community Profile</strong>, Discussions, <code>CODE_OF_CONDUCT.md</code>), <code>v0.3.0-alpha.1</code> release, live Pages + Worker registry, <code>GOVERNANCE.md</code>, <code>CITATION.cff</code>, 5 Gmail drafts</td><td>Verify Zenodo DOI, &ge;2 maintainers, &ge;3 external integrations, 500+ waves</td><td><span class="tag tag-prog">PARTIAL</span></td></tr>
             </tbody>
           </table>
         </div>

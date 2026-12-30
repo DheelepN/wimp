@@ -50,7 +50,7 @@
 | **Cumulative fuzzing** | **`1,100,600,000`** execs · **`0`** crashes/panics | AWS `x86_64` (`500M`) + `ARM64` (`500M`) + WSL2 (`100M`) + Kaggle v5 (`600k`) |
 | **Zero-alloc Rust DNS** | **`52.52M pps`** (`19.04 ns`) `x86_64` · **`50.10M pps`** (`19.96 ns`) `ARM64` | [`benchmarks/aws_burst/summary.json`](benchmarks/aws_burst/summary.json) (`overflow-checks = true`) |
 | **Bounded formal proofs** | **`14 / 14`** Z3 `QF_BV` SMT proofs **`UNSAT`** | [`proofs/all_kernels_z3.py`](proofs/all_kernels_z3.py) (DNS, HTTP/1.1, PCAP, IPv4/TCP, TLS 1.3, ASN.1) |
-| **Tests & specs** | **`1,549 / 1,549`** Python tests · **`25 / 25`** `.wsec`/`.wimp` specs · **`0`** clippy warnings | Linux, Windows, AWS `x86_64` & `ARM64`, `rustc 1.101.0` |
+| **Tests & specs** | **`1,569 / 1,569`** Python tests · **`22 / 22`** Rust tests · **`27 / 27`** unified v0.3 `.wsec`/`.wimp` specs · **`0`** clippy warnings | Linux, Windows, AWS `x86_64` & `ARM64`, `rustc 1.101.0` |
 
 ---
 
@@ -117,7 +117,7 @@ flowchart LR
 
 > Comparing architectural trade-offs without hiding where WIMP is still early or slower.
 
-| Feature | **WIMP** `v0.2.0-alpha.1` | C (hand-rolled) | Python (`struct`/Scapy) | Rust (`nom`/`deku`) | Zeek Spicy | Kaitai Struct | EverParse |
+| Feature | **WIMP** `v0.3.0-alpha.1` | C (hand-rolled) | Python (`struct`/Scapy) | Rust (`nom`/`deku`) | Zeek Spicy | Kaitai Struct | EverParse |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Memory safety by default | Yes (Rust runtime) | No | Yes | Yes | Yes | Host-dependent | Yes (verified C) |
 | Built-in `untrusted` taint & `secret` types | **Yes** | No | No | Manual newtypes | No | No | No |
@@ -229,7 +229,7 @@ python -m wimp.cli run specs/demo.wimp
 ```
 
 <details>
-<summary><strong>Native Rust Workspace (<code>wimp-rs v0.2.0-alpha.1</code>), PCAP triage &amp; Python/C drop-in</strong></summary>
+<summary><strong>Native Rust Workspace (<code>wimp-rs v0.3.0-alpha.1</code>), PCAP triage &amp; Python/C drop-in</strong></summary>
 
 ```bash
 cd wimp-rs
@@ -263,7 +263,7 @@ See [`docs/COOKBOOK_REPLACE_ONE_PARSER.md`](docs/COOKBOOK_REPLACE_ONE_PARSER.md)
 ├── bridges/           # Wireshark Lua dissector stub (wireshark_wimp.lua)
 ├── dist_{rust,c,py}/  # Sample generated artifacts (Rust crate, C11/C++17 header, Python)
 ├── docs/              # GitHub Pages site, SVG assets, cookbook, ADR & launch strategy
-├── tests/             # 1,549-case Python unit & edge-case matrix
+├── tests/             # 1,569-case Python unit & edge-case matrix
 ├── outreach/          # Outreach playbook & grant/audit/beta email templates
 └── .github/workflows/ # CI (Linux/macOS/Windows + Rust + Z3), GitHub Pages, OpenSSF Scorecard
 ```
@@ -274,10 +274,9 @@ See [`docs/COOKBOOK_REPLACE_ONE_PARSER.md`](docs/COOKBOOK_REPLACE_ONE_PARSER.md)
 
 ## Honest Non-Goals (Current Alpha)
 
-- **Dual frontend in transition:** Python-hosted reference compiler runs alongside `wimp-rs v0.2.0-alpha.1` (full AST/codegen parity in Rust is still in progress).
+- **Reference oracle + native compiler:** Python reference compiler runs alongside native `wimp-rs` (`v0.3.0-alpha.1` workspace pending tag); both enforce the single unified v0.3 syntax ([`docs/GRAMMAR.ebnf`](docs/GRAMMAR.ebnf)) and reject legacy keywords.
 - **No constant-time execution guarantee** and **no guaranteed RAM/swap erasure (zeroization)** claim.
 - **No independent external security audit yet** (self-tested + fuzz + Z3 only; see [`LEVEL5_ROADMAP.md`](LEVEL5_ROADMAP.md) `D7`/`D8`).
-- **Provisional internal paths:** `wimp/` and `wimp-rs/` retain earlier working identifiers pending the `v0.2.0` rename.
 
 ---
 
@@ -291,7 +290,7 @@ Machine-readable metadata lives in [`CITATION.cff`](CITATION.cff) and [`.zenodo.
 @software{wimp_2026,
   title   = {WIMP --- Wire Integrity \& Memory-safe Programming},
   author  = {{WIMP Contributors}},
-  version = {0.2.0-alpha.1},
+  version = {0.3.0-alpha.1},
   year    = {2026},
   url     = {https://github.com/DheelepN/wimp},
   license = {MIT OR Apache-2.0}

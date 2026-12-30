@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "wimp-cli"
-version = "0.2.0-alpha.1"
+version = "0.3.0-alpha.1"
 dependencies = [
  "wimp-core",
  "wimp-runtime",
@@ -12,15 +12,15 @@ dependencies = [
 
 [[package]]
 name = "wimp-core"
-version = "0.2.0-alpha.1"
+version = "0.3.0-alpha.1"
 
 [[package]]
 name = "wimp-runtime"
-version = "0.2.0-alpha.1"
+version = "0.3.0-alpha.1"
 
 [[package]]
 name = "wimp-wasm"
-version = "0.2.0-alpha.1"
+version = "0.3.0-alpha.1"
 dependencies = [
  "wimp-core",
  "wimp-runtime",

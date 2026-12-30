@@ -90,7 +90,7 @@ impl CheckResult {
             }
         }
         format!(
-            "{{\"version\":\"2.1.0\",\"$schema\":\"https://json.schemastore.org/sarif-2.1.0.json\",\"runs\":[{{\"tool\":{{\"driver\":{{\"name\":\"wimp-rs\",\"version\":\"0.2.0-alpha.1\"}}}},\"results\":[{}]}}]}}",
+            "{{\"version\":\"2.1.0\",\"$schema\":\"https://json.schemastore.org/sarif-2.1.0.json\",\"runs\":[{{\"tool\":{{\"driver\":{{\"name\":\"wimp-rs\",\"version\":\"0.3.0-alpha.1\"}}}},\"results\":[{}]}}]}}",
             items.join(",")
         )
     }

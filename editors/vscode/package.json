@@ -2,7 +2,7 @@
   "name": "wimp-lang",
   "displayName": "WIMP Language Support",
   "description": "Syntax highlighting, distinct .wimp/.wsec file icons, and live boundary-safety LSP diagnostics for .wimp and .wsec files.",
-  "version": "0.2.0-alpha.2",
+  "version": "0.3.0-alpha.1",
   "publisher": "wimp-lang",
   "license": "MIT OR Apache-2.0",
   "icon": "icons/wimp-extension.png",

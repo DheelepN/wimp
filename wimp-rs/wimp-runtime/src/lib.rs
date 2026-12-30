@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Zero-dependency hardened Rust runtime for wimp (v0.2.0-alpha.1).
+//! Zero-dependency hardened Rust runtime for wimp (v0.3.0-alpha.1).
 //!
 //! Includes:
 //! - Non-leaking `Secret<T>` (no Debug/Display/PartialEq/Eq/Hash/Clone/Copy)
