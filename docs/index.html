@@ -174,8 +174,8 @@ cargo clippy --locked --offline --all-targets -- -D warnings
         <p class="sec-lead">Verified AWS dual-architecture burst on 29 Dec 2026 (<code>c6i.xlarge</code> Xeon Platinum 8375C &amp; <code>c7g.xlarge</code> Graviton3, <code>rustc 1.101.0</code>, <code>overflow-checks = true</code>) plus Kaggle v5 Python results. All temporary AWS instances, security group, and S3 bucket were deleted and verified gone (<code>404</code> / <code>InvalidGroup.NotFound</code>).</p>
 
         <div class="kpis">
-          <div class="kpi"><strong>1.19B+</strong><span>Cumulative fuzz execs (1B AWS · 100M WSL2 · 45M+ CI/libFuzzer · 7M v0.3 validator/parser/AST · 10M AST/IR · 600k Kaggle) · 0 panics</span></div>
-          <div class="kpi"><strong>52.5M pps</strong><span>Zero-alloc Rust DNS on x86_64 (50.1M on Graviton3 ARM64)</span></div>
+          <div class="kpi"><strong>8 Bugs Fixed</strong><span>Caught by differential fuzz &amp; tests · Rust 47.3% lines (validators_ext 87.7%) · Py 72.1% stmts</span></div>
+          <div class="kpi"><strong>68.9M pps</strong><span>CI zero-alloc DNS (vs hickory-proto 7.36M full / EverParse 301M 12B hdr)</span></div>
           <div class="kpi"><strong>23 / 23</strong><span>Z3 QF_BV SMT proofs UNSAT (14 core + 9 extended incl. all 2³² IPv4, 2¹²⁸ IPv6 &amp; CIDR)</span></div>
           <div class="kpi"><strong>1,585 / 1,585</strong><span>Python tests · 26/26 Rust tests · 0/25k diff mismatches · ASan/UBSan/LSan 0 leaks (0 KB RSS delta)</span></div>
         </div>
@@ -194,21 +194,12 @@ cargo clippy --locked --offline --all-targets -- -D warnings
             </thead>
             <tbody>
               <tr>
-                <th>Minimal full-validation <code>C11 -O3</code> DNS (10M)</th>
-                <td class="mono">250.26M pps (4.00 ns)</td>
-                <td class="mono">227.51M pps (4.40 ns)</td>
-                <td><div class="bars">
-                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:100%"></div></div><span class="b-num">250.3</span></div>
-                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:90.9%"></div></div><span class="b-num">227.5</span></div>
-                </div></td>
-              </tr>
-              <tr>
                 <th><code>dns_validate_message_zeroalloc</code> (5M)</th>
                 <td class="mono">52.52M pps (19.04 ns)</td>
                 <td class="mono">50.10M pps (19.96 ns)</td>
                 <td><div class="bars">
-                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:21%"></div></div><span class="b-num">52.5</span></div>
-                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:20%"></div></div><span class="b-num">50.1</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:100%"></div></div><span class="b-num">52.5</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:95.4%"></div></div><span class="b-num">50.1</span></div>
                 </div></td>
               </tr>
               <tr>
@@ -216,8 +207,8 @@ cargo clippy --locked --offline --all-targets -- -D warnings
                 <td class="mono">13.02M pps (76.8 ns)</td>
                 <td class="mono">11.49M pps (87.0 ns)</td>
                 <td><div class="bars">
-                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:5.2%"></div></div><span class="b-num">13.0</span></div>
-                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:4.6%"></div></div><span class="b-num">11.5</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:24.8%"></div></div><span class="b-num">13.0</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:21.9%"></div></div><span class="b-num">11.5</span></div>
                 </div></td>
               </tr>
               <tr>
@@ -225,8 +216,8 @@ cargo clippy --locked --offline --all-targets -- -D warnings
                 <td class="mono">5.93M pps (168.6 ns)</td>
                 <td class="mono">5.31M pps (188.2 ns)</td>
                 <td><div class="bars">
-                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:2.4%"></div></div><span class="b-num">5.9</span></div>
-                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:2.1%"></div></div><span class="b-num">5.3</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:11.3%"></div></div><span class="b-num">5.9</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:10.1%"></div></div><span class="b-num">5.3</span></div>
                 </div></td>
               </tr>
               <tr>
@@ -234,15 +225,15 @@ cargo clippy --locked --offline --all-targets -- -D warnings
                 <td class="mono">3.79M pps (263.6 ns)</td>
                 <td class="mono">3.89M pps (257.3 ns)</td>
                 <td><div class="bars">
-                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:1.5%"></div></div><span class="b-num">3.8</span></div>
-                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:1.6%"></div></div><span class="b-num">3.9</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill x86" style="width:7.2%"></div></div><span class="b-num">3.8</span></div>
+                  <div class="b-row"><div class="b-track"><div class="b-fill arm" style="width:7.4%"></div></div><span class="b-num">3.9</span></div>
                 </div></td>
               </tr>
               <tr>
-                <th>24-target native fuzz (500M each)</th>
+                <th>24-target native fuzz (volume check, not coverage)</th>
                 <td class="mono">52.548 s · 9.52M/s · 0 panics</td>
                 <td class="mono">36.527 s · 13.69M/s · 0 panics</td>
-                <td class="mono">115,880,050 accepted</td>
+                <td class="mono">See External Parsers tab &amp; coverage JSONs</td>
               </tr>
               <tr>
                 <th>Compression bomb (2,143 B → &gt;4,096 B cap)</th>
@@ -252,6 +243,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
               </tr>
             </tbody>
           </table>
+          <p style="margin:10px 0 0;font-size:0.83rem;color:#4b5563"><em>Micro-loop footnote:</em> a minimal hand-written <code>C11 -O3</code> DNS loop measured <code>250.26M</code> / <code>227.51M pps</code> but omits rollback, multi-record looping, trailing-byte rejection, and <code>overflow-checks = true</code> (not apples-to-oranges comparable; use <strong>External Parsers (CI)</strong> tab). <em>No third-party lab has reproduced these runs yet;</em> re-run offline via <code>scripts/reproduce.sh</code> or inspect GitHub-hosted clean-VM CI runs.</p>
           <div class="legend">
             <span><i style="background:#5b21b6"></i>x86_64 (c6i.xlarge)</span>
             <span><i style="background:#1d5bd6"></i>ARM64 (c7g.xlarge)</span>
@@ -415,7 +407,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
               <tr><th>D1</th><td>Native compiler &amp; core</td><td>Zero-dep <code>wimp-rs</code> real <strong>AST &rarr; Parser &rarr; IR &rarr; flow-sensitive typechecker &rarr; IR-driven codegen</strong> (<code>19/19</code> Rust tests, <code>0</code> clippy warnings), 27/27 specs + 20/20 rule codes diff-checked (Python kept as reference oracle), <code>NeedMore</code> streaming, <code>10M</code> AST/IR fuzz (<code>0</code> panics)</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D2</th><td>Performance &amp; targets</td><td>AWS <code>x86_64</code> + Graviton3, <code>Release</code> 7/7 GREEN, wheel, <strong>full bench suite</strong>: C11, Py, <code>hickory-proto</code> (7.36M), <code>httparse</code> (19.32M), <code>nom</code> (1.35B), <code>deku</code> (223.73M), <strong><code>EverParse 3D</code> (301.15M)</strong>, <strong><code>Zeek Spicy</code> (744.2k)</strong>, <strong><code>Kaitai</code> (501.1k)</strong> vs <code>wimp_dns_zeroalloc</code> (68.92M)</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D3</th><td>Protocol ecosystem</td><td>27/27 specs (zero <code>.sec</code>), 26-protocol API, <code>wireshark_wimp.lua</code> passed under <code>tshark</code>, <strong>1,000-pkt <code>tshark</code>/<code>dnspython</code> diff corpus PASS</strong> (<code>800</code> valid / <code>200</code> rejected), <code>triage</code>/<code>dns-check</code>/<code>http-check</code> CLIs</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
-              <tr><th>D4</th><td>Verification &amp; fuzzing</td><td>1.18B+ batch/libFuzzer execs (<code>0</code> panics, incl. <code>11.9M</code> <code>libFuzzer+ASan</code>), 18/18 CVE replays, <strong><code>Kani 5/5 SUCCESSFUL</code></strong>, 14/14 Z3 UNSAT, <strong><code>ASan</code>/<code>UBSan</code>/<code>TSan</code>/<code>MSan</code> nightly PASS</strong>, 1,569 Py + 22 Rust tests, <code>.clusterfuzzlite/</code> + <strong>3-target <code>cargo-fuzz</code> / Google OSS-Fuzz bundle</strong></td><td>External <code>google/oss-fuzz</code> acceptance</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">1 EXT</span></td></tr>
+              <tr><th>D4</th><td>Verification &amp; fuzzing</td><td><code>llvm-cov</code> Rust 47.3% lines (<code>validators_ext</code> 87.7%) &amp; Python 72.1% stmts, 8 real bugs caught &amp; fixed, 18/18 CVE replays, <strong><code>Kani 5/5 SUCCESSFUL</code></strong>, 23/23 Z3 UNSAT, <code>ASan</code>/<code>UBSan</code>/<code>LSan</code> PASS (0 KB RSS delta), 1,585 Py + 26 Rust tests, <code>.clusterfuzzlite/</code> + 3 <code>cargo-fuzz</code> harnesses</td><td>No public <code>google/oss-fuzz</code> project yet; third-party repro</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">EXT</span></td></tr>
               <tr><th>D5</th><td>Supply chain &amp; legal</td><td><code>MIT OR Apache-2.0</code> (+ root <code>LICENSE</code>), DCO, <strong>OpenPGP public key</strong> (<code>security-pgp.asc</code>), <strong><code>main</code> branch protection</strong>, <strong>OpenSSF badge #19014 (91%, <code>InProgress</code>)</strong>, SHA-pinned workflows/Docker/pip, <code>permissions: read-all</code>, zero <code>.wasm</code>, <strong>CodeQL v4 3/3</strong>, <strong>Scorecard 10 &rarr; 3 repo alerts</strong>, SLSA, 2-VM repro, SARIF gate</td><td>Age &ge;90d, &ge;2 reviewers, badge 91%&rarr;100% <em>(<code>WIMP&trade;</code> + <code>TRADEMARK.md</code> live; formal reg deferred)</em></td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">EXT/TIME</span></td></tr>
               <tr><th>D6</th><td>Developer experience</td><td><code>fmt</code>/<code>doc</code>/<code>new</code>/<code>triage</code>/<code>dns-check</code>/<code>http-check</code>/<code>pkg</code> (live Cloudflare Worker HTTPS installs), distinct <code>.wimp</code>/<code>.wsec</code> icons, LSP hover + quick-fixes (<code>&lt;100 ms</code>), <code>GRAMMAR.ebnf</code>, <code>install.html</code>, <code>non-goals.html</code>, CI Wasm playground (<code>16/16</code>)</td><td>&ge;10 beta testers survey, VS Code publish</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">2 OPEN</span></td></tr>
               <tr><th>D7</th><td>Independent audit</td><td>Outreach audit pitch templates prepared</td><td>&ge;1 third-party audit, &ge;10 external reviewers</td><td><span class="tag tag-todo">OPEN (EXT)</span></td></tr>

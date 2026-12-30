@@ -1,0 +1,66 @@
+{
+  "tool": "python3 stdlib trace + ast.stmt (statement coverage; excludes imports/docstrings/blanks; NOT branch coverage)",
+  "python": "3.10.12",
+  "tests_run": 1585,
+  "tests_ok": true,
+  "overall_statement_pct": 72.1,
+  "executed_lines": 1767,
+  "statement_lines": 2452,
+  "files": {
+    "__init__.py": {
+      "executed_lines": 0,
+      "statement_lines": 1,
+      "pct": 0.0
+    },
+    "ast.py": {
+      "executed_lines": 6,
+      "statement_lines": 124,
+      "pct": 4.8
+    },
+    "cli.py": {
+      "executed_lines": 34,
+      "statement_lines": 58,
+      "pct": 58.6
+    },
+    "codegen.py": {
+      "executed_lines": 18,
+      "statement_lines": 22,
+      "pct": 81.8
+    },
+    "diagnostics.py": {
+      "executed_lines": 8,
+      "statement_lines": 25,
+      "pct": 32.0
+    },
+    "interpreter.py": {
+      "executed_lines": 66,
+      "statement_lines": 152,
+      "pct": 43.4
+    },
+    "lexer.py": {
+      "executed_lines": 133,
+      "statement_lines": 157,
+      "pct": 84.7
+    },
+    "parser.py": {
+      "executed_lines": 387,
+      "statement_lines": 451,
+      "pct": 85.8
+    },
+    "runtime.py": {
+      "executed_lines": 576,
+      "statement_lines": 792,
+      "pct": 72.7
+    },
+    "typecheck.py": {
+      "executed_lines": 363,
+      "statement_lines": 474,
+      "pct": 76.6
+    },
+    "validators_ext.py": {
+      "executed_lines": 176,
+      "statement_lines": 196,
+      "pct": 89.8
+    }
+  }
+}

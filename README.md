@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="#benchmarks"><img src="https://img.shields.io/badge/fuzz-1.18B%2B%20execs%20%7C%200%20panics-52e0a5?style=flat-square" alt="Fuzz executions" /></a>
+  <a href="benchmarks/DEEP_PROOF.md"><img src="https://img.shields.io/badge/bugs%20caught%20%26%20fixed-8-52e0a5?style=flat-square" alt="8 real bugs caught and fixed" /></a>
   <a href="proofs/all_kernels_z3.py"><img src="https://img.shields.io/badge/Z3%20SMT-14%2F14%20UNSAT-38bdf8?style=flat-square" alt="Z3 proofs" /></a>
   <a href="https://github.com/DheelepN/wimp/actions/workflows/formal-proofs.yml"><img src="https://img.shields.io/badge/Kani-5%2F5%20verified-52e0a5?style=flat-square" alt="Kani proofs" /></a>
   <a href="#protocol-specs"><img src="https://img.shields.io/badge/specs-30%20.wimp%2F.wsec-b7d7ff?style=flat-square" alt="30 .wimp/.wsec specs" /></a>
@@ -49,8 +49,8 @@
 
 | Metric | Verified Result | Source |
 | :--- | :--- | :--- |
-| **Cumulative fuzzing** | **`1,100,600,000`** execs · **`0`** crashes/panics | AWS `x86_64` (`500M`) + `ARM64` (`500M`) + WSL2 (`100M`) + Kaggle v5 (`600k`) |
-| **Zero-alloc Rust DNS** | **`52.52M pps`** (`19.04 ns`) `x86_64` · **`50.10M pps`** (`19.96 ns`) `ARM64` | [`benchmarks/aws_burst/summary.json`](benchmarks/aws_burst/summary.json) (`overflow-checks = true`) |
+| **Coverage & bugs found** | Rust **`47.3%`** lines (`validators_ext.rs` **`87.7%`**) · Python **`72.1%`** stmts (`validators_ext.py` **`89.8%`**) · **`8` real bugs caught & fixed** · `0` open panics | [`benchmarks/rust_coverage.txt`](benchmarks/rust_coverage.txt) · [`benchmarks/python_coverage.json`](benchmarks/python_coverage.json) |
+| **Zero-alloc Rust DNS** | **`68.92M pps`** CI (`ubuntu-latest`) · **`52.52M pps`** AWS `x86_64` · **`50.10M pps`** AWS `ARM64` | [`benchmarks/ext_parsers_report.json`](benchmarks/ext_parsers_report.json) · [`aws_burst/summary.json`](benchmarks/aws_burst/summary.json) |
 | **Bounded formal proofs** | **`23 / 23`** Z3 `QF_BV` SMT proofs **`UNSAT`** (`14` core + `9` extended incl. all $2^{32}$ IPv4, $2^{128}$ IPv6 & CIDR masks) | [`proofs/all_kernels_z3.py`](proofs/all_kernels_z3.py) · [`proofs/validators_ext_z3.py`](proofs/validators_ext_z3.py) |
 | **Tests & specs** | **`1,585 / 1,585`** Python tests · **`26 / 26`** Rust tests · **`30 / 30`** specs + **`5`** demo specs · **`0`** clippy warnings | Linux, Windows, AWS `x86_64` & `ARM64`, `rustc 1.101.0` |
 
@@ -141,7 +141,28 @@ flowchart LR
 ---
 
 <a id="benchmarks"></a>
-## Benchmarks (Verified AWS Dual-Architecture Burst · 29 Dec 2026)
+## Benchmarks: Production Parsers &amp; Clean-VM CI
+
+> **Reproducibility &amp; third-party status:** No independent external lab has reproduced these numbers yet. Every CI number below ran on **GitHub-hosted clean VMs** (`ubuntu-latest`), and [`scripts/reproduce.sh`](scripts/reproduce.sh) re-runs the full local verification suite offline in one command.  
+> Clean-VM runs (`c3ddaf8`): [`CI`](https://github.com/DheelepN/wimp/actions/runs/52675671806) · [`Formal Proofs`](https://github.com/DheelepN/wimp/actions/runs/52675671738) · [`Spec Audit Gate`](https://github.com/DheelepN/wimp/actions/runs/52675671850) · [`OpenSSF Scorecard`](https://github.com/DheelepN/wimp/actions/runs/52675671773) · `ext_parsers` CI runs [`52539203133`](https://github.com/DheelepN/wimp/actions/runs/52539203133) &amp; [`52538198298`](https://github.com/DheelepN/wimp/actions/runs/52538198298).
+
+### Production Parser Comparison (Primary Table · GitHub CI `ubuntu-latest`)
+
+Raw JSON: [`benchmarks/ext_parsers_report.json`](benchmarks/ext_parsers_report.json). Scope differences are labeled explicitly — **do not** compare 12-byte header-only rates directly against full message/smuggling validation:
+
+| Parser / Engine | Throughput | Scope (honest label) |
+| :--- | :---: | :--- |
+| `nom` (Rust) | `1,350.51M pps` | 12B DNS header only |
+| `EverParse 3D v2026.08.21` (C `-O3`) | `301.15M pps` (`3.32 ns`) | 12B DNS header only |
+| `deku` (Rust) | `223.73M pps` | 12B DNS header only |
+| **`wimp_dns_zeroalloc`** (Rust) | **`68.92M pps`** | Full QNAME + pointers + budget + trailing |
+| **`wimp_dns_message`** (Rust) | **`19.54M pps`** | Full allocating AST parse + checks |
+| `hickory-proto` (Rust) | `7.36M pps` | Full DNS message parse |
+| `Zeek Spicy v1.17.1` (`spicy-driver`) | `744.2k pps` (`1,343.7 ns`) | 12B hdr stream (`20k`; incl. CLI startup) |
+| `Kaitai Struct 0.11` (Python) | `501.1k pps` (`1,995.8 ns`) | 12B DNS header only |
+| `httparse` (Rust) vs **`wimp_http1`** | `19.32M` vs **`4.65M pps`** | Header-only vs full RFC 9112 §6.3 smuggling checks |
+
+### Author AWS Dual-Architecture Burst (`c6i.xlarge` &amp; `c7g.xlarge` · 29 Dec 2026)
 
 Raw evidence: [`benchmarks/aws_burst/summary.json`](benchmarks/aws_burst/summary.json) · [`report_x86_64_c6i_xlarge.json`](benchmarks/aws_burst/report_x86_64_c6i_xlarge.json) · [`report_arm64_c7g_xlarge.json`](benchmarks/aws_burst/report_arm64_c7g_xlarge.json).  
 Environments: Ubuntu 24.04 (`Linux 7.0.0-1021-aws`), `rustc 1.101.0` (`opt-level = 3`, **`overflow-checks = true`**), `gcc 13.3.0`, `Z3 4.8.12`, `DiG 9.18.39`. All temporary EC2 instances, security group, and S3 bucket were terminated/deleted and verified gone (`404` / `InvalidGroup.NotFound`).
@@ -155,18 +176,17 @@ xychart-beta
     bar [50.10, 11.49, 5.31, 3.89]
 ```
 
-*Left bar: `x86_64` (`c6i.xlarge`, Xeon Platinum 8375C @ 2.90GHz) · Right bar: `ARM64` (`c7g.xlarge`, AWS Graviton3 @ 2.6GHz). Minimal full-validation `C11 -O3` DNS loop (`250.26M` / `227.51M pps`) is omitted from the chart y-axis so the other bars remain legible — see the full table below.*
+*Left bar: `x86_64` (`c6i.xlarge`, Xeon Platinum 8375C @ 2.90GHz) · Right bar: `ARM64` (`c7g.xlarge`, AWS Graviton3 @ 2.6GHz).*
 
 | Benchmark / Gate | `x86_64` (`c6i.xlarge` Xeon 8375C) | `ARM64` (`c7g.xlarge` Graviton3) |
 | :--- | :---: | :---: |
 | `dns_validate_message_zeroalloc` (`5M` iters) | **`52,519,256.3 pps`** (`19.04 ns`) | **`50,095,182.3 pps`** (`19.96 ns`) |
-| Minimal full-validation `C11 -O3` DNS (`10M` iters) | `250,264,084.9 pps` (`4.00 ns`) | `227,510,977.8 pps` (`4.40 ns`) |
 | `DnsMessage::parse` (stack-512B bitmap) | `13,021,174.1 pps` (`76.8 ns`) | `11,493,124.2 pps` (`87.0 ns`) |
 | `tls_parse_stream` + SNI extraction | `5,931,007.0 pps` (`168.6 ns`) | `5,313,617.9 pps` (`188.2 ns`) |
 | `http1_parse_stream` (RFC 9112 smuggling-hardened) | `3,793,832.4 pps` (`263.6 ns`) | `3,886,402.7 pps` (`257.3 ns`) |
 | `LinearRegex` `(a+)+` at `n=500` | `18.7 µs` (no match) | `24.9 µs` (no match) |
 | Compression bomb (`2,143 B` → `>4,096 B` cap) | Rejected (`63.3 µs`) | Rejected (`61.7 µs`) |
-| 24-target native fuzz (`500M` iters each) | `52.548 s` · `9.52M/s` · **`0` panics** | `36.527 s` · `13.69M/s` · **`0` panics** |
+| 24-target native fuzz (`500M` iters each; volume check, not coverage) | `52.548 s` · `9.52M/s` · `0` panics | `36.527 s` · `13.69M/s` · `0` panics |
 | `cargo test --release` · `clippy -D warnings` | `core 2/2`, `runtime 5/5` · `rc=0` | `core 2/2`, `runtime 5/5` · `rc=0` |
 | `specs/*.wsec` Rust check · Z3 SMT proofs | `25/25` · **`14/14` `UNSAT`** | `25/25` · **`14/14` `UNSAT`** |
 | Python matrix · `ctypes` ↔ Rust parity | `1,549/1,549` · `10/10` exact | `1,549/1,549` · `10/10` exact |
@@ -174,8 +194,10 @@ xychart-beta
 
 > [!WARNING]
 > **Honest caveats:**
-> - Zero-alloc Rust DNS runs **`~4.5–4.8×` behind** the minimal full-validation `C11 -O3` loop (which omits staged label-boundary rollback, multi-record looping, trailing-byte rejection, and `overflow-checks = true`).
-> - On both AWS runners, `rustc --crate-type=cdylib` passed (`rc=0`), **but `clang -fsanitize=address,undefined` failed to link (`rc=1`)** because `--no-install-recommends` omitted `libclang-rt-18-dev`. `ASan/UBSan` passed earlier in WSL2 ([`benchmarks/wsl2_rust_v02_report.json`](benchmarks/wsl2_rust_v02_report.json)), and `.github/workflows/ci.yml` installs `libclang-rt-dev` on the `rust-workspace` job.
+> - **Lower-bound C11 micro-loop footnote (apples-to-oranges, NOT a primary comparison):** A hand-written minimal C11 `-O3` DNS loop measured `250.26M pps` (`x86_64`) / `227.51M pps` (`ARM64`), but omits staged label-boundary rollback, multi-record looping, trailing-byte rejection, and `overflow-checks = true`. Use the **production parser table** above for fair comparison.
+> - **Real coverage vs fuzz volume:** Raw exec counts (`1B+`) alone do not prove robustness. Measured coverage: Rust `llvm-cov` **`47.26%` lines / `53.98%` functions / `43.41%` regions** (`validators_ext.rs` **`87.69%`**, `wimp-runtime/src/lib.rs` `63.64%`, `typecheck.rs` `28.55%` under random tokens — [`benchmarks/rust_coverage.txt`](benchmarks/rust_coverage.txt); note `wimp-cli/src/{lsp,pkg}.rs` unit-test binary was omitted by the script glob); Python `trace` statement coverage **`72.1%`** (`1,767/2,452`, `validators_ext.py` **`89.8%`**, `parser.py` **`85.8%`** — [`benchmarks/python_coverage.json`](benchmarks/python_coverage.json)). Testing & differential fuzzing caught **8 real bugs** (3 Wave-0 + 5 v0.3, all fixed).
+> - **No public `google/oss-fuzz` project yet:** Repo contains `.clusterfuzzlite/` and `cargo-fuzz` harnesses only; external `google/oss-fuzz` acceptance has not happened.
+> - On both AWS runners, `rustc --crate-type=cdylib` passed (`rc=0`), **but `clang -fsanitize=address,undefined` failed to link (`rc=1`)** because `--no-install-recommends` omitted `libclang-rt-18-dev`. `ASan/UBSan/LSan` passed in WSL2 ([`benchmarks/deep_proof_report.json`](benchmarks/deep_proof_report.json)), and `.github/workflows/ci.yml` installs `libclang-rt-dev` on the `rust-workspace` job.
 
 <details>
 <summary><strong>Kaggle v5 Python benchmarks, ReDoS table, live DiG &amp; 3 real bugs caught</strong></summary>

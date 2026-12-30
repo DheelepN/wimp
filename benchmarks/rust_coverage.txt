@@ -1,0 +1,19 @@
+# Tool: rustup llvm-cov report (rustc 1.100.1, cargo test --workspace + fuzz-validators 200k + fuzz 200k + fuzz-compiler 50k)
+# Note: wimp-cli/src/{lsp,pkg}.rs unit tests ran in cargo test, but the wimp-cli test binary was omitted by the deps/* object glob.
+Filename                               Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+wimp-cli/src/lsp.rs                        325               325     0.00%          17                17     0.00%         212               212     0.00%           0                 0         -
+wimp-cli/src/main.rs                       924               578    37.45%          38                24    36.84%         518               307    40.73%           0                 0         -
+wimp-cli/src/pkg.rs                        719               719     0.00%          54                54     0.00%         497               497     0.00%           0                 0         -
+wimp-core/src/ast.rs                        30                11    63.33%           2                 0   100.00%          30                11    63.33%           0                 0         -
+wimp-core/src/codegen.rs                   177                77    56.50%          15                 6    60.00%         149                52    65.10%           0                 0         -
+wimp-core/src/ir.rs                         27                14    48.15%           9                 5    44.44%          26                13    50.00%           0                 0         -
+wimp-core/src/lib.rs                       385               141    63.38%          15                 4    73.33%         405               155    61.73%           0                 0         -
+wimp-core/src/parser.rs                    992               424    57.26%          48                 5    89.58%         978               395    59.61%           0                 0         -
+wimp-core/src/typecheck.rs                1244               915    26.45%          45                25    44.44%        1205               861    28.55%           0                 0         -
+wimp-runtime/src/lib.rs                   1358               545    59.87%          54                11    79.63%        1012               368    63.64%           0                 0         -
+wimp-runtime/src/parser_api.rs             331               283    14.50%          23                19    17.39%         240               204    15.00%           0                 0         -
+wimp-runtime/src/protocols.rs              670               336    49.85%          27                 5    81.48%         460               191    58.48%           0                 0         -
+wimp-runtime/src/validators_ext.rs         703                94    86.63%          42                 4    90.48%         601                74    87.69%           0                 0         -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                     7885              4462    43.41%         389               179    53.98%        6333              3340    47.26%           0                 0         -
