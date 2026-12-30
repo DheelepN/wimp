@@ -1,6 +1,6 @@
 // ARP header (RFC 826, strict fixed-length 28 bytes for IPv4-over-Ethernet)
 
-packet ArpPacket (big_endian, strict, reject_trailing = true) {
+wire ArpPacket [be, strict, reject_trailing = true] {
     htype: be16
     ptype: be16
     hlen: u8

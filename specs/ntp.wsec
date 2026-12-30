@@ -1,6 +1,6 @@
 // NTP v4 packet header (RFC 5905, 48 bytes)
 
-packet NtpHeader (big_endian, strict, reject_trailing = true) {
+wire NtpHeader [be, strict, reject_trailing = true] {
     li: u2
     version: u3
     mode: u3

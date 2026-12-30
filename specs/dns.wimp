@@ -1,6 +1,6 @@
 // Core DNS spec (RFC 6895 + RFC 1035 §§2.3.4, 4.1.4 + Rev 4/5 hardening)
 
-packet DnsHeader (big_endian, strict, reject_trailing = true) {
+wire DnsHeader [be, strict, reject_trailing = true] {
     id: u16
     qr: u1
     opcode: u4
@@ -18,16 +18,16 @@ packet DnsHeader (big_endian, strict, reject_trailing = true) {
     arcount: u16
 }
 
-packet DnsName (
-    big_endian,
+wire DnsName [
+    be,
     canonical_build,
     base = message_start,
     min_ptr_target = 12,
     max_wire_len = 255,
     require_label_boundary = true,
-    budget = msg.expand_budget
-) {
-    var wire = 1
+    budget = msg.cap
+] {
+    var wire_len = 1
     var resume_at = none
     repeat {
         let label_pos = here
@@ -43,8 +43,8 @@ packet DnsName (
                     }
                     end
                 }
-                wire += len + 1
-                require(wire <= max_wire_len)
+                wire_len += len + 1
+                require(wire_len <= max_wire_len)
                 charge(budget, len + 1)
                 label: bytes[len]
             }
@@ -63,7 +63,7 @@ packet DnsName (
     }
 }
 
-packet DnsMessage (big_endian, canonical_build, reject_trailing = true, expand_budget = 4096) {
+wire DnsMessage [be, cap 4096, canonical_build, reject_trailing = true] {
     header: DnsHeader
     questions: [DnsQuestion; header.qdcount]
     answers: [DnsRecord; header.ancount]
@@ -71,11 +71,11 @@ packet DnsMessage (big_endian, canonical_build, reject_trailing = true, expand_b
     extra: [DnsRecord; header.arcount]
 }
 
-fn lookup(msg: untrusted bytes) -> Result<Output, Error> {
-    let query = DnsMessage.parse(msg)?
-    let host = Hostname.parse(query.name)?
-    let safe_id = LogSafeText.from(query.header.id)?
-    log.info(query.header.id)
-    log.info(safe_id)
-    return exec("/usr/bin/dig", ["-q", host, "-t", "A"])
+guard lookup(msg: ?bytes) -> Result<Output, Error> {
+    let query = msg |> parse DnsMessage
+    let host = query.name |> verify Hostname
+    let safe_id = query.header.id |> verify LogSafeText
+    sink log query.header.id
+    sink log safe_id
+    sink exec "/usr/bin/dig" ["-q", host, "-t", "A"]
 }

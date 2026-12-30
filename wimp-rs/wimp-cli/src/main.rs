@@ -405,9 +405,9 @@ fn run_doc(file: &str) -> i32 {
     let res = check_source(&src, file);
     println!("# WIMP Spec Reference: `{file}`\n");
     println!("- Static status: **{}**", if res.is_ok() { "PASS" } else { "FAIL" });
-    println!("- Wire/packet layouts ({}): {}", res.packets.len(), if res.packets.is_empty() { "none".into() } else { res.packets.join(", ") });
+    println!("- Wire layouts ({}): {}", res.packets.len(), if res.packets.is_empty() { "none".into() } else { res.packets.join(", ") });
     println!("- Structs ({}): {}", res.structs.len(), if res.structs.is_empty() { "none".into() } else { res.structs.join(", ") });
-    println!("- Functions/guards ({}): {}", res.functions.len(), if res.functions.is_empty() { "none".into() } else { res.functions.join(", ") });
+    println!("- Guards ({}): {}", res.functions.len(), if res.functions.is_empty() { "none".into() } else { res.functions.join(", ") });
     println!("- Audit sites: `{}`", res.to_audit_json(file));
     if res.is_ok() { 0 } else { 1 }
 }

@@ -175,12 +175,30 @@ impl<'a> Parser<'a> {
                 let derives = self.parse_derive_attr()?;
                 self.expect_word("struct", "only `struct` supports `@derive(...)`")?;
                 prog.structs.push(self.parse_struct(derives)?);
-            } else if self.at_ident("packet") || self.at_ident("wire") {
+            } else if self.at_ident("wire") {
                 prog.packets.push(self.parse_packet()?);
             } else if self.eat_ident("struct").is_some() {
                 prog.structs.push(self.parse_struct(Vec::new())?);
-            } else if self.at_ident("fn") || self.at_ident("guard") {
+            } else if self.at_ident("guard") {
                 prog.functions.push(self.parse_fn()?);
+            } else if self.at_ident("packet") {
+                let tok = self.cur().clone();
+                return Err(Diagnostic {
+                    code: "SEC911",
+                    severity: "error",
+                    message: "legacy keyword `packet` was removed; use `wire Name [be|le, cap N, strict] { ... }`".into(),
+                    span: tok.span,
+                    hint: Some("replace `packet Name (...)` with `wire Name [...]`"),
+                });
+            } else if self.at_ident("fn") {
+                let tok = self.cur().clone();
+                return Err(Diagnostic {
+                    code: "SEC911",
+                    severity: "error",
+                    message: "legacy keyword `fn` was removed; use `guard name(...) { ... }`".into(),
+                    span: tok.span,
+                    hint: Some("replace `fn` with `guard`"),
+                });
             } else {
                 let tok = self.cur().clone();
                 let code = if tok.kind == TokKind::Op && matches!(tok.value.as_str(), "}" | ")" | "]")
@@ -193,7 +211,7 @@ impl<'a> Parser<'a> {
                     code,
                     severity: "error",
                     message: format!(
-                        "expected top-level `packet`, `wire`, `struct`, `fn`, or `guard`, found `{}`",
+                        "expected top-level `wire`, `struct`, or `guard`, found `{}`",
                         tok_label(&tok)
                     ),
                     span: tok.span,
@@ -268,8 +286,15 @@ impl<'a> Parser<'a> {
             let mut has_budget = false;
             let mut reject_trailing = true;
 
-            let close_op = if self.eat_op("(").is_some() {
-                Some(")")
+            let close_op = if self.at_op("(") {
+                let tok = self.cur().clone();
+                return Err(Diagnostic {
+                    code: "SEC910",
+                    severity: "error",
+                    message: "legacy `(...)` wire header was removed; use bracketed `[be|le, cap N, mode]`".into(),
+                    span: tok.span,
+                    hint: Some("example: wire DnsHeader [be, strict, reject_trailing = true]"),
+                });
             } else if self.eat_op("[").is_some() {
                 Some("]")
             } else {
@@ -282,7 +307,7 @@ impl<'a> Parser<'a> {
                         return Err(Diagnostic {
                             code: "SEC913",
                             severity: "error",
-                            message: format!("unclosed `{close}` in packet header"),
+                            message: format!("unclosed `{close}` in wire header"),
                             span: self.cur().span.clone(),
                             hint: None,
                         });
@@ -292,14 +317,41 @@ impl<'a> Parser<'a> {
                         return Err(Diagnostic {
                             code: "SEC912",
                             severity: "error",
-                            message: format!("invalid packet option `{}`", tok_label(&key_tok)),
+                            message: format!("invalid wire option `{}`", tok_label(&key_tok)),
                             span: key_tok.span,
                             hint: None,
                         });
                     }
                     self.advance();
                     match key_tok.value.as_str() {
-                        "big_endian" | "be" => {
+                        "big_endian" => {
+                            return Err(Diagnostic {
+                                code: "SEC912",
+                                severity: "error",
+                                message: "legacy option `big_endian` was removed; use `be`".into(),
+                                span: key_tok.span,
+                                hint: Some("replace `big_endian` with `be`"),
+                            });
+                        }
+                        "little_endian" => {
+                            return Err(Diagnostic {
+                                code: "SEC912",
+                                severity: "error",
+                                message: "legacy option `little_endian` was removed; use `le`".into(),
+                                span: key_tok.span,
+                                hint: Some("replace `little_endian` with `le`"),
+                            });
+                        }
+                        "expand_budget" => {
+                            return Err(Diagnostic {
+                                code: "SEC912",
+                                severity: "error",
+                                message: "legacy option `expand_budget = N` was removed; use `cap N`".into(),
+                                span: key_tok.span,
+                                hint: Some("replace `expand_budget = 4096` with `cap 4096`"),
+                            });
+                        }
+                        "be" => {
                             endian = Endianness::Big;
                             options.push(PacketOption {
                                 key: "endian".into(),
@@ -307,7 +359,7 @@ impl<'a> Parser<'a> {
                                 span: key_tok.span,
                             });
                         }
-                        "little_endian" | "le" => {
+                        "le" => {
                             endian = Endianness::Little;
                             options.push(PacketOption {
                                 key: "endian".into(),
@@ -339,7 +391,7 @@ impl<'a> Parser<'a> {
                         other => {
                             self.expect_op("=", None)?;
                             let val = self.parse_expr()?;
-                            if matches!(other, "expand_budget" | "budget" | "max_wire_len") {
+                            if matches!(other, "budget" | "max_wire_len") {
                                 has_budget = true;
                                 if let Expr::IntLit { value, .. } = &val {
                                     expand_budget = u64::try_from(*value).ok();
@@ -445,10 +497,28 @@ impl<'a> Parser<'a> {
         let mut is_secret = false;
         let mut is_untrusted = false;
         loop {
-            if self.eat_ident("secret").is_some() || self.eat_op("!").is_some() {
+            if self.eat_op("!").is_some() {
                 is_secret = true;
-            } else if self.eat_ident("untrusted").is_some() || self.eat_op("?").is_some() {
+            } else if self.eat_op("?").is_some() {
                 is_untrusted = true;
+            } else if self.at_ident("secret") {
+                let tok = self.cur().clone();
+                return Err(Diagnostic {
+                    code: "SEC910",
+                    severity: "error",
+                    message: "legacy type keyword `secret` was removed; use `!T`".into(),
+                    span: tok.span,
+                    hint: Some("replace `secret bytes` with `!bytes`"),
+                });
+            } else if self.at_ident("untrusted") {
+                let tok = self.cur().clone();
+                return Err(Diagnostic {
+                    code: "SEC910",
+                    severity: "error",
+                    message: "legacy type keyword `untrusted` was removed; use `?T`".into(),
+                    span: tok.span,
+                    hint: Some("replace `untrusted bytes` with `?bytes`"),
+                });
             } else {
                 break;
             }
@@ -520,8 +590,21 @@ impl<'a> Parser<'a> {
         let res = (|| {
             if tok.kind == TokKind::Ident {
                 match tok.value.as_str() {
-                    "let" | "var" | "secret" => {
+                    "let" | "var" => {
                         return self.parse_binding();
+                    }
+                    "secret" | "untrusted" => {
+                        return Err(Diagnostic {
+                            code: "SEC910",
+                            severity: "error",
+                            message: format!(
+                                "legacy binding keyword `{}` was removed; use `let x: {} = ...`",
+                                tok.value,
+                                if tok.value == "secret" { "!T" } else { "?T" }
+                            ),
+                            span: tok.span,
+                            hint: Some("example: let k: !bytes = env.secret(\"K\")"),
+                        });
                     }
                     "return" => {
                         self.advance();
@@ -561,7 +644,7 @@ impl<'a> Parser<'a> {
                     "sink" => {
                         self.advance();
                         let kind_tok =
-                            self.expect_ident("expected sink target (`exec`, `log`, or `print`)")?;
+                            self.expect_ident("expected sink target (`exec`, `log`, `print`, or `csv`)")?;
                         match kind_tok.value.as_str() {
                             "exec" => {
                                 let target = self.parse_primary()?;
@@ -573,7 +656,7 @@ impl<'a> Parser<'a> {
                                     span: tok.span,
                                 });
                             }
-                            "log" | "print" => {
+                            "log" | "print" | "csv" => {
                                 let arg = self.parse_expr()?;
                                 return Ok(Stmt::Sink {
                                     kind: kind_tok.value,
@@ -588,7 +671,7 @@ impl<'a> Parser<'a> {
                                     severity: "error",
                                     message: format!("unknown sink kind `{other}`"),
                                     span: kind_tok.span,
-                                    hint: Some("use `sink exec`, `sink log`, or `sink print`"),
+                                    hint: Some("use `sink exec`, `sink log`, `sink print`, or `sink csv`"),
                                 });
                             }
                         }
@@ -649,24 +732,25 @@ impl<'a> Parser<'a> {
 
     fn parse_binding(&mut self) -> Result<Stmt, Diagnostic> {
         let span = self.cur().span.clone();
-        let mut is_secret = false;
-        let mut is_untrusted = false;
-        let mut is_mut = false;
-        if self.eat_ident("secret").is_some() {
-            is_secret = true;
-        } else if self.eat_ident("untrusted").is_some() {
-            is_untrusted = true;
-        }
-        if self.eat_ident("var").is_some() {
-            is_mut = true;
+        let is_mut = if self.eat_ident("var").is_some() {
+            true
         } else {
             let _ = self.eat_ident("let");
-        }
-        if self.eat_ident("secret").is_some() {
-            is_secret = true;
-        }
-        if self.eat_ident("untrusted").is_some() {
-            is_untrusted = true;
+            false
+        };
+        if self.at_ident("secret") || self.at_ident("untrusted") {
+            let tok = self.cur().clone();
+            return Err(Diagnostic {
+                code: "SEC910",
+                severity: "error",
+                message: format!(
+                    "legacy binding keyword `{}` was removed; use `let name: {} = ...`",
+                    tok.value,
+                    if tok.value == "secret" { "!T" } else { "?T" }
+                ),
+                span: tok.span,
+                hint: Some("example: let k: !bytes = env.secret(\"K\")"),
+            });
         }
         let name_tok = self.expect_ident("expected variable name")?;
         let type_ann = if self.eat_op(":").is_some() {
@@ -678,8 +762,8 @@ impl<'a> Parser<'a> {
         let value = self.parse_expr()?;
         Ok(Stmt::Let {
             name: name_tok.value,
-            is_secret,
-            is_untrusted,
+            is_secret: false,
+            is_untrusted: false,
             is_mut,
             type_ann,
             value,
@@ -1011,40 +1095,13 @@ impl<'a> Parser<'a> {
                         span: tok.span,
                     })
                 }
-                "reveal" => {
-                    self.advance();
-                    self.expect_op("(", None)?;
-                    let val = self.parse_expr()?;
-                    let mut reason = Expr::StrLit {
-                        value: String::new(),
-                        span: tok.span.clone(),
-                    };
-                    if self.eat_op(",").is_some() {
-                        if self.eat_ident("reason").is_some() {
-                            self.expect_op(":", None)?;
-                            reason = self.parse_expr()?;
-                        } else {
-                            let bad = self.cur().clone();
-                            return Err(Diagnostic {
-                                code: "SEC910",
-                                severity: "error",
-                                message: format!(
-                                    "expected `reason:` named argument in `reveal()`, found `{}`",
-                                    tok_label(&bad)
-                                ),
-                                span: bad.span,
-                                hint: Some("example: reveal(key, reason: \"outbound auth\")"),
-                            });
-                        }
-                    }
-                    self.expect_op(")", None)?;
-                    Ok(Expr::RevealExpr {
-                        value: Box::new(val),
-                        reason: Box::new(reason),
-                        is_unseal: false,
-                        span: tok.span,
-                    })
-                }
+                "reveal" => Err(Diagnostic {
+                    code: "SEC911",
+                    severity: "error",
+                    message: "legacy `reveal()` was removed; use `unseal expr because \"reason\"`".into(),
+                    span: tok.span,
+                    hint: Some("example: unseal api_key because \"outbound auth header\""),
+                }),
                 _ => {
                     self.advance();
                     if self.eat_op("::").is_some() {

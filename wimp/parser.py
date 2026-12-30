@@ -114,17 +114,31 @@ class Parser:
                 derives = self._parse_derive_attr()
                 self._expect("KW", "struct", "only `struct` supports `@derive(...)`")
                 prog.structs.append(self._parse_struct(derives))
-            elif (tok.kind == "KW" and tok.value == "packet") or (tok.kind == "IDENT" and tok.value == "wire"):
+            elif tok.kind == "IDENT" and tok.value == "wire":
                 prog.packets.append(self._parse_packet())
             elif tok.kind == "KW" and tok.value == "struct":
                 self._advance()
                 prog.structs.append(self._parse_struct([]))
-            elif (tok.kind == "KW" and tok.value == "fn") or (tok.kind == "IDENT" and tok.value == "guard"):
+            elif tok.kind == "IDENT" and tok.value == "guard":
                 prog.functions.append(self._parse_fn())
+            elif tok.kind == "IDENT" and tok.value == "packet":
+                raise CompileError([Diagnostic(
+                    "SEC911", "error",
+                    "legacy keyword `packet` was removed; use `wire Name [be|le, cap N, strict] { ... }`",
+                    tok.span,
+                    "replace `packet Name (...)` with `wire Name [...]`",
+                )])
+            elif tok.kind == "IDENT" and tok.value == "fn":
+                raise CompileError([Diagnostic(
+                    "SEC911", "error",
+                    "legacy keyword `fn` was removed; use `guard name(...) { ... }`",
+                    tok.span,
+                    "replace `fn` with `guard`",
+                )])
             else:
                 raise CompileError([Diagnostic(
                     "SEC911", "error",
-                    f"expected top-level `packet`, `struct`, or `fn`, found {tok.value!r}",
+                    f"expected top-level `wire`, `struct`, or `guard`, found {tok.value!r}",
                     tok.span,
                 )])
         return prog
@@ -162,19 +176,32 @@ class Parser:
         kw = self._advance()
         self._enter(kw.span)
         try:
-            name_tok = self._expect("IDENT", msg="expected packet/wire name")
+            name_tok = self._expect("IDENT", msg="expected wire name")
             options: dict[str, Any] = {}
-            close_tok = ")" if self._match("OP", "(") else ("]" if self._match("OP", "[") else None)
+            if self._cur().kind == "OP" and self._cur().value == "(":
+                raise CompileError([Diagnostic(
+                    "SEC910", "error",
+                    "legacy `(...)` wire header was removed; use bracketed `[be|le, cap N, mode]`",
+                    self._cur().span,
+                    "example: wire DnsHeader [be, strict, reject_trailing = true]",
+                )])
+            close_tok = "]" if self._match("OP", "[") else None
             if close_tok is not None:
                 while not self._match("OP", close_tok):
                     key_tok = self._cur()
+                    if key_tok.kind == "IDENT" and key_tok.value == "big_endian":
+                        raise CompileError([Diagnostic("SEC912", "error", "legacy option `big_endian` was removed; use `be`", key_tok.span)])
+                    if key_tok.kind == "IDENT" and key_tok.value == "little_endian":
+                        raise CompileError([Diagnostic("SEC912", "error", "legacy option `little_endian` was removed; use `le`", key_tok.span)])
+                    if key_tok.kind == "IDENT" and key_tok.value == "expand_budget":
+                        raise CompileError([Diagnostic("SEC912", "error", "legacy option `expand_budget = N` was removed; use `cap N`", key_tok.span)])
                     if (key_tok.kind == "KW" and key_tok.value in (
-                        "big_endian", "little_endian", "strict", "canonical_build", "raw_preserving"
+                        "strict", "canonical_build", "raw_preserving"
                     )) or (key_tok.kind == "IDENT" and key_tok.value in ("be", "le")):
                         self._advance()
-                        if key_tok.value in ("big_endian", "be"):
+                        if key_tok.value == "be":
                             options["endian"] = "big_endian"
-                        elif key_tok.value in ("little_endian", "le"):
+                        elif key_tok.value == "le":
                             options["endian"] = "little_endian"
                         else:
                             options["mode"] = key_tok.value
@@ -189,7 +216,7 @@ class Parser:
                         options[key_tok.value] = val
                     else:
                         raise CompileError([Diagnostic(
-                            "SEC912", "error", f"invalid packet option {key_tok.value!r}", key_tok.span
+                            "SEC912", "error", f"invalid wire option {key_tok.value!r}", key_tok.span
                         )])
                     if not self._match("OP", ","):
                         self._expect("OP", close_tok)
@@ -228,14 +255,20 @@ class Parser:
         span = self._cur().span
         is_secret = False
         is_untrusted = False
-        while (self._cur().kind == "KW" and self._cur().value in ("secret", "untrusted")) or (
-            self._cur().kind == "OP" and self._cur().value in ("!", "?")
-        ):
+        while self._cur().kind == "OP" and self._cur().value in ("!", "?"):
             kw = self._advance().value
-            if kw in ("secret", "!"):
+            if kw == "!":
                 is_secret = True
             else:
                 is_untrusted = True
+        if self._cur().kind == "IDENT" and self._cur().value in ("secret", "untrusted"):
+            bad = self._cur()
+            sig = "!T" if bad.value == "secret" else "?T"
+            raise CompileError([Diagnostic(
+                "SEC910", "error",
+                f"legacy type keyword `{bad.value}` was removed; use `{sig}`",
+                bad.span,
+            )])
 
         # Array type `[T; expr]`
         if self._match("OP", "["):
@@ -287,9 +320,17 @@ class Parser:
         tok = self._cur()
         self._enter(tok.span)
         try:
-            # secret / let / var bindings
-            if tok.kind == "KW" and tok.value in ("let", "var", "secret"):
+            # let / var bindings
+            if tok.kind == "KW" and tok.value in ("let", "var"):
                 return self._parse_binding()
+            if tok.kind == "IDENT" and tok.value in ("secret", "untrusted"):
+                sig = "!T" if tok.value == "secret" else "?T"
+                raise CompileError([Diagnostic(
+                    "SEC910", "error",
+                    f"legacy binding keyword `{tok.value}` was removed; use `let name: {sig} = ...`",
+                    tok.span,
+                    'example: let k: !bytes = env.secret("K")',
+                )])
 
             if tok.kind == "KW" and tok.value == "return":
                 self._advance()
@@ -316,7 +357,7 @@ class Parser:
 
             if tok.kind == "IDENT" and tok.value == "sink":
                 self._advance()
-                kind_tok = self._expect("IDENT", msg="expected sink target (exec|log|print)")
+                kind_tok = self._expect("IDENT", msg="expected sink target (exec|log|print|csv)")
                 if kind_tok.value == "exec":
                     prog_expr = self._parse_primary()
                     argv_expr = self._parse_expr()
@@ -327,6 +368,9 @@ class Parser:
                 if kind_tok.value == "print":
                     arg_expr = self._parse_expr()
                     return ExprStmt(tok.span, CallExpr(tok.span, Ident(tok.span, "print"), [arg_expr], {}))
+                if kind_tok.value == "csv":
+                    arg_expr = self._parse_expr()
+                    return ExprStmt(tok.span, CallExpr(tok.span, FieldAccess(tok.span, Ident(tok.span, "csv"), "write"), [arg_expr], {}))
                 raise CompileError([Diagnostic("SEC911", "error", f"unknown sink kind {kind_tok.value!r}", kind_tok.span)])
 
             if in_packet and tok.kind == "KW" and tok.value in (
@@ -360,29 +404,27 @@ class Parser:
             self._leave()
 
     def _parse_binding(self) -> LetStmt:
-        is_secret = False
-        is_untrusted = False
         is_mut = False
         span = self._cur().span
-        if self._match("KW", "secret"):
-            is_secret = True
-        elif self._match("KW", "untrusted"):
-            is_untrusted = True
         if self._match("KW", "var"):
             is_mut = True
         else:
             self._match("KW", "let")
-        if self._match("KW", "secret"):
-            is_secret = True
-        if self._match("KW", "untrusted"):
-            is_untrusted = True
+        if self._cur().kind == "IDENT" and self._cur().value in ("secret", "untrusted"):
+            bad = self._cur()
+            sig = "!T" if bad.value == "secret" else "?T"
+            raise CompileError([Diagnostic(
+                "SEC910", "error",
+                f"legacy binding keyword `{bad.value}` was removed; use `let name: {sig} = ...`",
+                bad.span,
+            )])
         name_tok = self._expect("IDENT", msg="expected variable name")
         t_ann = None
         if self._match("OP", ":"):
             t_ann = self._parse_type()
         self._expect("OP", "=")
         val = self._parse_expr()
-        return LetStmt(span, name_tok.value, is_secret, is_untrusted, is_mut, t_ann, val)
+        return LetStmt(span, name_tok.value, False, False, is_mut, t_ann, val)
 
     def _parse_if(self, *, in_packet: bool) -> IfStmt:
         kw = self._expect("KW", "if")
@@ -515,7 +557,8 @@ class Parser:
                 stage = self._expect("IDENT", msg="expected `parse` or `verify` after '|>'")
                 target = self._expect("IDENT", msg="expected layout or validator name after pipeline stage")
                 if stage.value in ("parse", "verify"):
-                    expr = CallExpr(stage.span, FieldAccess(stage.span, Ident(target.span, target.value), "parse"), [expr], {})
+                    call = CallExpr(stage.span, FieldAccess(stage.span, Ident(target.span, target.value), "parse"), [expr], {})
+                    expr = TryExpr(stage.span, call)
                 else:
                     raise CompileError([Diagnostic("SEC911", "error", f"unknown pipeline stage {stage.value!r}", stage.span)])
             else:
@@ -551,17 +594,13 @@ class Parser:
                 else:
                     reason = StrLit(tok.span, "")
                 return RevealExpr(tok.span, val, reason)
-            if tok.kind == "KW" and tok.value == "reveal":
-                self._advance()
-                self._expect("OP", "(")
-                val = self._parse_expr()
-                self._expect("OP", ",", "reveal() requires a `reason: \"...\"` argument")
-                r_key = self._expect("IDENT", "reason", "expected `reason:` named argument in reveal()")
-                _ = r_key
-                self._expect("OP", ":")
-                reason = self._parse_expr()
-                self._expect("OP", ")")
-                return RevealExpr(tok.span, val, reason)
+            if tok.kind == "IDENT" and tok.value == "reveal":
+                raise CompileError([Diagnostic(
+                    "SEC911", "error",
+                    'legacy `reveal()` was removed; use `unseal expr because "reason"`',
+                    tok.span,
+                    'example: unseal api_key because "outbound auth header"',
+                )])
             if tok.kind == "IDENT":
                 self._advance()
                 if self._match("OP", "::"):

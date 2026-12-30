@@ -107,25 +107,25 @@
                 </div>
                 <button class="copy-btn" id="code-copy" type="button" data-copy="#code-dns">Copy</button>
               </div>
-              <pre id="code-dns" data-code-panel="dns"><span class="cm">// specs/dns.wimp (lines 74–81)</span>
-<span class="kw">fn</span> <span class="fn">lookup</span>(msg: <span class="kw">untrusted</span> bytes) -&gt; Result&lt;Output, Error&gt; {
-    <span class="kw">let</span> query   = DnsMessage.parse(msg)?
-    <span class="kw">let</span> host    = Hostname.parse(query.name)?
-    <span class="kw">let</span> safe_id = LogSafeText.from(query.header.id)?
-    log.info(query.header.id)
-    log.info(safe_id)
-    <span class="kw">return</span> exec(<span class="str">"/usr/bin/dig"</span>, [<span class="str">"-q"</span>, host, <span class="str">"-t"</span>, <span class="str">"A"</span>])
+              <pre id="code-dns" data-code-panel="dns"><span class="cm">// specs/dns.wimp — unified v0.3 WIMP syntax</span>
+<span class="kw">guard</span> <span class="fn">lookup</span>(msg: ?bytes) -&gt; Result&lt;Output, Error&gt; {
+    <span class="kw">let</span> query   = msg |&gt; parse DnsMessage
+    <span class="kw">let</span> host    = query.name |&gt; verify Hostname
+    <span class="kw">let</span> safe_id = query.header.id |&gt; verify LogSafeText
+    <span class="kw">sink</span> log query.header.id
+    <span class="kw">sink</span> log safe_id
+    <span class="kw">sink</span> exec <span class="str">"/usr/bin/dig"</span> [<span class="str">"-q"</span>, host, <span class="str">"-t"</span>, <span class="str">"A"</span>]
 }</pre>
               <pre id="code-demo" data-code-panel="demo" hidden><span class="cm">// specs/demo.wimp — secrets, logs &amp; CSV formula safety</span>
-<span class="kw">fn</span> <span class="fn">main</span>() {
-    <span class="kw">let</span> host = Hostname.parse(<span class="str">"example.com"</span>)?
-    <span class="kw">let</span> note = LogSafeText.from(<span class="str">"safe-banner\x1b[31m\r\ninjected"</span>)?
-    <span class="kw">let</span> cell = CsvSafeCell.from(<span class="str">"=CMD|' /C calc'!A0"</span>)?
-    <span class="kw">let</span> key  = env.secret(<span class="str">"DEMO_API_KEY"</span>)
-    <span class="kw">let</span> _revealed = reveal(key, reason: <span class="str">"demo outbound auth header"</span>)
-    log.info(note)
-    print(host)
-    print(cell)
+<span class="kw">guard</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> host = <span class="str">"example.com"</span> |&gt; verify Hostname
+    <span class="kw">let</span> note = <span class="str">"safe-banner\x1b[31m\r\ninjected"</span> |&gt; verify LogSafeText
+    <span class="kw">let</span> cell = <span class="str">"=CMD|' /C calc'!A0"</span> |&gt; verify CsvSafeCell
+    <span class="kw">let</span> key: !bytes = env.secret(<span class="str">"DEMO_API_KEY"</span>)
+    <span class="kw">let</span> _revealed = <span class="kw">unseal</span> key <span class="kw">because</span> <span class="str">"demo outbound auth header"</span>
+    <span class="kw">sink</span> log note
+    <span class="kw">sink</span> print host
+    <span class="kw">sink</span> print cell
 }</pre>
               <pre id="code-dropin" data-code-panel="dropin" hidden><span class="cm"># docs/COOKBOOK_REPLACE_ONE_PARSER.md — zero rewrite</span>
 <span class="kw">from</span> wimp_native <span class="kw">import</span> WimpNative, WimpNativeError

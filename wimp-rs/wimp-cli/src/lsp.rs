@@ -98,7 +98,7 @@ fn symbol_hover(src: &str, line0: usize, col0: usize) -> String {
         "wire" => return "**`wire Name [endian, cap N, mode]`** — pure declarative binary layout (no IO). `repeat` requires `cap N` (`SEC024`).".into(),
         "guard" => return "**`guard`** — boundary function enforcing `?T` (untrusted) and `!T` (secret) taint tracking.".into(),
         "unseal" => return "**`unseal expr because \"reason\"`** — audited secret reveal logged to SARIF 2.1.0 (`SEC019` if reason empty).".into(),
-        "sink" => return "**`sink exec|log|print`** — explicit boundary exit; blocks shells (`SEC003`), untrusted `?T` (`SEC002`), and secrets (`SEC010`).".into(),
+        "sink" => return "**`sink exec|log|print|csv`** — explicit boundary exit; blocks shells (`SEC003`), untrusted `?T` (`SEC002`/`SEC005`), and secrets (`SEC010`).".into(),
         "Hostname" | "ConfinedPath" | "LogSafeText" | "CsvSafeCell" => {
             return format!("**`{word}`** — typed WIMP validator that clears untrusted `?T` taint when used via `|> verify {word}` or `{word}.parse(...)`.");
         }
@@ -111,11 +111,11 @@ fn symbol_hover(src: &str, line0: usize, col0: usize) -> String {
                 if t.kind == TokKind::Ident && t.value == word {
                     if toks.get(i + 1).map(|x| x.value.as_str()) == Some(":") {
                         let sig = toks.get(i + 2).map(|x| x.value.as_str()).unwrap_or("");
-                        if matches!(sig, "?" | "untrusted") {
-                            return format!("**`{word}`**: `?` **untrusted** — must pass `|> verify <Validator>` before `sink exec` or `sink log`.");
+                        if sig == "?" {
+                            return format!("**`{word}`**: `?` **untrusted** — must pass `|> verify <Validator>` before `sink exec`, `sink log`, `sink print`, or `sink csv`.");
                         }
-                        if matches!(sig, "!" | "secret") {
-                            return format!("**`{word}`**: `!` **secret** — cannot pass to `print`, `log`, `panic`, `exec`, `==`, `/`, or `%`.");
+                        if sig == "!" {
+                            return format!("**`{word}`**: `!` **secret** — cannot pass to `sink print`, `sink log`, `sink csv`, `sink exec`, `==`, `/`, or `%`.");
                         }
                     }
                     if i > 0 && toks[i - 1].value == "let" {

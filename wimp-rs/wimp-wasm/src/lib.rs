@@ -205,7 +205,7 @@ pub fn run_selftest_json() -> String {
     record("valid_wimp_dns_guard", ok1, format!("diags={} packets={} audit={}", r1.diagnostics.len(), r1.packets.len(), r1.audit.len()));
 
     // 2. SEC001: general trust() cast forbidden
-    let r2 = check_source("fn f(x: untrusted bytes) { let y = trust(x) }", "t.wimp");
+    let r2 = check_source("guard f(x: ?bytes) { let y = trust(x) }", "t.wimp");
     let ok2 = r2.diagnostics.iter().any(|d| d.code == "SEC001");
     record("sec001_no_trust_cast", ok2, format!("codes={:?}", r2.diagnostics.iter().map(|d| d.code).collect::<Vec<_>>()));
 

@@ -1,6 +1,6 @@
 // ELF64 file header (64 bytes, little-endian default)
 
-packet Elf64Header (little_endian, strict, reject_trailing = true) {
+wire Elf64Header [le, strict, reject_trailing = true] {
     ei_magic: bytes[4]
     ei_class: u8
     ei_data: u8

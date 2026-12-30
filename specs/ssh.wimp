@@ -1,11 +1,11 @@
 // SSH binary packet header (RFC 4253 §6)
 
-packet SshPacketHeader (big_endian, strict, reject_trailing = true, expand_budget = 35000) {
+wire SshPacketHeader [be, cap 35000, strict, reject_trailing = true] {
     packet_length: be32
     padding_length: u8
 }
 
-fn log_ssh_banner(raw: untrusted str) {
-    let safe = LogSafeText.from(raw)?
-    log.info(safe)
+guard log_ssh_banner(raw: ?str) {
+    let safe = raw |> verify LogSafeText
+    sink log safe
 }

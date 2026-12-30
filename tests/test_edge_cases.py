@@ -228,21 +228,21 @@ class TestExpandedEdgeCases(unittest.TestCase):
 
     def test_compiler_transitive_and_scoping_edge_cases(self):
         # Transitive secret flow across 3 vars
-        r = check_source('fn f() { secret a = env.secret("A"); let b = a; let c = b + 1; print(c) }')
+        r = check_source('guard f() { let a: !bytes = env.secret("A"); let b = a; let c = b + 1; sink print c }')
         self.assertFalse(r.ok)
         self.assertIn("SEC010", [d.code for d in r.diagnostics])
         # Nested unsafe exits cleanly back to safe mode
-        r2 = check_source("fn f() { unsafe { unsafe { ffi.a(1) } ffi.b(2) } ffi.c(3) }")
+        r2 = check_source("guard f() { unsafe { unsafe { ffi.a(1) } ffi.b(2) } ffi.c(3) }")
         self.assertFalse(r2.ok)
         self.assertEqual([d.code for d in r2.diagnostics], ["SEC021"])
-        # Non-literal reveal reason rejected
-        r3 = check_source('fn f(why: str) { secret k = env.secret("K"); reveal(k, reason: why) }')
+        # Non-literal unseal reason rejected
+        r3 = check_source('guard f(why: str) { let k: !bytes = env.secret("K"); unseal k because why }')
         self.assertIn("SEC019", [d.code for d in r3.diagnostics])
         # Duplicate decls & lexer errors
-        self.assertIn("SEC030", [d.code for d in check_source("fn a() {} fn a() {}").diagnostics])
-        for bad_src, code in [('fn f() { let s = "a\\z" }', "SEC901"), ("/* unterminated", "SEC902"),
-                              ('fn f() { let s = "hi\n" }', "SEC903"), ("fn f() { let x = 0x }", "SEC904"),
-                              ("fn f() { let x = $ }", "SEC905")]:
+        self.assertIn("SEC030", [d.code for d in check_source("guard a() {} guard a() {}").diagnostics])
+        for bad_src, code in [('guard f() { let s = "a\\z" }', "SEC901"), ("/* unterminated", "SEC902"),
+                              ('guard f() { let s = "hi\n" }', "SEC903"), ("guard f() { let x = 0x }", "SEC904"),
+                              ("guard f() { let x = $ }", "SEC905")]:
             with self.assertRaises(CompileError) as ctx:
                 parse(bad_src, "bad.wsec")
             self.assertEqual(ctx.exception.diagnostics[0].code, code)

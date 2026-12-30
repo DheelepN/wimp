@@ -11,14 +11,9 @@ MAX_SOURCE_BYTES = 1_048_576  # 1 MiB cap per source file
 MAX_TOKENS = 100_000
 
 KEYWORDS = frozenset({
-    "packet",
     "struct",
-    "fn",
     "let",
     "var",
-    "secret",
-    "untrusted",
-    "reveal",
     "unsafe",
     "match",
     "if",
@@ -36,8 +31,6 @@ KEYWORDS = frozenset({
     "true",
     "false",
     "none",
-    "big_endian",
-    "little_endian",
     "strict",
     "canonical_build",
     "raw_preserving",

@@ -114,15 +114,15 @@ class CveClassReplayTests(unittest.TestCase):
             self.assertTrue(out.startswith("'"), f"expected neutralized quote for {payload!r}, got {out!r}")
 
     def test_17_secret_leak_to_print_and_derive_blocked(self) -> None:
-        r1 = check_source('fn f() { secret k = env.secret("K")\nprint(k) }', "t.wsec")
+        r1 = check_source('guard f() { let k: !bytes = env.secret("K")\nsink print k }', "t.wsec")
         self.assertTrue(any(d.code == "SEC010" for d in r1.diagnostics))
-        r2 = check_source("@derive(Debug)\nstruct S { k: secret bytes }", "t.wsec")
+        r2 = check_source("@derive(Debug)\nstruct S { k: !bytes }", "t.wsec")
         self.assertTrue(any(d.code == "SEC018" for d in r2.diagnostics))
 
     def test_18_shell_exec_and_unjustified_reveal_blocked(self) -> None:
-        r1 = check_source('fn f() { exec("/bin/sh", ["-c", "id"]) }', "t.wsec")
+        r1 = check_source('guard f() { sink exec "/bin/sh" ["-c", "id"] }', "t.wsec")
         self.assertTrue(any(d.code == "SEC003" for d in r1.diagnostics))
-        r2 = check_source('fn f() { secret k = env.secret("K")\nreveal(k, reason: "") }', "t.wsec")
+        r2 = check_source('guard f() { let k: !bytes = env.secret("K")\nunseal k because "" }', "t.wsec")
         self.assertTrue(any(d.code == "SEC019" for d in r2.diagnostics))
 
 

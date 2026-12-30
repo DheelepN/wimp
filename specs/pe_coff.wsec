@@ -1,6 +1,6 @@
 // PE/COFF header (COFF 20 bytes after PE\0\0 signature, little-endian)
 
-packet PeCoffHeader (little_endian, strict, reject_trailing = true) {
+wire PeCoffHeader [le, strict, reject_trailing = true] {
     pe_sig: bytes[4]
     machine: le16
     num_sections: le16

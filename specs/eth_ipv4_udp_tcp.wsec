@@ -1,12 +1,12 @@
 // Core L2-L4 headers: Ethernet, IPv4, UDP, TCP (strict, distinct endianness types)
 
-packet EthHeader (big_endian, strict, reject_trailing = true) {
+wire EthHeader [be, strict, reject_trailing = true] {
     dst_mac: bytes[6]
     src_mac: bytes[6]
     ethertype: be16
 }
 
-packet IPv4Header (big_endian, strict, reject_trailing = true) {
+wire IPv4Header [be, strict, reject_trailing = true] {
     version: u4
     ihl: u4
     tos: u8
@@ -20,14 +20,14 @@ packet IPv4Header (big_endian, strict, reject_trailing = true) {
     dst_ip: bytes[4]
 }
 
-packet UdpHeader (big_endian, strict, reject_trailing = true) {
+wire UdpHeader [be, strict, reject_trailing = true] {
     src_port: be16
     dst_port: be16
     length: be16
     checksum: be16
 }
 
-packet TcpHeader (big_endian, strict, reject_trailing = true) {
+wire TcpHeader [be, strict, reject_trailing = true] {
     src_port: be16
     dst_port: be16
     seq: be32

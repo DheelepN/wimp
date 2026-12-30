@@ -407,7 +407,7 @@ def _install_compiler_matrix() -> None:
                 continue
             def mk_end(ta=a, tb=b):
                 def test(self):
-                    res = check_source(f"fn f(x: {ta}, y: {tb}) {{ let z = x + y }}")
+                    res = check_source(f"guard f(x: {ta}, y: {tb}) {{ let z = x + y }}")
                     self.assertFalse(res.ok)
                     self.assertIn("SEC008", [d.code for d in res.diagnostics])
                 return test
@@ -419,7 +419,7 @@ def _install_compiler_matrix() -> None:
         safe_name = code + "_" + op.replace("=", "eq").replace("!", "ne").replace("<", "lt").replace(">", "gt").replace("&", "and").replace("|", "or").replace("/", "div").replace("%", "mod")
         def mk_op(o=op, ec=code):
             def test(self):
-                res = check_source(f'fn f(y: u64) {{ secret x = env.secret("X"); let z = x {o} y }}')
+                res = check_source(f'guard f(y: u64) {{ let x: !bytes = env.secret("X"); let z = x {o} y }}')
                 self.assertIn(ec, [d.code for d in res.diagnostics])
             return test
         setattr(TestCompilerMatrix, f"test_secret_op_{safe_name}", mk_op())
@@ -427,7 +427,7 @@ def _install_compiler_matrix() -> None:
     for drv in ("Debug", "Display", "Serialize", "Hash", "Clone", "Copy"):
         def mk_drv(d=drv):
             def test(self):
-                res = check_source(f"@derive({d})\nstruct S {{ k: secret bytes }}")
+                res = check_source(f"@derive({d})\nstruct S {{ k: !bytes }}")
                 self.assertIn("SEC018", [d2.code for d2 in res.diagnostics])
             return test
         setattr(TestCompilerMatrix, f"test_secret_derive_{drv}", mk_drv())
@@ -436,7 +436,7 @@ def _install_compiler_matrix() -> None:
         sn = re.sub(r"[^a-zA-Z0-9]+", "_", sh).strip("_")
         def mk_sh(b=sh):
             def test(self):
-                res = check_source(f'fn f() {{ exec("{b}", ["-c", "id"]) }}')
+                res = check_source(f'guard f() {{ sink exec "{b}" ["-c", "id"] }}')
                 self.assertIn("SEC003", [d.code for d in res.diagnostics])
             return test
         setattr(TestCompilerMatrix, f"test_exec_blocks_shell_{sn}", mk_sh())

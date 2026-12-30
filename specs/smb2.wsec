@@ -1,6 +1,6 @@
 // SMB2/3 protocol header (MS-SMB2, 64 bytes, little-endian)
 
-packet Smb2Header (little_endian, strict, reject_trailing = true) {
+wire Smb2Header [le, strict, reject_trailing = true] {
     protocol_id: bytes[4]
     structure_size: le16
     credit_charge: le16

@@ -58,31 +58,31 @@
 
 Verified live on Kaggle (`DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu`): passing an unvalidated argument starting with `-f` (even concatenated with no space, `-f/tmp/.../priv.txt`) directly to `dig` without a shell caused `dig` to read the local file and emit its lines (`line-one-private.test`, `line-two-private.test`) as DNS queries (`flags=0x120`, `Z=0`, `AD=1`, `CD=0`). Passing `-q` treated the exact same string as a literal query name.
 
-WIMP makes every external byte slice start `untrusted`, requires typed budgeted parsers and sink-specific validators before reaching `exec`, `log`, or CSV sinks, and isolates `secret` values behind audited `reveal()` calls.
+WIMP makes every external byte slice start `?T` (untrusted), requires typed budgeted `wire [...]` parsers and `|> verify` validators before reaching `sink exec|log|print|csv`, and isolates `!T` (secret) values behind audited `unseal ... because "..."` expressions. See [`docs/GRAMMAR.ebnf`](docs/GRAMMAR.ebnf).
 
 ```rust
-// specs/dns.wimp (lines 74–81) — WIMP syntax
-fn lookup(msg: untrusted bytes) -> Result<Output, Error> {
-    let query = DnsMessage.parse(msg)?          // budgeted RFC 1035/6895 parse (expand_budget = 4096)
-    let host = Hostname.parse(query.name)?      // blocks `-f`/`@`/`+` option injection & mid-label spoofs
-    let safe_id = LogSafeText.from(query.header.id)?
-    log.info(query.header.id)                   // scalar u16 auto-lifts safely
-    log.info(safe_id)
-    return exec("/usr/bin/dig", ["-q", host, "-t", "A"])
+// specs/dns.wimp — unified v0.3 WIMP syntax
+guard lookup(msg: ?bytes) -> Result<Output, Error> {
+    let query = msg |> parse DnsMessage                // budgeted RFC 1035/6895 parse (cap 4096)
+    let host = query.name |> verify Hostname           // blocks `-f`/`@`/`+` option injection & mid-label spoofs
+    let safe_id = query.header.id |> verify LogSafeText
+    sink log query.header.id                           // scalar u16 auto-lifts safely
+    sink log safe_id
+    sink exec "/usr/bin/dig" ["-q", host, "-t", "A"]
 }
 ```
 
 ```rust
 // specs/demo.wimp — secret hygiene, log injection & CSV formula neutralization
-fn main() {
-    let host = Hostname.parse("example.com")?
-    let note = LogSafeText.from("safe-banner\x1b[31m\r\ninjected")?
-    let cell = CsvSafeCell.from("=CMD|' /C calc'!A0")?
-    let key = env.secret("DEMO_API_KEY")
-    let _revealed = reveal(key, reason: "demo outbound auth header")
-    log.info(note)
-    print(host)
-    print(cell)
+guard main() {
+    let host = "example.com" |> verify Hostname
+    let note = "safe-banner\x1b[31m\r\ninjected" |> verify LogSafeText
+    let cell = "=CMD|' /C calc'!A0" |> verify CsvSafeCell
+    let key: !bytes = env.secret("DEMO_API_KEY")
+    let _revealed = unseal key because "demo outbound auth header"
+    sink log note
+    sink print host
+    sink print cell
 }
 ```
 
@@ -104,9 +104,9 @@ flowchart LR
 
 | Pillar | What WIMP Enforces |
 | :--- | :--- |
-| **Bidirectional Budgeted Layouts** | Every `packet` spec declares `strict`, `canonical_build`, or `raw_preserving`, explicit endianness, and expansion/depth caps (`DnsName` pointer bounds, `expand_budget = 4096`). |
-| **Untrusted-by-Default Taint** | External inputs cannot flow directly into `exec()`, logs, or CSV exports without passing sink-specific validators (`Hostname`, `LogSafeText`, `CsvSafeCell`, `ConfinedPath`). |
-| **Non-Leaking `secret` Types** | Compile-time checks block secret values from printing, logging, and accidental leaks; every `reveal()` records a mandatory `reason` in deterministic JSON and SARIF 2.1.0 manifests. |
+| **Bidirectional Budgeted Layouts** | Every `wire` spec declares `strict`, `canonical_build`, or `raw_preserving`, `be`/`le` endianness, and `cap N` budgets (`DnsName` pointer bounds, `cap 4096`). |
+| **Untrusted-by-Default Taint** | External `?T` inputs cannot flow directly into `sink exec\|log\|print\|csv` without passing `\|> verify` (`Hostname`, `LogSafeText`, `CsvSafeCell`, `ConfinedPath`). |
+| **Non-Leaking `!T` Secrets** | Compile-time checks block `!T` secret values from sinks and accidental leaks; every `unseal x because "..."` records a mandatory reason in deterministic JSON and SARIF 2.1.0 manifests. |
 | **Streaming `NeedMore` TCP** | Explicit continuation state machine verified against HTTP/1.1 and TLS ClientHello inputs fragmented across 1-byte boundaries. |
 | **Linear-Time Regex** | Built-in `LinearRegex` avoids catastrophic backtracking (`(a+)+` on `n=500` completes in `18.7 µs` on `x86_64`, `24.9 µs` on `ARM64`). |
 | **Zero Lock-In Eject Hatch** | Emits readable standalone Rust (`Secret<T>`, `catch_unwind` FFI, `wimp_free_buf`), strict C11/C++17 headers (`-Wall -Wextra -Werror`), and immutable-`bytes` Python wrappers. Users own generated outputs. |

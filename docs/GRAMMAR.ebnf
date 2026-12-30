@@ -1,0 +1,51 @@
+(* WIMP Canonical Surface Grammar (v0.3)
+ * SPDX-License-Identifier: MIT OR Apache-2.0
+ *
+ * Single unified syntax enforced by both wimp-core::parser (Rust) and wimp.parser (Python).
+ * Legacy forms (packet, fn, untrusted, secret, reveal(), (...) wire headers,
+ * big_endian, little_endian, expand_budget) are rejected with SEC910/SEC911/SEC912 hints.
+ *
+ * .wsec: pure declarative wire layouts (zero IO, zero secrets)
+ * .wimp: wire layouts, struct records, guard functions, |>, unseal, and sink exits
+ *)
+
+program       = { [ derive_attr ] struct_decl | wire_decl | guard_decl }, EOF ;
+
+derive_attr   = "@derive(", ident, { ",", ident }, [ "," ], ")" ;
+struct_decl   = "struct", ident, "{", { [ "@redact" ], ident, ":", type, [ "," | ";" ] }, "}" ;
+
+wire_decl     = "wire", ident, [ wire_header ], "{", { stmt, [ ";" ] }, "}" ;
+wire_header   = "[", wire_opt, { ",", wire_opt }, [ "," ], "]" ;
+wire_opt      = "be" | "le"
+              | "strict" | "canonical_build" | "raw_preserving"
+              | "cap", [ "=" ], expr
+              | ident, "=", expr ;
+
+guard_decl    = "guard", ident, "(", [ param_list ], ")", [ "->", type ], block ;
+param_list    = ident, ":", type, { ",", ident, ":", type }, [ "," ] ;
+
+type          = { "?" | "!" }, ( "[", ident, ";", expr, "]"
+                               | ident, [ generic_args ], [ bytes_len ] ) ;
+generic_args  = "<", type, { ",", type }, [ "," ], ">" ;
+bytes_len     = "[", expr, "]" ;
+
+block         = "{", { stmt, [ ";" ] }, "}" ;
+stmt          = ( "let" | "var" ), ident, [ ":", type ], "=", expr
+              | "return", [ expr ]
+              | "if", expr, block, [ "else", ( if_stmt | block ) ]
+              | "match", expr, "{", { ( "_" | expr ), "=>", ( block | stmt ), [ "," ] }, "}"
+              | "repeat", block
+              | "unsafe", block
+              | "sink", "exec", primary, expr
+              | "sink", ( "log" | "print" | "csv" ), expr
+              | wire_action
+              | ident, ":", type
+              | ident, ( "=" | ":=" | "+=" | "-=" ), expr
+              | expr ;
+
+wire_action   = "end" | "reject" | "require" | "charge"
+              | "record_label_start" | "jump" | "seek" ; (* optional "( args )" *)
+
+postfix       = primary, { ".", ident | "[", expr, "]" | "(", [ call_args ], ")" | "?" | pipe_stage } ;
+pipe_stage    = "|>", ( "parse" | "verify" ), ident ;
+unseal_expr   = "unseal", expr, [ "because", expr ] ;

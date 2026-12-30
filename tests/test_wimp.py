@@ -90,84 +90,102 @@ class TestCompilerNegativeRules(unittest.TestCase):
         self.assertIn(code, codes, f"expected {code}, got {codes} for:\n{src}")
 
     def test_sec001_no_general_trust_cast(self):
-        self._assert_error("SEC001", "fn f(x: untrusted bytes) { let y = trust(x) }")
+        self._assert_error("SEC001", "guard f(x: ?bytes) { let y = trust(x) }")
 
     def test_sec002_untrusted_assign_to_typed(self):
-        self._assert_error("SEC002", "fn f(x: untrusted bytes) { let y: Hostname = x }")
+        self._assert_error("SEC002", "guard f(x: ?bytes) { let y: Hostname = x }")
 
     def test_sec003_exec_shell_and_nonliteral(self):
-        self._assert_error("SEC003", 'fn f() { exec_shell("ls") }')
-        self._assert_error("SEC003", 'fn f(p: str) { exec(p, ["-a"]) }')
-        self._assert_error("SEC003", 'fn f() { exec("/bin/sh", ["-c", "id"]) }')
+        self._assert_error("SEC003", 'guard f() { exec_shell("ls") }')
+        self._assert_error("SEC003", 'guard f(p: str) { sink exec p ["-a"] }')
+        self._assert_error("SEC003", 'guard f() { sink exec "/bin/sh" ["-c", "id"] }')
 
     def test_sec004_exec_untrusted_arg(self):
-        self._assert_error("SEC004", 'fn f(x: untrusted bytes) { exec("/usr/bin/dig", ["-q", x]) }')
+        self._assert_error("SEC004", 'guard f(x: ?bytes) { sink exec "/usr/bin/dig" ["-q", x] }')
 
     def test_sec005_log_print_csv_injection(self):
-        self._assert_error("SEC005", "fn f(x: untrusted str) { log.info(x) }")
-        self._assert_error("SEC005", "fn f(x: untrusted str) { print(x) }")
-        self._assert_error("SEC005", "fn f(x: untrusted str) { csv.write(x) }")
+        self._assert_error("SEC005", "guard f(x: ?str) { sink log x }")
+        self._assert_error("SEC005", "guard f(x: ?str) { sink print x }")
+        self._assert_error("SEC005", "guard f(x: ?str) { sink csv x }")
 
     def test_sec007_fs_open_requires_confined_path(self):
-        self._assert_error("SEC007", "fn f(d: Dir, p: untrusted str) { fs.open(d, p) }")
+        self._assert_error("SEC007", "guard f(d: Dir, p: ?str) { fs.open(d, p) }")
 
     def test_sec008_endianness_mismatch(self):
-        self._assert_error("SEC008", "fn f(a: be16, b: le16) { let c = a + b }")
-        self._assert_error("SEC008", "fn f(a: be16) { let c: u16 = a }")
+        self._assert_error("SEC008", "guard f(a: be16, b: le16) { let c = a + b }")
+        self._assert_error("SEC008", "guard f(a: be16) { let c: u16 = a }")
 
     def test_sec010_secret_output_and_validators(self):
-        self._assert_error("SEC010", 'fn f() { secret k = env.secret("K"); print(k) }')
-        self._assert_error("SEC010", 'fn f() { secret k = env.secret("K"); log.info(k) }')
-        self._assert_error("SEC010", 'fn f() { secret k = env.secret("K"); panic(k) }')
-        self._assert_error("SEC010", 'fn f() { secret k = env.secret("K"); Hostname.parse(k) }')
+        self._assert_error("SEC010", 'guard f() { let k: !bytes = env.secret("K"); sink print k }')
+        self._assert_error("SEC010", 'guard f() { let k: !bytes = env.secret("K"); sink log k }')
+        self._assert_error("SEC010", 'guard f() { let k: !bytes = env.secret("K"); panic(k) }')
+        self._assert_error("SEC010", 'guard f() { let k: !bytes = env.secret("K"); k |> verify Hostname }')
 
     def test_sec011_secret_concat(self):
-        self._assert_error("SEC011", 'fn f() { secret k = env.secret("K"); let s = "key=" + k }')
+        self._assert_error("SEC011", 'guard f() { let k: !bytes = env.secret("K"); let s = "key=" + k }')
 
     def test_sec012_secret_comparison(self):
-        self._assert_error("SEC012", 'fn f(o: bytes) { secret k = env.secret("K"); let b = k == o }')
+        self._assert_error("SEC012", 'guard f(o: bytes) { let k: !bytes = env.secret("K"); let b = k == o }')
 
     def test_sec013_secret_branch_and_match(self):
-        self._assert_error("SEC013", 'fn f() { secret k = env.secret("K"); if k { print("x") } }')
-        self._assert_error("SEC013", 'fn f() { secret k = env.secret("K"); match k { _ => print("x") } }')
-        self._assert_error("SEC013", 'fn f(b: bool) { secret k = env.secret("K"); let c = b && k }')
+        self._assert_error("SEC013", 'guard f() { let k: !bytes = env.secret("K"); if k { sink print "x" } }')
+        self._assert_error("SEC013", 'guard f() { let k: !bytes = env.secret("K"); match k { _ => sink print "x" } }')
+        self._assert_error("SEC013", 'guard f(b: bool) { let k: !bytes = env.secret("K"); let c = b && k }')
 
     def test_sec014_secret_index(self):
-        self._assert_error("SEC014", 'fn f(sbox: bytes) { secret k = env.secret("K"); let v = sbox[k] }')
+        self._assert_error("SEC014", 'guard f(sbox: bytes) { let k: !bytes = env.secret("K"); let v = sbox[k] }')
 
     def test_sec015_secret_div_mod_shift_len(self):
-        self._assert_error("SEC015", 'fn f() { secret k = env.secret("K"); let v = 100 / k }')
-        self._assert_error("SEC015", 'fn f() { secret k = env.secret("K"); let v = k % 7 }')
-        self._assert_error("SEC015", 'fn f() { secret k = env.secret("K"); let v = 1 << k }')
-        self._assert_error("SEC015", "packet P (big_endian) { n: secret u16\n data: bytes[n] }")
+        self._assert_error("SEC015", 'guard f() { let k: !bytes = env.secret("K"); let v = 100 / k }')
+        self._assert_error("SEC015", 'guard f() { let k: !bytes = env.secret("K"); let v = k % 7 }')
+        self._assert_error("SEC015", 'guard f() { let k: !bytes = env.secret("K"); let v = 1 << k }')
+        self._assert_error("SEC015", "wire P [be] { n: !u16\n data: bytes[n] }")
 
     def test_sec016_secret_strip_and_clone(self):
-        self._assert_error("SEC016", 'fn f() { secret k = env.secret("K"); let x: bytes = k }')
-        self._assert_error("SEC016", 'fn f() { secret k = env.secret("K"); let x = k.clone() }')
+        self._assert_error("SEC016", 'guard f() { let k: !bytes = env.secret("K"); let x: bytes = k }')
+        self._assert_error("SEC016", 'guard f() { let k: !bytes = env.secret("K"); let x = k.clone() }')
 
     def test_sec018_secret_derive_banned(self):
-        self._assert_error("SEC018", "@derive(Debug)\nstruct Creds { key: secret bytes }")
-        self._assert_error("SEC018", "@derive(Serialize)\nstruct Creds { key: secret bytes }")
-        self._assert_error("SEC018", "@derive(Copy)\nstruct Creds { @redact key: secret bytes }")
+        self._assert_error("SEC018", "@derive(Debug)\nstruct Creds { key: !bytes }")
+        self._assert_error("SEC018", "@derive(Serialize)\nstruct Creds { key: !bytes }")
+        self._assert_error("SEC018", "@derive(Copy)\nstruct Creds { @redact key: !bytes }")
 
     def test_sec019_reveal_requires_reason(self):
-        self._assert_error("SEC019", 'fn f() { secret k = env.secret("K"); reveal(k, reason: "") }')
+        self._assert_error("SEC019", 'guard f() { let k: !bytes = env.secret("K"); unseal k because "" }')
 
     def test_sec020_reveal_allowlist(self):
         self._assert_error(
             "SEC020",
-            'fn bad() { secret k = env.secret("K"); reveal(k, reason: "test") }',
+            'guard bad() { let k: !bytes = env.secret("K"); unseal k because "test" }',
             reveal_allowlist={"auth_send"},
         )
 
     def test_sec021_ffi_outside_unsafe(self):
-        self._assert_error("SEC021", "fn f() { ffi.call_c(1) }")
+        self._assert_error("SEC021", "guard f() { ffi.call_c(1) }")
 
     def test_sec024_packet_repeat_without_budget(self):
-        self._assert_error("SEC024", "packet Bad (big_endian) { repeat { b: u8 } }")
+        self._assert_error("SEC024", "wire Bad [be] { repeat { b: u8 } }")
 
     def test_sec025_duplicate_packet_field(self):
-        self._assert_error("SEC025", "packet Bad (big_endian) { a: u8\n a: u16 }")
+        self._assert_error("SEC025", "wire Bad [be] { a: u8\n a: u16 }")
+
+    def test_legacy_syntax_rejected_with_hints(self):
+        cases = [
+            ("packet P [be] { a: u8 }", "SEC911"),
+            ("fn f() {}", "SEC911"),
+            ("wire P (be) { a: u8 }", "SEC910"),
+            ("wire P [big_endian] { a: u8 }", "SEC912"),
+            ("wire P [little_endian] { a: u8 }", "SEC912"),
+            ("wire P [be, expand_budget = 64] { a: u8 }", "SEC912"),
+            ("guard f(x: untrusted bytes) {}", "SEC910"),
+            ("guard f(k: secret bytes) {}", "SEC910"),
+            ('guard f() { secret k = env.secret("K") }', "SEC910"),
+            ('guard f(k: !bytes) { reveal(k, reason: "x") }', "SEC911"),
+        ]
+        for src, code in cases:
+            with self.assertRaises(CompileError, msg=f"expected {code} for {src!r}") as ctx:
+                parse(src, "legacy.wimp")
+            self.assertEqual(ctx.exception.diagnostics[0].code, code)
 
     def test_sec900_compiler_size_limit(self):
         with self.assertRaises(CompileError) as ctx:
@@ -175,7 +193,7 @@ class TestCompilerNegativeRules(unittest.TestCase):
         self.assertEqual(ctx.exception.diagnostics[0].code, "SEC900")
 
     def test_sec906_compiler_depth_limit(self):
-        deep = "fn f() { " + ("if true { " * 80) + "print(\"x\")" + (" }" * 80) + " }"
+        deep = "guard f() { " + ("if true { " * 80) + 'sink print "x"' + (" }" * 80) + " }"
         with self.assertRaises(CompileError) as ctx:
             parse(deep, "deep.wsec")
         self.assertEqual(ctx.exception.diagnostics[0].code, "SEC906")
@@ -191,19 +209,19 @@ class TestCompilerPositiveAndCli(unittest.TestCase):
         self.assertEqual(manifest["counts"]["packet"], 3)
 
     def test_redacted_secret_derive_debug_allowed(self):
-        src = "@derive(Debug, Display)\nstruct Creds { @redact key: secret bytes }"
+        src = "@derive(Debug, Display)\nstruct Creds { @redact key: !bytes }"
         res = check_source(src, "ok.wsec")
         self.assertTrue(res.ok)
 
     def test_unsafe_ffi_allowed_and_audited(self):
-        src = 'fn f() { unsafe { let r = ffi.call_c(1); print(LogSafeText.from(r)?) } }'
+        src = 'guard f() { unsafe { let r = ffi.call_c(1); let s = r |> verify LogSafeText; sink print s } }'
         res = check_source(src, "ffi.wsec")
         self.assertTrue(res.ok)
         self.assertEqual(res.audit_manifest("ffi.wsec")["counts"]["unsafe"], 1)
         self.assertEqual(res.audit_manifest("ffi.wsec")["counts"]["ffi"], 1)
 
     def test_explicit_eq_emits_non_ct_warning(self):
-        src = 'fn f(b: secret bytes) { secret a = env.secret("A"); let ok = explicit_eq(a, b) }'
+        src = 'guard f(b: !bytes) { let a: !bytes = env.secret("A"); let ok = explicit_eq(a, b) }'
         res = check_source(src, "eq.wsec")
         self.assertTrue(res.ok)
         self.assertIn("SEC017", [d.code for d in res.diagnostics])
@@ -460,10 +478,11 @@ class TestFuzzing(unittest.TestCase):
 
     def test_compiler_fuzz_1000(self):
         rng = random.Random(42)
-        toks = ["packet", "fn", "struct", "let", "secret", "untrusted", "reveal", "unsafe",
+        toks = ["wire", "guard", "struct", "let", "unseal", "because", "sink", "unsafe",
+                "|>", "parse", "verify", "?bytes", "!bytes", "exec", "log", "print", "csv",
                 "match", "if", "else", "repeat", "end", "reject", "(", ")", "{", "}", "[", "]",
-                ":", ",", ";", "=", "==", "!=", "+", "-", "/", "%", "->", "=>", "?", "@",
-                "a", "b", "u16", "be16", "bytes", "0x10", "0b11", '"hi"', "_"]
+                ":", ",", ";", "=", "==", "!=", "+", "-", "/", "%", "->", "=>", "?", "!", "@",
+                "be", "le", "cap", "strict", "a", "b", "u16", "be16", "bytes", "0x10", "0b11", '"hi"', "_"]
         for _ in range(1000):
             src = " ".join(rng.choice(toks) for _ in range(rng.randint(1, 30)))
             try:

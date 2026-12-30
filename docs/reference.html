@@ -37,9 +37,8 @@
       <ul class="list-clean">
         <li><strong><code>.wimp</code></strong> — programs, boundary <code>guard</code> functions, pipelines, and <code>sink</code> policies.</li>
         <li><strong><code>.wsec</code></strong> — pure declarative <code>wire</code> protocol/file layouts (zero IO, mandatory expansion caps).</li>
-        <li><strong><code>.wimp</code></strong> — programs, boundary <code>guard</code> functions, pipelines, and <code>sink</code> policies.</li>
       </ul>
-      <p style="margin-top:8px;color:var(--muted)"><em>No <code>.sec</code> extension is used — all 25 original protocol and demo specs were migrated to <code>.wsec</code> (19 layouts) or <code>.wimp</code> (6 programs). See also <a href="non-goals.html">Honest Non-Goals</a>.</em></p>
+      <p style="margin-top:8px;color:var(--muted)"><em>No <code>.sec</code> extension is used — all 27 protocol and demo specs use <code>.wsec</code> (20 layouts) or <code>.wimp</code> (7 programs), unified onto the single v0.3 syntax (<a href="GRAMMAR.ebnf"><code>GRAMMAR.ebnf</code></a>). Legacy keywords (<code>packet</code>, <code>fn</code>, <code>untrusted</code>, <code>secret</code>, <code>reveal()</code>, <code>(...)</code> headers, <code>big_endian</code>, <code>little_endian</code>, <code>expand_budget</code>) are rejected with migration hints. See also <a href="non-goals.html">Honest Non-Goals</a>.</em></p>
 
       <h2 style="margin-top:36px">2. Signature Boundary Syntax</h2>
       <div class="code-box" style="margin-top:12px">
@@ -59,13 +58,13 @@
       <table class="road-table" style="margin-top:16px">
         <thead><tr><th>Construct</th><th>Meaning</th><th>Enforced Rule</th></tr></thead>
         <tbody>
-          <tr><th><code>?T</code></th><td>Untrusted external input (alias for <code>untrusted T</code>)</td><td>Blocked from <code>sink exec</code> / <code>sink log</code> without <code>|&gt; verify</code> (<code>SEC002</code>)</td></tr>
-          <tr><th><code>!T</code></th><td>Secret value (alias for <code>secret T</code>)</td><td>Blocked from <code>print</code>, <code>log</code>, <code>panic</code>, <code>exec</code>, <code>==</code>, <code>/</code>, <code>%</code>, and unredacted <code>@derive(Debug)</code></td></tr>
-          <tr><th><code>wire [..]</code></th><td>Pure declarative binary layout</td><td><code>repeat</code> requires <code>cap N</code> / <code>expand_budget</code> (<code>SEC024</code>)</td></tr>
+          <tr><th><code>?T</code></th><td>Untrusted external input sigil</td><td>Blocked from <code>sink exec|log|print|csv</code> without <code>|&gt; verify</code> (<code>SEC002</code>/<code>SEC004</code>/<code>SEC005</code>)</td></tr>
+          <tr><th><code>!T</code></th><td>Secret value sigil</td><td>Blocked from <code>sink</code>, <code>panic</code>, <code>==</code>, <code>/</code>, <code>%</code>, and unredacted <code>@derive(Debug)</code></td></tr>
+          <tr><th><code>wire [..]</code></th><td>Pure declarative binary layout</td><td><code>be</code>/<code>le</code>, mode, and <code>cap N</code>; <code>repeat</code> requires <code>cap N</code> (<code>SEC024</code>)</td></tr>
           <tr><th><code>guard</code></th><td>Boundary function handling external input</td><td>Tracks taint/secret sigils across parameters</td></tr>
-          <tr><th><code>|&gt;</code></th><td>Left-to-right taint-clearing pipeline</td><td><code>verify Hostname | ConfinedPath | LogSafeText | CsvSafeCell</code> clears taint</td></tr>
+          <tr><th><code>|&gt;</code></th><td>Left-to-right taint-clearing pipeline</td><td><code>parse Layout</code> and <code>verify Hostname | ConfinedPath | LogSafeText | CsvSafeCell</code></td></tr>
           <tr><th><code>unseal x because "..."</code></th><td>Audited secret reveal</td><td>Empty/missing reason fails compile (<code>SEC019</code>); logged to SARIF 2.1.0</td></tr>
-          <tr><th><code>sink exec|log|print</code></th><td>Explicit boundary exit</td><td>Rejects shells (<code>SEC003</code>), unverified <code>?T</code> (<code>SEC002</code>), and <code>!T</code> leaks (<code>SEC010</code>)</td></tr>
+          <tr><th><code>sink exec|log|print|csv</code></th><td>Explicit boundary exit</td><td>Rejects shells (<code>SEC003</code>), unverified <code>?T</code> (<code>SEC002</code>/<code>SEC005</code>), and <code>!T</code> leaks (<code>SEC010</code>)</td></tr>
         </tbody>
       </table>
 

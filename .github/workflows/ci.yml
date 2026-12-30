@@ -77,9 +77,10 @@ jobs:
           cargo clippy --locked --offline --manifest-path wimp-rs/Cargo.toml --all-targets -- -D warnings
           cargo test --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
           cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
-      - name: Verify Z3 proofs, all 27 specs, Lua syntax, and competitor bench smoke
+      - name: Verify Z3 proofs, all 27 specs, unified-syntax guard, Lua syntax, and competitor bench smoke
         run: |
           python3 proofs/all_kernels_z3.py
           for f in specs/*.wsec specs/*.wimp; do wimp-rs/target/release/wimp check "$f"; done
+          python3 -c "import pathlib,re,sys; pat=re.compile(r'^\s*(packet|fn)\s+|\b(big_endian|little_endian|expand_budget)\b|\breveal\s*\(|\b(untrusted|secret)\s+[A-Za-z_]'); bad=[(str(p),i+1,l.strip()) for p in sorted(pathlib.Path('specs').glob('*.w*')) for i,l in enumerate(p.read_text().splitlines()) if not l.lstrip().startswith('//') and pat.search(l)]; print('LEGACY_SYNTAX_HITS=' + str(len(bad))); [print(x) for x in bad]; sys.exit(1 if bad else 0)"
           luac5.3 -p bridges/wireshark_wimp.lua
           python3 scripts/run_competitor_bench.py --iters 100000 --json /tmp/bench_ci.json

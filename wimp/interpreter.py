@@ -191,9 +191,9 @@ def run_main(program: Program, *, env_vars: dict[str, str] | None = None) -> tup
                     return Hostname.parse(args[0])
                 if ns == "ConfinedPath" and meth == "parse":
                     return ConfinedPath.parse(args[0])
-                if ns == "LogSafeText" and meth in ("from", "sanitize"):
+                if ns == "LogSafeText" and meth in ("from", "sanitize", "parse"):
                     return LogSafeText.sanitize(args[0])
-                if ns == "CsvSafeCell" and meth in ("from", "sanitize"):
+                if ns == "CsvSafeCell" and meth in ("from", "sanitize", "parse"):
                     return CsvSafeCell.sanitize(args[0])
                 if ns == "log":
                     line = f"[{meth.upper()}] " + " ".join(

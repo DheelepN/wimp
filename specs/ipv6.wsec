@@ -1,6 +1,6 @@
 // IPv6 fixed header (RFC 8200, 40 bytes)
 
-packet IPv6Header (big_endian, strict, reject_trailing = true) {
+wire IPv6Header [be, strict, reject_trailing = true] {
     version: u4
     traffic_class: u8
     flow_label: u20

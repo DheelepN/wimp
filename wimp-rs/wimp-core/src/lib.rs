@@ -554,43 +554,67 @@ mod tests {
 
     #[test]
     fn negative_rules_fire() {
-        assert!(check_source("fn f(x: untrusted bytes) { let y = trust(x) }", "t.wsec")
+        assert!(check_source("guard f(x: ?bytes) { let y = trust(x) }", "t.wsec")
             .diagnostics
             .iter()
             .any(|d| d.code == "SEC001"));
-        assert!(check_source("fn f() { exec(\"/bin/sh\", [\"-c\", \"id\"]) }", "t.wsec")
+        assert!(check_source("guard f() { sink exec \"/bin/sh\" [\"-c\", \"id\"] }", "t.wsec")
             .diagnostics
             .iter()
             .any(|d| d.code == "SEC003"));
-        assert!(check_source("fn f() { secret k = env.secret(\"K\"); print(k) }", "t.wsec")
+        assert!(check_source("guard f() { let k: !bytes = env.secret(\"K\"); sink print k }", "t.wsec")
             .diagnostics
             .iter()
             .any(|d| d.code == "SEC010"));
-        assert!(check_source("fn f() { ffi.call(1) }", "t.wsec")
+        assert!(check_source("guard f() { ffi.call(1) }", "t.wsec")
             .diagnostics
             .iter()
             .any(|d| d.code == "SEC021"));
-        assert!(check_source("packet P (big_endian) { repeat { a: u8 } }", "t.wsec")
+        assert!(check_source("wire P [be] { repeat { a: u8 } }", "t.wsec")
             .diagnostics
             .iter()
             .any(|d| d.code == "SEC024"));
-        assert!(check_source("@derive(Debug)\nstruct S { k: secret bytes }", "t.wsec")
+        assert!(check_source("@derive(Debug)\nstruct S { k: !bytes }", "t.wsec")
             .diagnostics
             .iter()
             .any(|d| d.code == "SEC018"));
-        assert!(check_source("fn f(a: be16, b: le16) { let c = a + b }", "t.wsec")
+        assert!(check_source("guard f(a: be16, b: le16) { let c = a + b }", "t.wsec")
             .diagnostics
             .iter()
             .any(|d| d.code == "SEC008"));
-        assert!(check_source("fn f() { secret k = env.secret(\"K\"); reveal(k, reason: \"\") }", "t.wsec")
+        assert!(check_source("guard f() { let k: !bytes = env.secret(\"K\"); unseal k because \"\" }", "t.wsec")
             .diagnostics
             .iter()
             .any(|d| d.code == "SEC019"));
     }
 
     #[test]
+    fn legacy_syntax_rejected_with_hints() {
+        let cases = [
+            ("packet P [be] { a: u8 }", "SEC911"),
+            ("fn f() {}", "SEC911"),
+            ("wire P (be) { a: u8 }", "SEC910"),
+            ("wire P [big_endian] { a: u8 }", "SEC912"),
+            ("wire P [little_endian] { a: u8 }", "SEC912"),
+            ("wire P [be, expand_budget = 64] { a: u8 }", "SEC912"),
+            ("guard f(x: untrusted bytes) {}", "SEC910"),
+            ("guard f(k: secret bytes) {}", "SEC910"),
+            ("guard f() { secret k = env.secret(\"K\") }", "SEC910"),
+            ("guard f(k: !bytes) { reveal(k, reason: \"x\") }", "SEC911"),
+        ];
+        for (src, expected) in cases {
+            let r = check_source(src, "legacy.wimp");
+            assert!(
+                !r.is_ok() && r.diagnostics.iter().any(|d| d.code == expected),
+                "expected {expected} for `{src}`, got {:?}",
+                r.diagnostics
+            );
+        }
+    }
+
+    #[test]
     fn sarif_output_valid_structure() {
-        let r = check_source("fn f() { unsafe { ffi.c(1) } }", "a.wsec");
+        let r = check_source("guard f() { unsafe { ffi.c(1) } }", "a.wsec");
         assert!(r.is_ok());
         let s = r.to_sarif();
         assert!(s.contains("\"version\":\"2.1.0\""));
@@ -658,29 +682,31 @@ guard lookup(raw: ?bytes, token: !bytes) {
                 r.diagnostics
             );
         };
-        assert!(has("fn f(x: untrusted bytes) { exec(\"/usr/bin/dig\", [\"-q\", x]) }", "SEC004"));
-        ok("fn f(x: untrusted bytes) { let h = Hostname.parse(x)?\n exec(\"/usr/bin/dig\", [\"-q\", h]) }");
-        assert!(has("fn f(x: untrusted bytes) { log.info(x) }", "SEC005"));
-        ok("fn f(x: untrusted bytes) { let s = LogSafeText.from(x)?\n log.info(s) }");
-        assert!(has("fn f(a: bytes, i: untrusted u64) { let v = a[i] }", "SEC006"));
-        assert!(has("fn f(d: bytes, p: untrusted bytes) { fs.open(d, p) }", "SEC007"));
-        ok("fn f(d: bytes, p: untrusted bytes) { let c = ConfinedPath.parse(p)?\n fs.open(d, c) }");
-        assert!(has("fn f(k: !bytes) { let m = \"key=\" + k }", "SEC011"));
-        assert!(has("fn f(k: !bytes) { if k { let x = 1 } }", "SEC013"));
-        assert!(has("fn f(k: !bytes) { let b = !k }", "SEC013"));
-        assert!(has("fn f(a: bytes, k: !u64) { let v = a[k] }", "SEC014"));
-        assert!(has("fn f(k: !bytes) { let x: bytes = k }", "SEC016"));
-        assert!(has("fn f(k: !bytes) { k = 1 }", "SEC016"));
-        assert!(has("fn f(k: !bytes) { let c = k.clone() }", "SEC016"));
-        assert!(has("fn f(a: !bytes, b: !bytes) { let eq = explicit_eq(a, b) }", "SEC017"));
+        assert!(has("guard f(x: ?bytes) { exec(\"/usr/bin/dig\", [\"-q\", x]) }", "SEC004"));
+        ok("guard f(x: ?bytes) { let h = x |> verify Hostname\n sink exec \"/usr/bin/dig\" [\"-q\", h] }");
+        assert!(has("guard f(x: ?bytes) { sink print x }", "SEC005"));
+        assert!(has("guard f(x: ?bytes) { sink csv x }", "SEC005"));
+        ok("guard f(x: ?bytes) { let s = x |> verify LogSafeText\n sink log s }");
+        ok("guard f(x: ?bytes) { let c = x |> verify CsvSafeCell\n sink csv c }");
+        assert!(has("guard f(a: bytes, i: ?u64) { let v = a[i] }", "SEC006"));
+        assert!(has("guard f(d: bytes, p: ?bytes) { fs.open(d, p) }", "SEC007"));
+        ok("guard f(d: bytes, p: ?bytes) { let c = p |> verify ConfinedPath\n fs.open(d, c) }");
+        assert!(has("guard f(k: !bytes) { let m = \"key=\" + k }", "SEC011"));
+        assert!(has("guard f(k: !bytes) { if k { let x = 1 } }", "SEC013"));
+        assert!(has("guard f(k: !bytes) { let b = !k }", "SEC013"));
+        assert!(has("guard f(a: bytes, k: !u64) { let v = a[k] }", "SEC014"));
+        assert!(has("guard f(k: !bytes) { let x: bytes = k }", "SEC016"));
+        assert!(has("guard f(k: !bytes) { k = 1 }", "SEC016"));
+        assert!(has("guard f(k: !bytes) { let c = k.clone() }", "SEC016"));
+        assert!(has("guard f(a: !bytes, b: !bytes) { let eq = explicit_eq(a, b) }", "SEC017"));
         let r20 = check_source_with_allowlist(
-            "fn forbidden(k: !bytes) { unseal k because \"audit\" }",
+            "guard forbidden(k: !bytes) { unseal k because \"audit\" }",
             "t.wimp",
             Some(&["allowed"]),
         );
         assert!(r20.diagnostics.iter().any(|d| d.code == "SEC020"));
         let r20_ok = check_source_with_allowlist(
-            "fn allowed(k: !bytes) { unseal k because \"audit\" }",
+            "guard allowed(k: !bytes) { unseal k because \"audit\" }",
             "t.wimp",
             Some(&["allowed"]),
         );
@@ -688,18 +714,18 @@ guard lookup(raw: ?bytes, token: !bytes) {
         assert!(has("wire W [be, cap 10, mode = bogus] { a: u8 }", "SEC026"));
         ok("wire W [be, cap 10, mode = strict] { a: u8 }");
         assert!(has("wire W [be, cap 10] { a: u8\n a: u16 }", "SEC025"));
-        assert!(has("fn dup() {}\n fn dup() {}", "SEC030"));
+        assert!(has("guard dup() {}\n guard dup() {}", "SEC030"));
     }
 
     #[test]
     fn ast_flow_scoping_and_ir_lowering() {
         // Branch-local bindings must NOT leak across `if`/`else`
         let branch_src = r#"
-fn f(flag: bool, k: !bytes) {
+guard f(flag: bool, k: !bytes) {
     if flag {
         let local = k
     } else {
-        log.info(local)
+        sink log local
     }
 }
 "#;
@@ -707,7 +733,7 @@ fn f(flag: bool, k: !bytes) {
         assert!(br.is_ok(), "branch-scoped `local` leaked into else arm: {:?}", br.diagnostics);
 
         // Nested `repeat` inside `if` / `match` must still trigger SEC024
-        let nested_rep = "packet P (be) { kind: u8\n match kind { 1 => { repeat { a: u8 } } _ => reject } }";
+        let nested_rep = "wire P [be] { kind: u8\n match kind { 1 => { repeat { a: u8 } } _ => reject } }";
         assert!(check_source(nested_rep, "nested.wsec")
             .diagnostics
             .iter()
@@ -718,15 +744,15 @@ fn f(flag: bool, k: !bytes) {
         let fv = check_source(fake_verify, "fake.wimp");
         assert!(!fv.is_ok());
 
-        // Secret-sized packet field triggers SEC015
-        let sec_len = "packet P (be) { n: !u8\n payload: bytes[n] }";
+        // Secret-sized wire field triggers SEC015
+        let sec_len = "wire P [be] { n: !u8\n payload: bytes[n] }";
         assert!(check_source(sec_len, "seclen.wsec")
             .diagnostics
             .iter()
             .any(|d| d.code == "SEC015"));
 
         // Secret inside struct propagates through field access
-        let struct_sec = "struct Cfg { key: !bytes }\nfn f(c: Cfg) { print(c.key) }";
+        let struct_sec = "struct Cfg { key: !bytes }\nguard f(c: Cfg) { sink print c.key }";
         assert!(check_source(struct_sec, "ssec.wimp")
             .diagnostics
             .iter()

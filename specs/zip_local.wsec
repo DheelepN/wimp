@@ -1,6 +1,6 @@
 // ZIP local file header (PK\x03\x04, 30 bytes + bounded filename/extra)
 
-packet ZipLocalHeader (little_endian, strict, reject_trailing = true, expand_budget = 65536) {
+wire ZipLocalHeader [le, strict, reject_trailing = true, cap 65536] {
     signature: le32
     version_needed: le16
     flags: le16

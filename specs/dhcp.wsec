@@ -1,6 +1,6 @@
 // DHCP fixed header (RFC 2131, BOOTP 236 bytes + magic cookie + bounded options)
 
-packet DhcpHeader (big_endian, strict, reject_trailing = true, expand_budget = 1500) {
+wire DhcpHeader [be, strict, reject_trailing = true, cap 1500] {
     op: u8
     htype: u8
     hlen: u8

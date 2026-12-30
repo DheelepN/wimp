@@ -746,6 +746,24 @@ impl<'a> Checker<'a> {
                     );
                 }
             }
+            "csv" => {
+                let at = self.check_expr(arg, env);
+                if at.secret {
+                    self.err(
+                        "SEC010",
+                        "cannot pass `secret` value to `sink csv`".into(),
+                        arg.span(),
+                        Some("remove secret or explicitly `unseal` with a reason"),
+                    );
+                } else if at.untrusted && !at.literal && !is_log_scalar(&at.base) && at.base != "CsvSafeCell" {
+                    self.err(
+                        "SEC005",
+                        "cannot pass untrusted value directly to `sink csv` (CSV formula injection risk)".into(),
+                        arg.span(),
+                        Some("pipe through `|> verify CsvSafeCell` first"),
+                    );
+                }
+            }
             _ => {}
         }
     }
