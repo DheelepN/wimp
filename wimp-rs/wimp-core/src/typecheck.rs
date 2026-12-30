@@ -1558,3 +1558,149 @@ impl<'a> Checker<'a> {
 pub fn check_program(program: &Program, reveal_allowlist: Option<&[&str]>) -> IrProgram {
     Checker::new(program, reveal_allowlist).run()
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::{check_source, check_source_with_allowlist};
+
+    fn codes(src: &str) -> Vec<&'static str> {
+        check_source(src, "tc.wimp")
+            .diagnostics
+            .iter()
+            .map(|d| d.code)
+            .collect()
+    }
+
+    #[test]
+    fn typecheck_all_secret_and_taint_rules() {
+        // SEC001: trust() forbidden and unknown verify validator
+        assert!(codes("guard f(x: ?bytes) { let y = trust(x) }").contains(&"SEC001"));
+        assert!(codes("guard f(x: ?bytes) { let y = x |> verify Nope }").contains(&"SEC001"));
+
+        // SEC002: untrusted -> typed binding, sink http, sink sql, sink exec, sink log
+        assert!(codes("guard f(x: ?bytes) { let h: Hostname = x }").contains(&"SEC002"));
+        assert!(codes("guard f(x: ?bytes) { sink http x }").contains(&"SEC002"));
+        assert!(codes("guard f(x: ?bytes) { sink sql x }").contains(&"SEC002"));
+        assert!(codes("guard f(x: ?bytes) { sink exec \"/usr/bin/dig\" x }").contains(&"SEC002"));
+        assert!(codes("guard f(x: ?bytes) { sink log x }").contains(&"SEC002"));
+        assert!(check_source("guard f(x: ?bytes) { let u = x |> verify SafeUrl\n sink http u }", "tc.wimp").is_ok());
+        assert!(check_source("guard f() { sink sql \"SELECT 1\" }", "tc.wimp").is_ok());
+        assert!(check_source("guard f(x: ?u64) { let s: LogSafeText = x\n sink log s }", "tc.wimp").is_ok());
+
+        // SEC003: exec_shell, non-literal exec, shell binary, missing exec arg
+        assert!(codes("guard f() { exec_shell(\"id\") }").contains(&"SEC003"));
+        assert!(codes("guard f(p: str) { exec(p, []) }").contains(&"SEC003"));
+        assert!(codes("guard f() { exec(\"/bin/bash\", [\"-c\", \"id\"]) }").contains(&"SEC003"));
+        assert!(codes("guard f() { exec() }").contains(&"SEC003"));
+        assert!(codes("guard f(p: str) { sink exec p [] }").contains(&"SEC003"));
+
+        // SEC004: untrusted non-list argv in exec()
+        assert!(codes("guard f(x: ?bytes) { exec(\"/usr/bin/dig\", x) }").contains(&"SEC004"));
+
+        // SEC005: untrusted -> print, panic, log.info, csv.write
+        assert!(codes("guard f(x: ?bytes) { print(x) }").contains(&"SEC005"));
+        assert!(codes("guard f(x: ?bytes) { panic(x) }").contains(&"SEC005"));
+        assert!(codes("guard f(x: ?bytes) { log.info(x) }").contains(&"SEC005"));
+        assert!(codes("guard f(x: ?bytes) { csv.write(x) }").contains(&"SEC005"));
+
+        // SEC007: sink fs untrusted path
+        assert!(codes("guard f(p: ?bytes) { sink fs p }").contains(&"SEC007"));
+        assert!(check_source("guard f(p: ?bytes) { let c = p |> verify ConfinedPath\n sink fs c }", "tc.wimp").is_ok());
+
+        // SEC008: endianness mismatch on let and binary ops + valid .to_host()
+        assert!(codes("guard f(a: be16) { let x: u16 = a }").contains(&"SEC008"));
+        assert!(codes("guard f(a: be16, b: le16) { let x = a + b }").contains(&"SEC008"));
+        assert!(codes("guard f(a: be16, b: u16) { let x = a + b }").contains(&"SEC008"));
+        assert!(check_source("guard f(a: be16, b: u16) { let x = a.to_host() + b }", "tc.wimp").is_ok());
+
+        // SEC010: secret into every sink, print/panic/log/csv/verify/Validator.parse
+        assert!(codes("guard f(k: !bytes) { sink exec \"/usr/bin/dig\" [k] }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { sink exec \"/usr/bin/dig\" k }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { sink print k }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { sink csv k }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { sink http k }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { sink sql k }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { sink fs k }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { print(k) }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { exec(\"/usr/bin/dig\", [k]) }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { exec(\"/usr/bin/dig\", k) }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { log.info(k) }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { csv.write(k) }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { let h = k |> verify Hostname }").contains(&"SEC010"));
+        assert!(codes("guard f(k: !bytes) { let h = Hostname.parse(k) }").contains(&"SEC010"));
+
+        // SEC012, SEC013, SEC015, SEC016 on secret ops
+        assert!(codes("guard f(a: !u64, b: !u64) { let eq = a == b }").contains(&"SEC012"));
+        assert!(codes("guard f(a: !bool, b: !bool) { let c = a && b }").contains(&"SEC013"));
+        assert!(codes("guard f(k: !u8) { match k { 1 => { let x = 1 } _ => {} } }").contains(&"SEC013"));
+        assert!(codes("guard f(a: !u64, b: u64) { let c = a / b }").contains(&"SEC015"));
+        assert!(codes("guard f(a: u64, b: !u64) { let c = a << b }").contains(&"SEC015"));
+        assert!(codes("guard f(k: !bytes) { let c = k.copy() }").contains(&"SEC016"));
+    }
+
+    #[test]
+    fn typecheck_structs_namespaces_packets_and_reveal() {
+        // SEC018: struct derive with unredacted secret vs @redact allowed for Debug/Display/Serialize
+        assert!(codes("@derive(Debug)\nstruct Bad { key: !bytes }").contains(&"SEC018"));
+        assert!(check_source("@derive(Debug)\nstruct Ok { @redact key: !bytes }", "tc.wimp").is_ok());
+        assert!(codes("@derive(Clone)\nstruct BadClone { @redact key: !bytes }").contains(&"SEC018"));
+
+        // SEC019 & SEC020: unseal empty reason, legacy reveal() rejected (SEC911), and allowlist
+        assert!(codes("guard f(k: !bytes) { let r = reveal(k, reason: \"\") }").contains(&"SEC911"));
+        assert!(codes("guard f(k: !bytes) { let r = unseal k because \"\" }").contains(&"SEC019"));
+        let r_ok = check_source_with_allowlist(
+            "guard f(k: !bytes) { let r = unseal k because \"debug\"\n sink log r }",
+            "tc.wimp",
+            Some(&["f"]),
+        );
+        assert!(r_ok.audit.iter().any(|a| a.kind == "reveal"));
+
+        // SEC021: ffi requires unsafe block
+        assert!(codes("guard f() { ffi.call() }").contains(&"SEC021"));
+        let u_ok = check_source("guard f() { unsafe { ffi.call() } }", "tc.wimp");
+        assert!(u_ok.is_ok() && u_ok.audit.iter().any(|a| a.kind == "unsafe"));
+
+        // Namespaces: env, net, fs.read_untrusted, wire.parse, try_into, field access, duplicate struct/wire
+        let ns_src = r#"
+struct Box { val: u16 }
+wire Frame [be, cap 64, mode = canonical_build] {
+    len: u16
+    if len == 0 {
+        pad: u8
+    }
+}
+guard caller(raw: ?bytes, b: Box) -> Result<u16, Error> {
+    let s = env.secret("KEY")
+    let e = env.get("HOST")
+    let n = net.recv(1)
+    let f = fs.read_untrusted(1)
+    let p = Frame.parse(raw)?
+    let x = p.len
+    let y = b.val
+    let z = x.try_into_u8()?
+    let h = Hostname.parse(e)?
+    sink exec "/usr/bin/dig" ["-q", h]
+    sink log s
+    sink log n
+    sink log f
+    return z
+}
+"#;
+        let ns_codes: Vec<_> = check_source(ns_src, "ns.wimp")
+            .diagnostics
+            .iter()
+            .map(|d| d.code)
+            .collect();
+        assert!(ns_codes.contains(&"SEC010")); // sink log s
+        assert!(ns_codes.contains(&"SEC002")); // sink log n / f
+
+        // Duplicate struct & packet -> SEC030; raw_preserving mode
+        assert!(codes("struct A { x: u8 }\n struct A { x: u8 }").contains(&"SEC030"));
+        assert!(codes("wire W [be, cap 4, mode = raw_preserving] { a: u8 }\n wire W [be, cap 4] { a: u8 }").contains(&"SEC030"));
+        // Nested repeat inside if / unsafe
+        assert!(codes("wire P [be] { x: u8\n if x == 1 { repeat { y: u8 } } }").contains(&"SEC024"));
+        // Packet field access nested inside if and match
+        let pkt_access = "wire P [be, cap 16] { tag: u8\n if tag == 1 { secret_v: !u8 } }\nguard g(p: P) { sink log p.secret_v }";
+        assert!(codes(pkt_access).contains(&"SEC010"));
+    }
+}

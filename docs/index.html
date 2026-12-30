@@ -92,7 +92,7 @@
           </div>
           <div>
             <h3>Legacy LTS &amp; Tiny Targets</h3>
-            <p>Older deployed proxies (<code>Nginx 1.20</code>, <code>HAProxy 2.4.36</code>) still forwarded <code>XGET /victim</code>. You cannot embed Nginx inside an AI-agent/MCP tool firewall, a <code>360 KB</code> browser/edge Wasm check, or a strict <code>C11 -Werror</code> OT/ICS Modbus gateway &mdash; WIMP&trade; fits there with <strong>0 external crates</strong> and <strong>21/21 Z3 proofs</strong>.</p>
+            <p>Older deployed proxies (<code>Nginx 1.20</code>, <code>HAProxy 2.4.36</code>) still forwarded <code>XGET /victim</code>. You cannot embed Nginx inside an AI-agent/MCP tool firewall, a <code>360 KB</code> browser/edge Wasm check, or a strict <code>C11 -Werror</code> OT/ICS Modbus gateway &mdash; WIMP&trade; fits there with <strong>0 external crates</strong> and <strong>23/23 Z3 proofs</strong>.</p>
           </div>
         </div>
       </div>
@@ -184,7 +184,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
           <div class="kpi"><strong>8 Bugs Fixed</strong><span>Caught by differential fuzz &amp; tests · Rust 47.3% lines (validators_ext 87.7%) · Py 72.1% stmts</span></div>
           <div class="kpi"><strong>68.9M pps</strong><span>CI zero-alloc DNS (vs hickory-proto 7.36M full / EverParse 301M 12B hdr)</span></div>
           <div class="kpi"><strong>23 / 23</strong><span>Z3 QF_BV SMT proofs UNSAT (14 core + 9 extended incl. all 2³² IPv4, 2¹²⁸ IPv6 &amp; CIDR)</span></div>
-          <div class="kpi"><strong>1,585 / 1,585</strong><span>Python tests · 26/26 Rust tests · 0/25k diff mismatches · ASan/UBSan/LSan 0 leaks (0 KB RSS delta)</span></div>
+          <div class="kpi"><strong>1,585 / 1,585</strong><span>Python tests · 30/30 Rust tests · 0/25k diff mismatches · ASan/UBSan/LSan 0 leaks (0 KB RSS delta)</span></div>
         </div>
 
         <div class="sw-row" role="group" aria-label="Benchmark dataset">
@@ -345,7 +345,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
       </div>
     </section>
 
-    <!-- ============================================ 25 SPECS (SLATE) -->
+    <!-- ============================================ 30 SPECS (SLATE) -->
     <section id="specs" class="band band-slate">
       <div class="wrap">
         <h2>27 checked protocol &amp; guard specs</h2>
@@ -426,7 +426,7 @@ cargo clippy --locked --offline --all-targets -- -D warnings
           <table class="road-table">
             <thead><tr><th>ID</th><th>Dimension</th><th>Done (verified)</th><th>Still open</th><th>Progress</th></tr></thead>
             <tbody>
-              <tr><th>D1</th><td>Native compiler &amp; core</td><td>Zero-dep <code>wimp-rs</code> real <strong>AST &rarr; Parser &rarr; IR &rarr; flow-sensitive typechecker &rarr; IR-driven codegen</strong> (<code>26/26</code> Rust tests, <code>0</code> clippy warnings), 30/30 specs + 20/20 rule codes diff-checked (Python kept as reference oracle), <code>NeedMore</code> streaming, <code>10M</code> AST/IR fuzz (<code>0</code> panics)</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
+              <tr><th>D1</th><td>Native compiler &amp; core</td><td>Zero-dep <code>wimp-rs</code> real <strong>AST &rarr; Parser &rarr; IR &rarr; flow-sensitive typechecker &rarr; IR-driven codegen</strong> (<code>30/30</code> Rust tests, <code>73.13%</code> lines, <code>0</code> clippy warnings), 30/30 specs + 20/20 rule codes diff-checked (Python kept as reference oracle), <code>NeedMore</code> streaming, <code>10M</code> AST/IR fuzz (<code>0</code> panics)</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D2</th><td>Performance &amp; targets</td><td>AWS <code>x86_64</code> + Graviton3, <code>Release</code> 7/7 GREEN, wheel, <strong>full bench suite</strong>: C11, Py, <code>hickory-proto</code> (7.36M), <code>httparse</code> (19.32M), <code>nom</code> (1.35B), <code>deku</code> (223.73M), <strong><code>EverParse 3D</code> (301.15M)</strong>, <strong><code>Zeek Spicy</code> (744.2k)</strong>, <strong><code>Kaitai</code> (501.1k)</strong> vs <code>wimp_dns_zeroalloc</code> (68.92M)</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D3</th><td>Protocol ecosystem</td><td>30/30 specs (zero <code>.sec</code>; incl. 3 MCP guards), 26-protocol API, 7 extended validators, <code>wireshark_wimp.lua</code> passed under <code>tshark</code>, <strong>1,000-pkt <code>tshark</code>/<code>dnspython</code> diff corpus PASS</strong> (<code>800</code> valid / <code>200</code> rejected), <code>triage</code>/<code>dns-check</code>/<code>http-check</code> CLIs</td><td>—</td><td><span class="tag tag-done">DONE</span></td></tr>
               <tr><th>D4</th><td>Verification &amp; fuzzing</td><td><code>llvm-cov</code> Rust 47.3% lines (<code>validators_ext</code> 87.7%) &amp; Python 72.1% stmts, 8 real bugs caught &amp; fixed, 18/18 CVE replays, <strong><code>Kani 5/5 SUCCESSFUL</code></strong>, 23/23 Z3 UNSAT, <code>ASan</code>/<code>UBSan</code>/<code>LSan</code> PASS (0 KB RSS delta), 1,585 Py + 26 Rust tests, <code>.clusterfuzzlite/</code> + 3 <code>cargo-fuzz</code> harnesses</td><td>No public <code>google/oss-fuzz</code> project yet; third-party repro</td><td><span class="tag tag-done">DONE</span> <span class="tag tag-prog">EXT</span></td></tr>

@@ -77,7 +77,7 @@ jobs:
           cargo clippy --locked --offline --manifest-path wimp-rs/Cargo.toml --all-targets -- -D warnings
           cargo test --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
           cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --workspace
-      - name: Verify Z3 proofs, all 27 specs, unified-syntax guard, Lua syntax, and competitor bench smoke
+      - name: Verify Z3 proofs, all 30 specs, unified-syntax guard, Lua syntax, and competitor bench smoke
         run: |
           python3 proofs/all_kernels_z3.py
           for f in specs/*.wsec specs/*.wimp; do wimp-rs/target/release/wimp check "$f"; done

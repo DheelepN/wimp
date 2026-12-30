@@ -1,19 +1,19 @@
-# Tool: rustup llvm-cov report (rustc 1.100.1, cargo test --workspace + fuzz-validators 200k + fuzz 200k + fuzz-compiler 50k)
-# Note: wimp-cli/src/{lsp,pkg}.rs unit tests ran in cargo test, but the wimp-cli test binary was omitted by the deps/* object glob.
+# Tool: rustup llvm-cov report (rustc 1.100.1 (20ddd0171 2026-11-25), cargo test --locked --offline --workspace, all test binaries via cargo JSON)
 Filename                               Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-wimp-cli/src/lsp.rs                        325               325     0.00%          17                17     0.00%         212               212     0.00%           0                 0         -
-wimp-cli/src/main.rs                       924               578    37.45%          38                24    36.84%         518               307    40.73%           0                 0         -
-wimp-cli/src/pkg.rs                        719               719     0.00%          54                54     0.00%         497               497     0.00%           0                 0         -
-wimp-core/src/ast.rs                        30                11    63.33%           2                 0   100.00%          30                11    63.33%           0                 0         -
-wimp-core/src/codegen.rs                   177                77    56.50%          15                 6    60.00%         149                52    65.10%           0                 0         -
-wimp-core/src/ir.rs                         27                14    48.15%           9                 5    44.44%          26                13    50.00%           0                 0         -
-wimp-core/src/lib.rs                       385               141    63.38%          15                 4    73.33%         405               155    61.73%           0                 0         -
-wimp-core/src/parser.rs                    992               424    57.26%          48                 5    89.58%         978               395    59.61%           0                 0         -
-wimp-core/src/typecheck.rs                1244               915    26.45%          45                25    44.44%        1205               861    28.55%           0                 0         -
-wimp-runtime/src/lib.rs                   1358               545    59.87%          54                11    79.63%        1012               368    63.64%           0                 0         -
-wimp-runtime/src/parser_api.rs             331               283    14.50%          23                19    17.39%         240               204    15.00%           0                 0         -
-wimp-runtime/src/protocols.rs              670               336    49.85%          27                 5    81.48%         460               191    58.48%           0                 0         -
-wimp-runtime/src/validators_ext.rs         703                94    86.63%          42                 4    90.48%         601                74    87.69%           0                 0         -
+wimp-cli/src/lsp.rs                        364               123    66.21%          18                 4    77.78%         236                73    69.07%           0                 0         -
+wimp-cli/src/main.rs                       924               924     0.00%          38                38     0.00%         518               518     0.00%           0                 0         -
+wimp-cli/src/pkg.rs                        782               535    31.59%          58                43    25.86%         530               379    28.49%           0                 0         -
+wimp-core/src/ast.rs                        30                 4    86.67%           2                 0   100.00%          30                 4    86.67%           0                 0         -
+wimp-core/src/codegen.rs                   217                43    80.18%          16                 3    81.25%         168                27    83.93%           0                 0         -
+wimp-core/src/ir.rs                         27                 8    70.37%           9                 3    66.67%          26                 7    73.08%           0                 0         -
+wimp-core/src/lib.rs                       627               162    74.16%          45                 3    93.33%         587               188    67.97%           0                 0         -
+wimp-core/src/parser.rs                    992               298    69.96%          48                 4    91.67%         978               227    76.79%           0                 0         -
+wimp-core/src/typecheck.rs                1394               115    91.75%          52                11    78.85%        1313                92    92.99%           0                 0         -
+wimp-runtime/src/lib.rs                   1620               282    82.59%          60                 4    93.33%        1108               207    81.32%           0                 0         -
+wimp-runtime/src/parser_api.rs             763                43    94.36%          26                 7    73.08%         368                13    96.47%           0                 0         -
+wimp-runtime/src/protocols.rs             1044                75    92.82%          28                 0   100.00%         565                59    89.56%           0                 0         -
+wimp-runtime/src/validators_ext.rs         869               147    83.08%          46                 5    89.13%         690               103    85.07%           0                 0         -
+wimp-wasm/src/lib.rs                       562               127    77.40%          50                15    70.00%         359               112    68.80%           0                 0         -
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-TOTAL                                     7885              4462    43.41%         389               179    53.98%        6333              3340    47.26%           0                 0         -
+TOTAL                                    10215              2886    71.75%         496               140    71.77%        7476              2009    73.13%           0                 0         -

@@ -514,17 +514,32 @@ pub struct PeCoffHeader {
 }
 
 impl PeCoffHeader {
+    /// Parses either a DOS `MZ` image (following `e_lfanew` at offset `0x3C` to `PE\0\0`)
+    /// or a standalone COFF header starting directly with `PE\0\0`.
     pub fn parse(d: &[u8]) -> Result<Self, &'static str> {
-        if d.len() < 24 {
+        let pe_off = if d.len() >= 2 && &d[0..2] == b"MZ" {
+            if d.len() < 64 {
+                return Err("PE DOS header truncated");
+            }
+            let e_lfanew = u32::from_le_bytes([d[60], d[61], d[62], d[63]]) as usize;
+            let end = e_lfanew.checked_add(24).ok_or("PE e_lfanew overflow")?;
+            if e_lfanew < 64 || end > d.len() {
+                return Err("PE e_lfanew out of bounds");
+            }
+            e_lfanew
+        } else {
+            0
+        };
+        if d.len().saturating_sub(pe_off) < 24 {
             return Err("PE/COFF header truncated");
         }
-        if &d[0..4] != b"PE\0\0" {
+        if &d[pe_off..pe_off + 4] != b"PE\0\0" {
             return Err("PE signature mismatch");
         }
         Ok(Self {
-            machine: u16::from_le_bytes([d[4], d[5]]),
-            num_sections: u16::from_le_bytes([d[6], d[7]]),
-            opt_header_size: u16::from_le_bytes([d[20], d[21]]),
+            machine: u16::from_le_bytes([d[pe_off + 4], d[pe_off + 5]]),
+            num_sections: u16::from_le_bytes([d[pe_off + 6], d[pe_off + 7]]),
+            opt_header_size: u16::from_le_bytes([d[pe_off + 20], d[pe_off + 21]]),
         })
     }
 }
@@ -803,6 +818,28 @@ mod tests {
         let mut pe = [0u8; 24];
         pe[0..4].copy_from_slice(b"PE\0\0");
         assert!(PeCoffHeader::parse(&pe).is_ok());
+        // DOS MZ stub -> e_lfanew = 64 -> PE\0\0
+        let mut mz = vec![0u8; 88];
+        mz[0..2].copy_from_slice(b"MZ");
+        mz[60..64].copy_from_slice(&64u32.to_le_bytes());
+        mz[64..68].copy_from_slice(b"PE\0\0");
+        mz[68..70].copy_from_slice(&0x8664u16.to_le_bytes());
+        mz[70..72].copy_from_slice(&3u16.to_le_bytes());
+        mz[84..86].copy_from_slice(&240u16.to_le_bytes());
+        let parsed_mz = PeCoffHeader::parse(&mz).unwrap();
+        assert_eq!(parsed_mz.machine, 0x8664);
+        assert_eq!(parsed_mz.num_sections, 3);
+        assert_eq!(parsed_mz.opt_header_size, 240);
+        assert!(PeCoffHeader::parse(&mz[..40]).is_err()); // truncated DOS header
+        let mut mz_oob = mz.clone();
+        mz_oob[60..64].copy_from_slice(&0xFFFF_FFF0u32.to_le_bytes());
+        assert!(PeCoffHeader::parse(&mz_oob).is_err()); // overflow/OOB e_lfanew
+        let mut mz_low = mz.clone();
+        mz_low[60..64].copy_from_slice(&4u32.to_le_bytes());
+        assert!(PeCoffHeader::parse(&mz_low).is_err()); // e_lfanew overlapping DOS header
+        let mut mz_bad_sig = mz;
+        mz_bad_sig[64] = b'X';
+        assert!(PeCoffHeader::parse(&mz_bad_sig).is_err()); // bad signature after MZ
         let mut zip = vec![0u8; 30];
         zip[0..4].copy_from_slice(b"PK\x03\x04");
         zip[26..28].copy_from_slice(&3u16.to_le_bytes());

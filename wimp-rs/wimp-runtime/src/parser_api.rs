@@ -344,4 +344,154 @@ mod tests {
         let smuggled = b"POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 4\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n";
         assert!(parse_to_json("http1", smuggled).is_err());
     }
+
+    #[test]
+    fn universal_parser_all_protocols_and_strict_eof() {
+        // decode_hex edge cases & json_esc
+        assert_eq!(decode_hex("0a:0b-0c 0d").unwrap(), vec![0x0a, 0x0b, 0x0c, 0x0d]);
+        assert!(decode_hex("abc").is_err());
+        assert!(decode_hex("zz").is_err());
+        assert_eq!(json_esc("a\"b\\c\n\r\t"), "a\\\"b\\\\c   ");
+
+        // eth, ipv4, tcp, udp, ipv6, arp, icmp, dhcp, ntp
+        let mut eth = vec![0u8; 14];
+        eth[12..14].copy_from_slice(&0x0800u16.to_be_bytes());
+        assert!(parse_to_json("eth", &eth).unwrap().contains("\"ethertype\":2048"));
+
+        let mut ipv4 = vec![0u8; 20];
+        ipv4[0] = 0x45;
+        ipv4[2..4].copy_from_slice(&20u16.to_be_bytes());
+        let sum: u32 = 0x4500 + 0x0014;
+        let csum = !(sum as u16);
+        ipv4[10..12].copy_from_slice(&csum.to_be_bytes());
+        assert!(parse_to_json("ipv4", &ipv4).unwrap().contains("\"ihl\":5"));
+        assert!(parse_to_json_strict("ipv4", &ipv4, true).is_ok());
+        let mut ipv4_trail = ipv4.clone();
+        ipv4_trail.push(0x99);
+        assert!(parse_to_json_strict("ipv4", &ipv4_trail, true).is_err());
+
+        let mut tcp = vec![0u8; 20];
+        tcp[12] = 0x50;
+        assert!(parse_to_json("tcp", &tcp).unwrap().contains("\"proto\":\"tcp\""));
+        assert!(parse_to_json("udp", &[0, 53, 0, 53, 0, 8, 0, 0]).unwrap().contains("\"length\":8"));
+
+        let mut v6 = vec![0u8; 40];
+        v6[0] = 0x60;
+        assert!(parse_to_json("ipv6", &v6).unwrap().contains("\"proto\":\"ipv6\""));
+
+        let mut arp = vec![0u8; 28];
+        arp[0..2].copy_from_slice(&1u16.to_be_bytes());
+        assert!(parse_to_json("arp", &arp).unwrap().contains("\"htype\":1"));
+
+        assert!(parse_to_json("icmp", &[8, 0, 0, 0, 0, 0, 0, 0]).unwrap().contains("\"type\":8"));
+
+        let mut dhcp = vec![0u8; 240];
+        dhcp[236..240].copy_from_slice(&0x6382_5363u32.to_be_bytes());
+        assert!(parse_to_json("dhcp", &dhcp).unwrap().contains("\"proto\":\"dhcp\""));
+
+        assert!(parse_to_json("ntp", &[0u8; 48]).unwrap().contains("\"proto\":\"ntp\""));
+
+        // tls, bgp, quic, ssh, http2, mqtt (complete + need_more + strict_eof)
+        assert!(parse_to_json("tls", &[0x16, 0x03]).unwrap().contains("\"need_more\""));
+        assert!(parse_to_json_strict("tls", &[0x16, 0x03], true).unwrap().contains("\"need_more\""));
+        let mut tls_ch = vec![0x16, 0x03, 0x01, 0x00, 0x3c]; // record len 60
+        tls_ch.extend_from_slice(&[0x01, 0x00, 0x00, 0x38]); // ClientHello len 56
+        tls_ch.extend_from_slice(&[0x03, 0x03]); // TLS 1.2 legacy version
+        tls_ch.extend_from_slice(&[0u8; 32]); // random
+        tls_ch.push(0); // session_id_len
+        tls_ch.extend_from_slice(&[0x00, 0x02, 0x13, 0x01]); // cipher suites
+        tls_ch.extend_from_slice(&[0x01, 0x00]); // compression
+        // extensions: server_name (0x0000) for "a.io" (len 4 -> entry 7 -> list 9 -> ext 13)
+        tls_ch.extend_from_slice(&[0x00, 0x0d, 0x00, 0x00, 0x00, 0x09, 0x00, 0x07, 0x00, 0x00, 0x04]);
+        tls_ch.extend_from_slice(b"a.io");
+        let tls_out = parse_to_json("tls", &tls_ch).unwrap();
+        assert!(tls_out.contains("\"sni\":\"a.io\""));
+
+        let mut bgp = vec![0xFFu8; 19];
+        bgp[16..18].copy_from_slice(&19u16.to_be_bytes());
+        bgp[18] = 4;
+        assert!(parse_to_json("bgp", &bgp[..8]).unwrap().contains("\"need_more\""));
+        assert!(parse_to_json("bgp", &bgp).unwrap().contains("\"msg_type\":4"));
+
+        let quic = [0xC0, 0, 0, 0, 1, 2, 0xAA, 0xBB, 1, 0xCC];
+        assert!(parse_to_json("quic", &quic).unwrap().contains("\"dcid\":\"aabb\""));
+
+        let ssh = [0, 0, 0, 6, 2, 0x14, 1, 2, 0, 0];
+        assert!(parse_to_json("ssh", &ssh[..3]).unwrap().contains("\"need_more\""));
+        assert!(parse_to_json("ssh", &ssh).unwrap().contains("\"consumed\":10"));
+
+        let h2 = [0, 0, 3, 0, 1, 0, 0, 0, 1, b'x', b'y', b'z'];
+        assert!(parse_to_json("http2", &h2[..4]).unwrap().contains("\"need_more\""));
+        assert!(parse_to_json("http2", &h2).unwrap().contains("\"stream_id\":1"));
+
+        assert!(parse_to_json("mqtt", &[0x10]).unwrap().contains("\"need_more\""));
+        assert!(parse_to_json("mqtt", &[0x10, 0x02, 1, 2]).unwrap().contains("\"remaining_len\":2"));
+
+        // modbus, dnp3, smb2, asn1, elf64, pe, zip, pcap, pcapng
+        assert!(parse_to_json("modbus", &[0, 1, 0, 0, 0, 2, 1, 3]).unwrap().contains("\"function_code\":3"));
+        assert!(parse_to_json("dnp3", &[0x05, 0x64, 5, 0xC4, 1, 0, 2, 0, 0, 0]).unwrap().contains("\"src\":2"));
+
+        let mut smb = vec![0u8; 64];
+        smb[0..4].copy_from_slice(b"\xfeSMB");
+        smb[4..6].copy_from_slice(&64u16.to_le_bytes());
+        assert!(parse_to_json("smb2", &smb).unwrap().contains("\"structure_size\":64"));
+
+        assert!(parse_to_json("asn1", &[0x04, 0x02, b'h', b'i']).unwrap().contains("\"value_len\":2"));
+
+        let mut elf = vec![0u8; 64];
+        elf[0..4].copy_from_slice(b"\x7fELF");
+        elf[4] = 2;
+        elf[5] = 1;
+        assert!(parse_to_json("elf64", &elf).unwrap().contains("\"little_endian\":true"));
+
+        let mut pe = vec![0u8; 24];
+        pe[0..4].copy_from_slice(b"PE\0\0");
+        assert!(parse_to_json("pe", &pe).unwrap().contains("\"proto\":\"pe\""));
+
+        let mut zip = vec![0u8; 30];
+        zip[0..4].copy_from_slice(b"PK\x03\x04");
+        zip[26..28].copy_from_slice(&3u16.to_le_bytes());
+        zip.extend_from_slice(b"a.c");
+        assert!(parse_to_json("zip", &zip).unwrap().contains("\"filename\":\"a.c\""));
+
+        let pcap = [0xd4, 0xc3, 0xb2, 0xa1, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0, 0, 1, 0, 0, 0];
+        assert!(parse_to_json("pcap", &pcap).unwrap().contains("\"packets\":0"));
+
+        let ng = [0x0a, 0x0d, 0x0d, 0x0a, 16, 0, 0, 0, 0x4d, 0x3c, 0x2b, 0x1a, 16, 0, 0, 0];
+        assert!(parse_to_json("pcapng", &ng).unwrap().contains("\"blocks\":1"));
+
+        // extended validators & unknown protocol
+        assert!(parse_to_json("strict_json", br#"{"ok":1}"#).unwrap().contains("\"status\":\"ok\""));
+        assert!(parse_to_json("safe_url", b"https://example.com").is_ok());
+        assert!(parse_to_json("strict_utf8", b"hello").is_ok());
+        assert!(parse_to_json("email_addr", b"user@example.com").is_ok());
+        assert!(parse_to_json("public_ip", b"93.184.216.34").is_ok());
+        assert!(parse_to_json("ip_addr", b"10.0.0.1").is_ok());
+        assert!(parse_to_json("cidr", b"10.0.0.0/8").is_ok());
+        assert!(parse_to_json("unknown_proto", b"").is_err());
+    }
+
+    #[test]
+    fn c_abi_wimp_parse_json_paths() {
+        let mut out = SecBuf { ptr: core::ptr::null_mut(), len: 0, cap: 0 };
+        let proto = b"ntp";
+        let data = [0u8; 48];
+        unsafe {
+            assert_eq!(wimp_parse_json(core::ptr::null(), 0, data.as_ptr(), data.len(), &mut out), -1);
+            assert_eq!(wimp_parse_json(proto.as_ptr(), proto.len(), core::ptr::null(), 0, &mut out), -1);
+            assert_eq!(wimp_parse_json(proto.as_ptr(), proto.len(), data.as_ptr(), data.len(), core::ptr::null_mut()), -1);
+
+            let bad_utf8 = [0xFFu8];
+            assert_eq!(wimp_parse_json(bad_utf8.as_ptr(), bad_utf8.len(), data.as_ptr(), data.len(), &mut out), -2);
+            let bad_proto = b"nope";
+            assert_eq!(wimp_parse_json(bad_proto.as_ptr(), bad_proto.len(), data.as_ptr(), data.len(), &mut out), -2);
+
+            assert_eq!(wimp_parse_json(proto.as_ptr(), proto.len(), data.as_ptr(), data.len(), &mut out), 0);
+            assert!(!out.ptr.is_null() && out.len > 0);
+            let slice = slice::from_raw_parts(out.ptr, out.len);
+            let text = core::str::from_utf8(slice).unwrap();
+            assert!(text.contains("\"proto\":\"ntp\""));
+            crate::wimp_free_buf(out);
+        }
+    }
 }
