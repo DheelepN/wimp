@@ -49,7 +49,7 @@ jobs:
           cp -r editors/windows dist_bundle/editors/windows
           tar -czf "wimp-${{ matrix.target }}.tar.gz" -C dist_bundle .
           sha256sum "wimp-${{ matrix.target }}.tar.gz" > "wimp-${{ matrix.target }}.tar.gz.sha256"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bundle-${{ matrix.target }}
           path: |
@@ -79,7 +79,7 @@ jobs:
           cp wimp-rs/target/wasm32-unknown-unknown/release/wimp_wasm.wasm wimp_playground.wasm
           sha256sum wimp_runtime.wasm > wimp_runtime.wasm.sha256
           sha256sum wimp_playground.wasm > wimp_playground.wasm.sha256
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bundle-wasm32
           path: |
@@ -109,7 +109,7 @@ jobs:
           cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml -p wimp-runtime --lib --release
           python3 scripts/build_wheel.py --lib wimp-rs/target/release/libwimp_runtime.so --out dist_wheel
           sha256sum dist_wheel/*.whl > dist_wheel/wheel.sha256
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bundle-python-wheel
           path: dist_wheel/*
@@ -127,7 +127,7 @@ jobs:
           cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --bin wimp
           sha256sum wimp-rs/target/release/wimp | awk '{print $1}' > hash_a.txt
           cat hash_a.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: repro-hash-a
           path: hash_a.txt
@@ -145,7 +145,7 @@ jobs:
           cargo build --locked --offline --manifest-path wimp-rs/Cargo.toml --release --bin wimp
           sha256sum wimp-rs/target/release/wimp | awk '{print $1}' > hash_b.txt
           cat hash_b.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: repro-hash-b
           path: hash_b.txt
